@@ -1,3 +1,5 @@
+import { NEW_KARAOKE_SONGS } from './karaoke-new-songs.js';
+
 export const KARAOKE_CATEGORIES = [
   { id: 'all', label: 'Tất cả', emoji: '🎶' },
   { id: 'love', label: 'Tình yêu', emoji: '💗' },
@@ -408,7 +410,7 @@ const SAY_HI_SONGS = [
   ...withShow(EXSH_SONGS, 'exsh')
 ];
 
-const ALL_KARAOKE_SONGS = [...KARAOKE_SONGS, ...SAY_HI_SONGS];
+const ALL_KARAOKE_SONGS = [...KARAOKE_SONGS, ...SAY_HI_SONGS, ...NEW_KARAOKE_SONGS];
 
 function songIdFromTitle(title) {
   return String(title)

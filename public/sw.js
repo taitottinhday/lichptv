@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-cua-vy-v10';
+const CACHE_NAME = 'lich-cua-vy-v11';
 const OFFLINE_ASSET_EXTENSIONS = new Set(['.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest']);
 
 self.addEventListener('install', (event) => {
@@ -75,8 +75,63 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
+async function showAttendanceNotification(payload) {
+  const canUseActions = typeof Notification !== 'undefined' && Number(Notification.maxActions) >= 2;
+  await self.registration.showNotification(payload.title || '⏰ Đến giờ điểm danh', {
+    body: payload.body || 'Vy ơi, nhớ chấm công nha!',
+    // Cùng tag + renotify: mỗi lần nhắc lại sẽ thay thông báo cũ và rung/kêu lại, không chất đống.
+    tag: payload.tag || 'attendance',
+    renotify: true,
+    requireInteraction: true,
+    silent: false,
+    icon: '/app-icon.jpg?v=2',
+    badge: '/app-icon.jpg?v=2',
+    vibrate: Array.isArray(payload.vibrate) ? payload.vibrate : [600, 200, 600, 200, 600, 200, 900],
+    actions: canUseActions && Array.isArray(payload.actions) ? payload.actions.slice(0, 2) : [],
+    data: {
+      url: payload.url || '/?attendance=checkin',
+      attendance: { slot: payload.slot, dateKey: payload.dateKey, ackToken: payload.ackToken || '', test: payload.test === true, ring: payload.ring || 1 }
+    }
+  });
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  windows.forEach((client) => client.postMessage({
+    type: 'attendance-ring', slot: payload.slot, dateKey: payload.dateKey, ring: payload.ring || 1, test: payload.test === true
+  }));
+}
+
+async function ackAttendanceFromNotification(info, action) {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const notify = (ok) => windows.forEach((client) => client.postMessage({ type: 'attendance-ack', slot: info.slot, dateKey: info.dateKey, action, ok }));
+  if (info.test) { notify(true); return; }
+  try {
+    const response = await fetch('/api/attendance/ack', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: info.ackToken, action })
+    });
+    // 409: mốc này đã xong/bỏ lỡ từ trước, coi như đã xử lý.
+    if (!response.ok && response.status !== 409) throw new Error(`HTTP ${response.status}`);
+    notify(true);
+  } catch {
+    // Không xác nhận được (mất mạng...): giữ chuông bằng một thông báo yêu cầu mở app.
+    await self.registration.showNotification('⚠️ Chưa xác nhận được điểm danh', {
+      body: 'Mở app và bấm “Đã chấm công” để tắt chuông nha Vy ơi.',
+      tag: `attendance-${info.dateKey}-${info.slot}`,
+      renotify: true,
+      requireInteraction: true,
+      icon: '/app-icon.jpg?v=2',
+      data: { url: `/?attendance=${info.slot}`, attendance: info }
+    });
+    notify(false);
+  }
+}
+
 self.addEventListener('push', (event) => {
   const payload = event.data ? event.data.json() : {};
+  if (payload.type === 'attendance') {
+    event.waitUntil(showAttendanceNotification(payload));
+    return;
+  }
   const incomingCall = payload.incomingCall === true;
   event.waitUntil(self.registration.showNotification(payload.title || 'Lịch của Vy 🌷', {
     body: payload.body || 'Vy ơi, kiểm tra lịch làm việc nha.',
@@ -101,6 +156,11 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const attendanceInfo = event.notification.data?.attendance;
+  if (attendanceInfo && (event.action === 'done' || event.action === 'snooze')) {
+    event.waitUntil(ackAttendanceFromNotification(attendanceInfo, event.action));
+    return;
+  }
   const target = new URL(event.notification.data?.url || '/', self.location.origin);
   if (event.notification.data?.incomingCall && event.action) target.searchParams.set('callAction', event.action);
   const targetUrl = target.href;

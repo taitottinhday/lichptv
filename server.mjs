@@ -14,6 +14,14 @@ import { defaultSchedule, getScheduleCode } from './schedule-data.js';
 import { AVATAR_IMAGE_URL } from './avatar-config.js';
 import { UNIQUE_KARAOKE_SONGS } from './karaoke-data.js';
 import { parseSyncedKaraokeLyrics, syncedLyricsMatchReference } from './karaoke-timing.js';
+import { attendanceDateKey, isValidDateKey } from './attendance-core.js';
+import {
+  ATTENDANCE_SCHEMA_SQL,
+  createAckTokenSigner,
+  createAttendanceService,
+  createMemoryAttendanceStore,
+  createPostgresAttendanceStore
+} from './attendance-service.js';
 
 const { Pool } = pg;
 const app = express();
@@ -142,6 +150,7 @@ const databaseReady = pool
       code TEXT NOT NULL CHECK (code IN ('D', 'N', '18', '9', 'eAD')),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ${ATTENDANCE_SCHEMA_SQL}
     CREATE TABLE IF NOT EXISTS lyrics_entries (
       song_id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
@@ -1152,7 +1161,100 @@ async function dispatchDailyReminder(moment) {
   await sendToRole('vy', payload);
 }
 
+// ---- Nhắc điểm danh (chấm công vào ca 07:30 / check out 16:30) -----------------------------------------
+async function sendPushCounting(role, payload) {
+  if (!pushConfigured) return 0;
+  const subscriptions = await allSubscriptions(role);
+  const body = JSON.stringify(payload);
+  let delivered = 0;
+  await Promise.all(subscriptions.map(async (subscription) => {
+    try {
+      // TTL ngắn + topic: thiết bị tắt máy/mất mạng không bị dồn hàng chục lần rung khi mở lại.
+      await webpush.sendNotification(subscription, body, { TTL: 90, urgency: 'high', topic: 'attendance' });
+      delivered += 1;
+    } catch (error) {
+      if (error.statusCode === 404 || error.statusCode === 410) await removeSubscription(subscription.endpoint);
+      else console.error('Không gửi được nhắc điểm danh:', error.statusCode || error.message);
+    }
+  }));
+  return delivered;
+}
+
+const attendanceAckTokens = createAckTokenSigner(adminSessionSecret);
+const attendance = createAttendanceService({
+  store: pool ? createPostgresAttendanceStore(pool, databaseReady) : createMemoryAttendanceStore(),
+  sendPush: sendPushCounting,
+  countSubscriptions: async (role) => (await allSubscriptions(role)).length,
+  readSchedule: async () => (await readSharedSchedule()).schedule,
+  getScheduleCode,
+  tokens: attendanceAckTokens
+});
+const attendanceTestAt = new Map();
+
 app.use(express.json({ limit: '10mb' }));
+
+app.get('/api/attendance', async (request, response) => {
+  const role = requireSession(request, response);
+  if (!role) return;
+  try {
+    return response.set('Cache-Control', 'no-store').json(await attendance.overview(role));
+  } catch (error) {
+    console.error('Không đọc được nhắc điểm danh:', error.code || error.message);
+    return response.status(503).json({ error: 'Chưa đọc được dữ liệu nhắc điểm danh.' });
+  }
+});
+
+app.put('/api/attendance/settings', async (request, response) => {
+  const role = requireSession(request, response);
+  if (!role) return;
+  const body = request.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return response.status(400).json({ error: 'Thiết lập không hợp lệ.' });
+  try {
+    return response.json({ ok: true, settings: await attendance.updateSettings(role, body) });
+  } catch (error) {
+    console.error('Không lưu được thiết lập điểm danh:', error.code || error.message);
+    return response.status(500).json({ error: 'Chưa lưu được thiết lập nhắc điểm danh.' });
+  }
+});
+
+app.post('/api/attendance/ack', async (request, response) => {
+  const action = request.body?.action;
+  if (action !== 'done' && action !== 'snooze') return response.status(400).json({ code: 'INVALID_ACTION', error: 'Hành động không hợp lệ.' });
+  let claims;
+  if (typeof request.body?.token === 'string') {
+    // Nút bấm ngay trên thông báo: service worker không đọc được phiên đăng nhập nên dùng token riêng.
+    claims = attendanceAckTokens.verify(request.body.token);
+    if (!claims) return response.status(401).json({ code: 'ATTENDANCE_TOKEN_INVALID', error: 'Liên kết xác nhận đã hết hạn. Hãy mở app để xác nhận.' });
+  } else {
+    const role = requireSession(request, response);
+    if (!role) return;
+    const dateKey = isValidDateKey(request.body?.dateKey) ? request.body.dateKey : attendanceDateKey(Date.now());
+    claims = { role, slot: request.body?.slot, dateKey };
+  }
+  try {
+    const result = await attendance.ack({ ...claims, action });
+    if (result.ok) return response.set('Cache-Control', 'no-store').json(result);
+    return response.status(result.code === 'ALREADY_FINISHED' ? 409 : 400).json({ ...result, error: 'Không xác nhận được mốc điểm danh này.' });
+  } catch (error) {
+    console.error('Không lưu được xác nhận điểm danh:', error.code || error.message);
+    return response.status(500).json({ error: 'Chưa lưu được xác nhận điểm danh.' });
+  }
+});
+
+app.post('/api/attendance/test', async (request, response) => {
+  const role = requireSession(request, response);
+  if (!role) return;
+  const last = attendanceTestAt.get(role) || 0;
+  if (Date.now() - last < 5000) return response.status(429).json({ error: 'Đợi vài giây rồi thử báo thức lại nhé.' });
+  attendanceTestAt.set(role, Date.now());
+  const slot = request.body?.slot === 'checkout' ? 'checkout' : 'checkin';
+  try {
+    return response.json(await attendance.sendTest(role, slot));
+  } catch (error) {
+    console.error('Không gửi được báo thức thử:', error.code || error.message);
+    return response.status(500).json({ error: 'Chưa gửi được báo thức thử.' });
+  }
+});
 
 app.get('/api/health', (_request, response) => response.json({
   ok: true,
@@ -1917,6 +2019,11 @@ app.use((request, response) => {
 cron.schedule('0 6 * * *', () => dispatchDailyReminder('morning'), { timezone: 'Asia/Ho_Chi_Minh' });
 cron.schedule('0 12 * * *', () => dispatchDailyReminder('noon'), { timezone: 'Asia/Ho_Chi_Minh' });
 cron.schedule('0 20 * * *', () => dispatchDailyReminder('evening'), { timezone: 'Asia/Ho_Chi_Minh' });
+cron.schedule('* * * * *', () => {
+  attendance.tick().catch((error) => console.error('Nhắc điểm danh gặp lỗi:', error.code || error.message));
+}, { timezone: 'Asia/Ho_Chi_Minh' });
+// Chạy ngay khi khởi động để không bỏ lỡ mốc nếu dịch vụ vừa restart trong khung giờ nhắc.
+attendance.tick().catch((error) => console.error('Nhắc điểm danh gặp lỗi khi khởi động:', error.code || error.message));
 
 const server = app.listen(port, '0.0.0.0', () => {
   console.log(`Lịch của Vy đang chạy tại cổng ${port}. Push: ${pushConfigured ? 'đã cấu hình' : 'chưa cấu hình'}.`);

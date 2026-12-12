@@ -161,6 +161,8 @@
           <button class="button button-light" id="exportCalendar" type="button">Tải lịch vào điện thoại</button>
         </section>
 
+        <section class="attendance-section" id="attendanceSection" data-attendance-mount="vy" aria-label="Nhắc điểm danh" hidden></section>
+
         <section class="food-section" id="foodSection" aria-labelledby="foodHeading">
           <div class="section-heading">
             <div>
@@ -338,6 +340,7 @@
           <button class="button button-light" id="refreshFoodRequests" type="button">Làm mới</button>
           <button class="button button-light" id="refreshAdminSchedule" type="button">Làm mới lịch</button>
         </div>
+        <section class="attendance-section admin-attendance" id="adminAttendanceSection" data-attendance-mount="admin" aria-label="Nhắc điểm danh" hidden></section>
         <section class="admin-lyrics-sync" aria-labelledby="adminLyricsSyncHeading">
           <div class="section-heading">
             <div>
@@ -587,6 +590,19 @@
         </div>
         <button class="button button-primary full-width" id="saveShift" type="button">Lưu lịch cho Vy</button>
         <p class="modal-footnote">Chỉ lịch đã xác nhận mới được lưu lên máy chủ.</p>
+      </div>
+    </div>
+
+    <div class="attendance-alarm" id="attendanceAlarm" role="alertdialog" aria-modal="true" aria-labelledby="attendanceAlarmTitle" hidden>
+      <div class="attendance-alarm-card">
+        <div class="attendance-alarm-ring" aria-hidden="true"><span data-alarm-emoji>⏰</span></div>
+        <p class="attendance-alarm-clock" data-alarm-clock>--:--</p>
+        <h2 id="attendanceAlarmTitle" data-alarm-title>Đến giờ điểm danh</h2>
+        <p class="attendance-alarm-slot" data-alarm-slot-time></p>
+        <p class="attendance-alarm-note" data-alarm-note></p>
+        <p class="attendance-alarm-hint" data-alarm-sound-hint hidden>🔇 Chạm vào màn hình để bật chuông</p>
+        <button class="attendance-alarm-done" type="button" data-alarm-done>✅ Đã chấm công · Tắt chuông</button>
+        <button class="attendance-alarm-snooze" type="button" data-alarm-snooze>⏰ Báo lại sau 5 phút</button>
       </div>
     </div>
 

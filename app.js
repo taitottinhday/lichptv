@@ -2,6 +2,8 @@ import { AVATAR_IMAGE_URL } from './avatar-config.js';
 import { KARAOKE_CATEGORIES, UNIQUE_KARAOKE_SONGS } from './karaoke-data.js';
 import { parseSyncedKaraokeLyrics } from './karaoke-timing.js';
 import { getScheduleCode } from './schedule-data.js';
+import { createAttendanceController } from './attendance-ui.js';
+import { audioDurationMatches, mapSyncToDisplay, syncPosition, validateSyncPayload } from './lyric-sync.js';
 
 const ADMIN_TOKEN_KEY = 'lich-cua-vy-admin-token-v1';
 const VY_TOKEN_KEY = 'lich-cua-vy-audio-session-v1';
@@ -470,7 +472,9 @@ function createKaraokeLyricsModalState() {
     karaokeActive: false,
     sourceUrl: '',
     sourceName: '',
-    requestId: ''
+    requestId: '',
+    // Mốc thời gian canh theo đúng file audio: state = none | loading | audio-mismatch | text-mismatch | ready
+    sync: { state: 'none', lines: [] }
   };
 }
 
@@ -926,9 +930,10 @@ function resetKaraokeAudio(message = '', status = 'idle') {
     savingOffline: false
   };
   renderKaraokeAudioControls();
-  $('#karaokeLyricsText')?.querySelectorAll('.lyrics-line-row.is-current').forEach((line) => {
-    line.classList.remove('is-current');
+  $('#karaokeLyricsText')?.querySelectorAll('.lyrics-line-row.is-current, .lyrics-line-row.is-done').forEach((line) => {
+    line.classList.remove('is-current', 'is-done');
   });
+  karaokeSyncAppliedDone = -1;
 }
 
 async function requestKaraokeAudioUrl(songId, signal) {
@@ -1052,12 +1057,102 @@ async function saveCurrentKaraokeAudioOffline() {
   }
 }
 
-function updateKaraokeSyncedLyrics({ refreshRows = false } = {}) {
+// ---- Đồng bộ lời theo nhạc -------------------------------------------------------------------------
+const karaokeSyncPayloads = new Map(); // songId -> payload đã kiểm tra | null (không có / không đáng tin)
+const karaokeSyncRequests = new Map();
+let karaokeSyncRows = new Map(); // chỉ số dòng hiển thị -> phần tử hàng
+let karaokeSyncAppliedDone = -1;
+
+function ensureKaraokeSyncPayload(songId) {
+  if (!songId || karaokeSyncPayloads.has(songId) || karaokeSyncRequests.has(songId)) return;
+  const request = fetch(`/lyrics-sync/${encodeURIComponent(songId)}.json`, { cache: 'no-cache' })
+    .then(async (response) => {
+      // Bài chưa có mốc sẽ rơi vào trang mặc định (HTML): coi như không có.
+      if (!response.ok || !/json/i.test(response.headers.get('content-type') || '')) return null;
+      return validateSyncPayload(await response.json());
+    })
+    .then((payload) => { karaokeSyncPayloads.set(songId, payload); })
+    .catch(() => { /* Mất mạng: không ghi nhớ kết quả để lần mở sau thử lại. */ })
+    .finally(() => {
+      karaokeSyncRequests.delete(songId);
+      if (state.karaokeLyricsModal.songId === songId && !$('#karaokeLyricsModal')?.hidden) renderKaraokeLyricsModal();
+    });
+  karaokeSyncRequests.set(songId, request);
+}
+
+function rebuildKaraokeSync() {
+  const session = state.karaokeLyricsModal;
+  const audio = $('#karaokeAudioElement');
+  const setState = (value, lines = []) => { session.sync = { state: value, lines }; };
+  if (!session.songId || !karaokeStaticLyricsText(session).trim()) return setState('none');
+  const payload = karaokeSyncPayloads.get(session.songId);
+  if (payload === undefined) return setState('loading');
+  if (!payload) return setState('none');
+  const audioReady = state.karaokeAudio.songId === session.songId && audio && Number.isFinite(audio.duration) && audio.duration > 0;
+  if (!audioReady) return setState('loading');
+  if (!audioDurationMatches(payload.audioDuration, audio.duration)) return setState('audio-mismatch');
+  const lines = mapSyncToDisplay(payload.lines, karaokeStaticLyricsLines(session));
+  return lines ? setState('ready', lines) : setState('text-mismatch');
+}
+
+function clearKaraokeSyncHighlight() {
+  karaokeSyncRows.forEach((row) => {
+    row.classList.remove('is-current', 'is-done');
+    row.querySelector('.lyrics-line')?.removeAttribute('aria-current');
+  });
+  karaokeSyncAppliedDone = -1;
   state.karaokeAudio.activeLineIndex = -1;
 }
 
+function scrollKaraokeLineIntoView(row) {
+  const body = $('#karaokeLyricsBody');
+  if (!body || !row || body.scrollHeight <= body.clientHeight) return;
+  const bodyRect = body.getBoundingClientRect();
+  const rowRect = row.getBoundingClientRect();
+  const target = body.scrollTop + (rowRect.top - bodyRect.top) - body.clientHeight / 2 + rowRect.height / 2;
+  karaokeLyricsProgrammaticScrollUntil = Date.now() + 900;
+  body.scrollTo({ top: Math.max(0, target), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+function updateKaraokeSyncedLyrics({ refreshRows = false } = {}) {
+  const session = state.karaokeLyricsModal;
+  const audioState = state.karaokeAudio;
+  const audio = $('#karaokeAudioElement');
+  const sync = session.sync;
+  const usable = sync?.state === 'ready' && audio && audioState.songId === session.songId
+    && audio.currentSrc && audioState.status !== 'error';
+  if (!usable) {
+    if (audioState.activeLineIndex !== -1 || karaokeSyncAppliedDone !== -1 || refreshRows) clearKaraokeSyncHighlight();
+    return;
+  }
+  const { current, done } = syncPosition(sync.lines, audio.currentTime);
+  if (!refreshRows && current === audioState.activeLineIndex && done === karaokeSyncAppliedDone) return;
+  clearKaraokeSyncHighlight();
+  sync.lines.forEach((line, position) => {
+    const row = karaokeSyncRows.get(line.index);
+    if (!row) return;
+    if (position === current) {
+      row.classList.add('is-current');
+      row.querySelector('.lyrics-line')?.setAttribute('aria-current', 'true');
+    } else if (position < done) {
+      row.classList.add('is-done');
+    }
+  });
+  audioState.activeLineIndex = current;
+  karaokeSyncAppliedDone = done;
+  if (current >= 0 && !karaokeLyricsFollowPaused) scrollKaraokeLineIntoView(karaokeSyncRows.get(sync.lines[current].index));
+}
+
 function startKaraokeLyricsFrameLoop() {
-  return undefined;
+  if (karaokeLyricsRafId) return;
+  const tick = () => {
+    karaokeLyricsRafId = 0;
+    const audio = $('#karaokeAudioElement');
+    updateKaraokeSyncedLyrics();
+    // Chỉ chạy mỗi khung hình khi nhạc đang phát; tạm dừng/tua vẫn được cập nhật qua sự kiện của audio.
+    if (audio && !audio.paused && !audio.ended) karaokeLyricsRafId = requestAnimationFrame(tick);
+  };
+  karaokeLyricsRafId = requestAnimationFrame(tick);
 }
 
 function stopKaraokeLyricsFrameLoop() {
@@ -1271,6 +1366,12 @@ function renderKaraokeLyricsLines() {
       </div>
     `;
   }).join('');
+  karaokeSyncRows = new Map();
+  view.querySelectorAll('[data-lyrics-line]').forEach((button) => {
+    const row = button.closest('.lyrics-line-row');
+    if (row) karaokeSyncRows.set(Number(button.dataset.lyricsLine), row);
+  });
+  rebuildKaraokeSync();
   updateKaraokeSyncedLyrics({ refreshRows: true });
 }
 
@@ -1280,6 +1381,7 @@ function renderKaraokeLyricsModal() {
   if (!modal || !song) return;
   const session = state.karaokeLyricsModal;
   const hasLyrics = karaokeStaticLyricsLines(session).some((line) => line.trim());
+  if (hasLyrics) rebuildKaraokeSync();
   const status = $('#karaokeLyricsStatus');
   const view = $('#karaokeLyricsText');
   const empty = $('#karaokeLyricsEmpty');
@@ -1336,6 +1438,8 @@ function renderKaraokeLyricsModal() {
   else if (!hasLyrics) status.textContent = 'Bài hát này chưa có lời';
   else if (session.studyMode) status.textContent = 'Chế độ học thuộc';
   else if (hasLanguageNote) status.textContent = 'Đoạn mở đầu là tiếng Hàn viết bằng phiên âm Latin; phần sau là lời tiếng Việt.';
+  else if (session.sync?.state === 'ready') status.textContent = 'Lời chạy theo nhạc · dòng sáng là dòng đang hát.';
+  else if (session.sync?.state === 'audio-mismatch') status.textContent = 'Bản nhạc này khác bản đã canh lời nên lời hiển thị tĩnh.';
   else status.textContent = 'Lời bài hát hiển thị tĩnh.';
   status.hidden = !session.loading && !session.error && !session.studyMode && !hasLanguageNote && !hasLyrics;
 
@@ -1399,6 +1503,7 @@ async function openKaraokeLyrics(songId, { continueQueue = false } = {}) {
   if (karaokeVocalGraph) setKaraokeVocalMix(resumeKaraoke);
   if (!resumeKaraoke) $('#karaokeVocalStatus').textContent = 'Đang phát bản gốc · nhấn bắt đầu khi muốn hát karaoke.';
   prepareKaraokeAudio(song.songId, true);
+  ensureKaraokeSyncPayload(song.songId);
   session.songId = song.songId;
   session.text = stored?.text || '';
   session.syncedLyrics = stored?.syncedLyrics || '';
@@ -3884,6 +3989,13 @@ function declineIncomingCall(role) {
 
 function handleIncomingNotificationTarget() {
   const params = new URLSearchParams(window.location.search);
+  const attendanceSlot = params.get('attendance');
+  if (attendanceSlot === 'checkin' || attendanceSlot === 'checkout') {
+    if (!state.authenticatedRole) return false;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    attendance.openFromNotification(attendanceSlot);
+    return true;
+  }
   const section = params.get('section');
   if (!section) return false;
   const selectorBySection = {
@@ -3987,6 +4099,7 @@ function showAdminScreen() {
   $('#adminScreen').hidden = false;
   updateAdminNotificationUi();
   renderAdminCalendar();
+  attendance.start('admin');
   startChatPolling('admin');
   loadFoodRequests();
   loadAdminSchedule();
@@ -3995,6 +4108,7 @@ function showAdminScreen() {
 
 function leaveAdminScreen() {
   closeKaraokeLyrics();
+  attendance.stop();
   stopChatPolling();
   localStorage.removeItem(ADMIN_TOKEN_KEY);
   state.authenticatedRole = null;
@@ -4504,8 +4618,13 @@ function setAuthenticated(authenticated) {
   appShell.classList.toggle('is-unlocked', authenticated);
   loginScreen.hidden = authenticated;
   if (!authenticated && state.authenticatedRole === 'vy') state.authenticatedRole = null;
-  if (authenticated) startChatPolling('vy');
-  else stopChatPolling();
+  if (authenticated) {
+    startChatPolling('vy');
+    attendance.start('vy');
+  } else {
+    stopChatPolling();
+    attendance.stop();
+  }
 }
 
 async function handleLogin(event) {
@@ -4913,6 +5032,28 @@ function bindEvents() {
     if (event.key === 'Escape' && !$('#dayModal').hidden) closeDayModal();
   });
 }
+
+async function enableAttendancePush(role) {
+  if (role === 'admin') {
+    const token = localStorage.getItem(ADMIN_TOKEN_KEY);
+    if (!token) throw new Error('Phiên quản trị đã hết hạn, hãy đăng nhập lại.');
+    await subscribeToWebPush('admin', token);
+    localStorage.setItem(ADMIN_PUSH_ENABLED_KEY, 'true');
+    return;
+  }
+  if (isIosDevice() && !isHomeScreenApp()) {
+    showIosInstallGuidance();
+    throw new Error('Hãy thêm app vào Màn hình chính rồi mở lại để bật thông báo nền nha.');
+  }
+  await subscribeToWebPush('vy');
+  updateNotificationUi('granted');
+}
+
+const attendance = createAttendanceController({
+  headers: (role, extra) => sessionHeaders(role, extra),
+  toast: (message) => showToast(message),
+  enablePush: enableAttendancePush
+});
 
 function init() {
   applyAvatarImage();

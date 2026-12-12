@@ -2482,6 +2482,1666 @@
       "sourceFile": "HỀ - Phương Mỹ Chi, Phương Ly, Pháo, Chi Xê, WEAN ｜ Em Xinh Say Hi [Performance] [Jh6Xz1WD3C0].mp3",
       "matchMethod": "exact-title-and-catalog-artist",
       "durationSeconds": 396.69
+    },
+    "tu-thich-thich-thanh-thuong-thuong": {
+      "songId": "tu-thich-thich-thanh-thuong-thuong",
+      "objectKey": "audio/tu-thich-thich-thanh-thuong-thuong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "từ thích thích thành thương thương",
+      "artist": "AMEE, Hoàng Dũng",
+      "sourceFile": "từ thích thích thành thương thương - AMEE & Hoàng Dũng ｜ official lyric video [t9suPxglykA].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 201.34
+    },
+    "bi-mat-nho": {
+      "songId": "bi-mat-nho",
+      "objectKey": "audio/bi-mat-nho.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "bi-mat-nho",
+      "artist": "Mason Nguyen",
+      "sourceFile": "BÍ MẬT NHỎ - OFFICIAL AUDIO - Mason Nguyễn ｜ Anh Trai ＂Say Hi＂ 2025 [uYm3PTZL48Y].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 234.32
+    },
+    "chien": {
+      "songId": "chien",
+      "objectKey": "audio/chien.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chiến",
+      "artist": "Thanh Duy, THỎ (Da LAB), Will",
+      "sourceFile": "Z9O6COD6 - CHIẾN - Anh Trai Vượt Ngàn Chông Gai, Thanh Duy, THỎ (Da LAB), Will, Hoàng Rob, Hoàng Dũng.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 259.42
+    },
+    "ex-s-hate-me": {
+      "songId": "ex-s-hate-me",
+      "objectKey": "audio/ex-s-hate-me.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ex's Hate Me",
+      "artist": "B Ray, Masew, AMEE",
+      "sourceFile": "Ex's Hate Me ｜ B Ray x Masew (Ft AMEE) ｜ Official Lyrics Video [ff7dvE-4mMA].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 258.12
+    },
+    "bua-yeu": {
+      "songId": "bua-yeu",
+      "objectKey": "audio/bua-yeu.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "bua-yeu",
+      "artist": "Bích Phương",
+      "sourceFile": "BÍCH PHƯƠNG - Bùa Yêu (Official M⧸V) [FkOt19CUC30].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 268.34
+    },
+    "minh-yeu-nhau-di": {
+      "songId": "minh-yeu-nhau-di",
+      "objectKey": "audio/minh-yeu-nhau-di.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "minh-yeu-nhau-di",
+      "artist": "Bích Phương",
+      "sourceFile": "BÍCH PHƯƠNG - Mình Yêu Nhau Đi [OFFICIAL M⧸V] [X8mhF6HgzVA].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 232.32
+    },
+    "co-ay-cua-anh-ay": {
+      "songId": "co-ay-cua-anh-ay",
+      "objectKey": "audio/co-ay-cua-anh-ay.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "cô ấy của anh ấy",
+      "artist": "Bảo Anh, Kai Đinh",
+      "sourceFile": "Cô Ấy Của Anh Ấy ｜ Bảo Anh ｜ Official Lyric Video [LTObU1tf4HY].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 273.98
+    },
+    "u-thi-chia-tay": {
+      "songId": "u-thi-chia-tay",
+      "objectKey": "audio/u-thi-chia-tay.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ừ Thì Chia Tay",
+      "artist": "CAPTAIN BOY, RHYDER",
+      "sourceFile": "Ừ THÌ CHIA TAY - CAPTAIN BOY ft. RHYDER ｜ OFFICIAL MV [ZNVVMlZbzVk].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 276.49
+    },
+    "anh-biet": {
+      "songId": "anh-biet",
+      "objectKey": "audio/anh-biet.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Anh Biết",
+      "artist": "D Blue, Xám",
+      "sourceFile": "ZUI0FO8O - Anh Biết - D Blue, Xám.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 183.08
+    },
+    "hen-gap-em-duoi-anh-trang": {
+      "songId": "hen-gap-em-duoi-anh-trang",
+      "objectKey": "audio/hen-gap-em-duoi-anh-trang.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hẹn Gặp Em Dưới Ánh Trăng",
+      "artist": "HURRYKNG, HIEUTHUHAI, MANBO",
+      "sourceFile": "HURRYKNG, HIEUTHUHAI, MANBO ｜ Hẹn Gặp Em Dưới Ánh Trăng ｜ Official Video [dLmczwDCEZI].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 232.0
+    },
+    "nguoi": {
+      "songId": "nguoi",
+      "objectKey": "audio/nguoi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Người",
+      "artist": "Hà Anh Tuấn",
+      "sourceFile": "ZW7UE8ZI - Người - Hà Anh Tuấn.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 215.23
+    },
+    "thuong-em": {
+      "songId": "thuong-em",
+      "objectKey": "audio/thuong-em.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thương Em",
+      "artist": "Hà Anh Tuấn",
+      "sourceFile": "VÔ CÙNG ( Vì Anh Thương Em ) - Phan Duy Anh [ MV Audio Lyric ] [iJKV5miglAg].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 327.85
+    },
+    "chap-nhan": {
+      "songId": "chap-nhan",
+      "objectKey": "audio/chap-nhan.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chấp Nhận",
+      "artist": "Hòa Minzy",
+      "sourceFile": "ZW9EAI76 - Chấp Nhận - Hòa Minzy.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 247.18
+    },
+    "thuong": {
+      "songId": "thuong",
+      "objectKey": "audio/thuong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thương",
+      "artist": "Lê Cát Trọng Lý",
+      "sourceFile": "ZW6U6IZ9 - Thương - Lê Cát Trọng Lý.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 217.21
+    },
+    "xin-dung-roi-xa-anh": {
+      "songId": "xin-dung-roi-xa-anh",
+      "objectKey": "audio/xin-dung-roi-xa-anh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Xin Đừng Rời Xa Anh",
+      "artist": "Lê Gia Bảo",
+      "sourceFile": "Z8FA7AZA - Xin Đừng Rời Xa Anh - Lê Gia Bảo.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 266.76
+    },
+    "vi-yeu-cu-dam-dau": {
+      "songId": "vi-yeu-cu-dam-dau",
+      "objectKey": "audio/vi-yeu-cu-dam-dau.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Vì Yêu Cứ Đâm Đầu",
+      "artist": "MIN",
+      "sourceFile": "MIN x ĐEN VÂU x JUSTATEE - VÌ YÊU CỨ ĐÂM ĐẦU (VYCĐĐ) ｜ OFFICIAL MUSIC VIDEO [EWz4fITO5qg].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 241.53
+    },
+    "co-em-cho": {
+      "songId": "co-em-cho",
+      "objectKey": "audio/co-em-cho.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "co-em-cho",
+      "artist": "MIN, Mr. A",
+      "sourceFile": "MIN - Có Em Chờ ft. Mr A (Official MV) [_YzngEllRgM].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 243.57
+    },
+    "anh-sao-va-bau-troi": {
+      "songId": "anh-sao-va-bau-troi",
+      "objectKey": "audio/anh-sao-va-bau-troi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ánh Sao Và Bầu Trời",
+      "artist": "T.R.I, Cá",
+      "sourceFile": "Ánh Sao Và Bầu Trời - T.R.I x Cá ｜ [Official Audio] [9vaLkYElidg].mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 257.87
+    },
+    "co-dieu-gi-sao-khong-noi-cung-anh": {
+      "songId": "co-dieu-gi-sao-khong-noi-cung-anh",
+      "objectKey": "audio/co-dieu-gi-sao-khong-noi-cung-anh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Có Điều Gì Sao Không Nói Cùng Anh",
+      "artist": "Trung Quân",
+      "sourceFile": "ZW7FDCCE - Có Điều Gì Sao Không Nói Cùng Anh - Trung Quân.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 302.52
+    },
+    "su-om-tuong-tu": {
+      "songId": "su-om-tuong-tu",
+      "objectKey": "audio/su-om-tuong-tu.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Sư ốm tương tư",
+      "artist": "Kim Liên, Thanh Hoài, Hiền Thảo",
+      "sourceFile": "Z86IUEZI - Sư ốm tương tư - Kim Liên, Thanh Hoài, Hiền Thảo.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 266.76
+    },
+    "cai-co-cai-vac-cai-nong": {
+      "songId": "cai-co-cai-vac-cai-nong",
+      "objectKey": "audio/cai-co-cai-vac-cai-nong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cái cò cái vạc cái nông",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z86IZ68A - Cái cò cái vạc cái nông - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 331.42
+    },
+    "dong-dang-co-pho-ky-lua": {
+      "songId": "dong-dang-co-pho-ky-lua",
+      "objectKey": "audio/dong-dang-co-pho-ky-lua.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đồng Đăng có phố Kỳ Lừa",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z86IZ69I - Đồng Đăng có phố Kỳ Lừa - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 247.59
+    },
+    "co-di-an-dem": {
+      "songId": "co-di-an-dem",
+      "objectKey": "audio/co-di-an-dem.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cò đi ăn đêm",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z86IUEUE - Cò đi ăn đêm - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 288.52
+    },
+    "xuan-ve-tren-que-me": {
+      "songId": "xuan-ve-tren-que-me",
+      "objectKey": "audio/xuan-ve-tren-que-me.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Xuân Về Trên Quê Mẹ",
+      "artist": "Thanh Hoài",
+      "sourceFile": "ZW78699D - Xuân Về Trên Quê Mẹ - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 216.22
+    },
+    "le-vat-dang-chua-xuan": {
+      "songId": "le-vat-dang-chua-xuan",
+      "objectKey": "audio/le-vat-dang-chua-xuan.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Lễ Vật Dâng Chúa Xuân",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z6IIA8ID - Lễ Vật Dâng Chúa Xuân - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 284.58
+    },
+    "ba-co-di-chan-bo-vang": {
+      "songId": "ba-co-di-chan-bo-vang",
+      "objectKey": "audio/ba-co-di-chan-bo-vang.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ba cô đi chăn bò vàng",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z86IUEZO - Ba cô đi chăn bò vàng - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 242.47
+    },
+    "su-dau-ba-than": {
+      "songId": "su-dau-ba-than",
+      "objectKey": "audio/su-dau-ba-than.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Sử Dầu - Ba Than",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z8ZEIF99 - Sử Dầu - Ba Than - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 320.69
+    },
+    "xam-cho": {
+      "songId": "xam-cho",
+      "objectKey": "audio/xam-cho.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Xẩm Chợ",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z8ZE9IE6 - Xẩm Chợ - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 364.55
+    },
+    "bao-gio-cho-da-nay-mam": {
+      "songId": "bao-gio-cho-da-nay-mam",
+      "objectKey": "audio/bao-gio-cho-da-nay-mam.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bao giờ cho đá nảy mầm",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z86IUEZ6 - Bao giờ cho đá nảy mầm - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 376.95
+    },
+    "loi-lo": {
+      "songId": "loi-lo",
+      "objectKey": "audio/loi-lo.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Lới Lơ",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z8ZEIF9U - Lới Lơ - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 163.58
+    },
+    "nam-nu-su-truyen": {
+      "songId": "nam-nu-su-truyen",
+      "objectKey": "audio/nam-nu-su-truyen.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nam Nữ Sử Truyện",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z8ZEIF98 - Nam Nữ Sử Truyện - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 273.35
+    },
+    "xuan-yeu-thuong-da-ve": {
+      "songId": "xuan-yeu-thuong-da-ve",
+      "objectKey": "audio/xuan-yeu-thuong-da-ve.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Xuân Yêu Thương Đã Về",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z6IIA90D - Xuân Yêu Thương Đã Về - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 296.84
+    },
+    "tran-tinh": {
+      "songId": "tran-tinh",
+      "objectKey": "audio/tran-tinh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Trần Tình",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z8ZEIF9Z - Trần Tình - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 286.35
+    },
+    "van-canh": {
+      "songId": "van-canh",
+      "objectKey": "audio/van-canh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Vãn Canh",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z8ZEIF9C - Vãn Canh - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 199.62
+    },
+    "tinh-thu-ha-vi": {
+      "songId": "tinh-thu-ha-vi",
+      "objectKey": "audio/tinh-thu-ha-vi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tình Thư Hạ Vị",
+      "artist": "Thanh Hoài",
+      "sourceFile": "Z8ZEIF9D - Tình Thư Hạ Vị - Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 378.22
+    },
+    "em-da-co-chong": {
+      "songId": "em-da-co-chong",
+      "objectKey": "audio/em-da-co-chong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Em đã có chồng",
+      "artist": "Thanh Hoài, Hiền Thảo",
+      "sourceFile": "Z86IUEZU - Em đã có chồng - Thanh Hoài, Hiền Thảo.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 348.21
+    },
+    "co-la": {
+      "songId": "co-la",
+      "objectKey": "audio/co-la.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cò lả",
+      "artist": "Thanh Hoài, Hiền Thảo, Kim Liên",
+      "sourceFile": "Z86IUEZ0 - Cò lả - Thanh Hoài, Hiền Thảo, Kim Liên.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 164.23
+    },
+    "tuong-vong-xuan-tinh": {
+      "songId": "tuong-vong-xuan-tinh",
+      "objectKey": "audio/tuong-vong-xuan-tinh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tưởng Vọng Xuân Tình",
+      "artist": "Thanh Hoài, NSUT Khắc Tư",
+      "sourceFile": "Z8ZEIF97 - Tưởng Vọng Xuân Tình - Thanh Hoài, NSUT Khắc Tư.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 549.38
+    },
+    "do-lu-cong-chua": {
+      "songId": "do-lu-cong-chua",
+      "objectKey": "audio/do-lu-cong-chua.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đồ Lư Công Chúa",
+      "artist": "Út Trà Ôn, Bạch Tuyết, Thanh An",
+      "sourceFile": "Z86DCB88 - Đồ Lư Công Chúa - Út Trà Ôn, Bạch Tuyết, Thanh An, Thanh Hoài.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 1537.39
+    },
+    "thich-em-the-ma-remix": {
+      "songId": "thich-em-the-ma-remix",
+      "objectKey": "audio/thich-em-the-ma-remix.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thích Em Thế Mà (Remix)",
+      "artist": "HaoPham",
+      "sourceFile": "Z6F6878I - Thích Em Thế Mà (Remix) - HaoPham.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 247.0
+    },
+    "thich-em-the-ma": {
+      "songId": "thich-em-the-ma",
+      "objectKey": "audio/thich-em-the-ma.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thích Em Thế Mà",
+      "artist": "HaoPham, Bích Ngọc",
+      "sourceFile": "Z6B7CEDE - Thích Em Thế Mà - HaoPham, Bích Ngọc.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 247.0
+    },
+    "hoa-luu-ly": {
+      "songId": "hoa-luu-ly",
+      "objectKey": "audio/hoa-luu-ly.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hoa Lưu Ly",
+      "artist": "HaoPham, GT2, Keyo",
+      "sourceFile": "ZZEEOIO7 - Hoa Lưu Ly - HaoPham, GT2, Keyo.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 184.0
+    },
+    "hoa-luu-ly-beat": {
+      "songId": "hoa-luu-ly-beat",
+      "objectKey": "audio/hoa-luu-ly-beat.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hoa Lưu Ly (Beat)",
+      "artist": "HaoPham, GT2, Keyo",
+      "sourceFile": "Z6E7AFZ6 - Hoa Lưu Ly (Beat) - HaoPham, GT2, Keyo.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 184.0
+    },
+    "hoa-luu-ly-remix-version": {
+      "songId": "hoa-luu-ly-remix-version",
+      "objectKey": "audio/hoa-luu-ly-remix-version.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hoa Lưu Ly (Remix Version)",
+      "artist": "HaoPham, Thịnh Qino, BMZ",
+      "sourceFile": "Z60ZC67U - Hoa Lưu Ly (Remix Version) - HaoPham, Thịnh Qino, BMZ.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 148.77
+    },
+    "hoa-luu-ly-lofi-version": {
+      "songId": "hoa-luu-ly-lofi-version",
+      "objectKey": "audio/hoa-luu-ly-lofi-version.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hoa Lưu Ly (Lofi Version)",
+      "artist": "HaoPham, Thịnh Qino, BMZ",
+      "sourceFile": "Z60ZC6A0 - Hoa Lưu Ly (Lofi Version) - HaoPham, Thịnh Qino, BMZ.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 195.13
+    },
+    "hoa-luu-ly-new-remix-version": {
+      "songId": "hoa-luu-ly-new-remix-version",
+      "objectKey": "audio/hoa-luu-ly-new-remix-version.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hoa Lưu Ly (New Remix Version)",
+      "artist": "HaoPham, Thịnh Qino, BMZ",
+      "sourceFile": "Z60ZC697 - Hoa Lưu Ly (New Remix Version) - HaoPham, Thịnh Qino, BMZ.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 188.85
+    },
+    "hoa-luu-ly-thienchill-lofi": {
+      "songId": "hoa-luu-ly-thienchill-lofi",
+      "objectKey": "audio/hoa-luu-ly-thienchill-lofi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hoa Lưu Ly (ThiệnChill Lofi)",
+      "artist": "HaoPham, Thịnh Qino, Thái Hoàng Thiện​",
+      "sourceFile": "Z6CDZ7FD - Hoa Lưu Ly (ThiệnChill Lofi) - HaoPham, Thịnh Qino, Thái Hoàng Thiện​, BMZ.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 216.12
+    },
+    "business-mode": {
+      "songId": "business-mode",
+      "objectKey": "audio/business-mode.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Business Mode",
+      "artist": "$A Milo, Gxxfy, Obito",
+      "sourceFile": "Z77I9I6A - BUSINESS MODE - $A Milo, Gxxfy, Obito, B-Wine.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 220.86
+    },
+    "may-bay-giay": {
+      "songId": "may-bay-giay",
+      "objectKey": "audio/may-bay-giay.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Máy Bay Giấy",
+      "artist": "(S)TRONG",
+      "sourceFile": "Z88FC96Z - Máy Bay Giấy - (S)TRONG.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 259.65
+    },
+    "kho-bau": {
+      "songId": "kho-bau",
+      "objectKey": "audio/kho-bau.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Kho Báu",
+      "artist": "(S)TRONG",
+      "sourceFile": "Z87IZ08U - Kho Báu - (S)TRONG.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 218.0
+    },
+    "kho-bau-s-trong": {
+      "songId": "kho-bau-s-trong",
+      "objectKey": "audio/kho-bau-s-trong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Kho Báu ((S)TRONG)",
+      "artist": "(S)TRONG, Rhymastic",
+      "sourceFile": "Z87FI0E0 - Kho Báu (with Rhymastic) - (S)TRONG, Rhymastic.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 217.67
+    },
+    "chat-gay-hai-remix": {
+      "songId": "chat-gay-hai-remix",
+      "objectKey": "audio/chat-gay-hai-remix.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chất Gây Hại (Remix)",
+      "artist": "1 9 6 7, CUKAK",
+      "sourceFile": "Z8DI90ZF - Chất Gây Hại (Remix) - 1 9 6 7, CUKAK.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 241.85
+    },
+    "anh-chieu-tan-lofi-version": {
+      "songId": "anh-chieu-tan-lofi-version",
+      "objectKey": "audio/anh-chieu-tan-lofi-version.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ánh Chiều Tàn (Lofi Version)",
+      "artist": "1 9 6 7, D Empty, Poll",
+      "sourceFile": "ZOE8DBW6 - Ánh Chiều Tàn (Lofi Version) - 1 9 6 7, D Empty, Poll.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 176.03
+    },
+    "bang-quo-lofi": {
+      "songId": "bang-quo-lofi",
+      "objectKey": "audio/bang-quo-lofi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bâng Quơ (Lofi)",
+      "artist": "1 9 6 7, Gemini Hùng Huỳnh, Quanvrox",
+      "sourceFile": "Z8C9BIO6 - Bâng Quơ (Lofi) - 1 9 6 7, Gemini Hùng Huỳnh, Quanvrox.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 232.97
+    },
+    "zich": {
+      "songId": "zich",
+      "objectKey": "audio/zich.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Zích",
+      "artist": "1337 battle, Xuanpac, FISHY",
+      "sourceFile": "Z86CZOBD - ZÍCH - 1337 battle, Xuanpac, FISHY, Kida The Ego.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 182.75
+    },
+    "bao-tien-mot-mo-binh-yen": {
+      "songId": "bao-tien-mot-mo-binh-yen",
+      "objectKey": "audio/bao-tien-mot-mo-binh-yen.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bao Tiền Một Mớ Bình Yên?",
+      "artist": "14 Casper, Bon",
+      "sourceFile": "ZOU7OB7I - Bao Tiền Một Mớ Bình Yên_ - 14 Casper, Bon.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 300.01
+    },
+    "nguoi-tot-nhat-cho-em": {
+      "songId": "nguoi-tot-nhat-cho-em",
+      "objectKey": "audio/nguoi-tot-nhat-cho-em.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Người Tốt Nhất Cho Em",
+      "artist": "14 Casper, Bon Nghiêm",
+      "sourceFile": "Z8A70ABB - Người Tốt Nhất Cho Em - 14 Casper, Bon Nghiêm.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 264.42
+    },
+    "ta-da-vat-va-roi-ma": {
+      "songId": "ta-da-vat-va-roi-ma",
+      "objectKey": "audio/ta-da-vat-va-roi-ma.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ta Đã Vất Vả Rồi Mà",
+      "artist": "14 Casper, Bon Nghiêm",
+      "sourceFile": "Z7BZECA8 - Ta Đã Vất Vả Rồi Mà - 14 Casper, Bon Nghiêm.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 273.01
+    },
+    "binh-minh-roi-dang-tay": {
+      "songId": "binh-minh-roi-dang-tay",
+      "objectKey": "audio/binh-minh-roi-dang-tay.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "bình minh rơi đằng tây",
+      "artist": "14 Casper, Bon Nghiêm, Vy Vy",
+      "sourceFile": "Z67BU6BU - bình minh rơi đằng tây - 14 Casper, Bon Nghiêm, Vy Vy.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 221.7
+    },
+    "binh-minh-roi-dang-tay-acoustic": {
+      "songId": "binh-minh-roi-dang-tay-acoustic",
+      "objectKey": "audio/binh-minh-roi-dang-tay-acoustic.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "bình minh rơi đằng tây (Acoustic)",
+      "artist": "14 Casper, Bon Nghiêm, Vy Vy",
+      "sourceFile": "Z6E68CIW - bình minh rơi đằng tây (Acoustic) - 14 Casper, Bon Nghiêm, Vy Vy.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 221.7
+    },
+    "mot-doi": {
+      "songId": "mot-doi",
+      "objectKey": "audio/mot-doi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "một đời",
+      "artist": "14 Casper, Bon Nghiêm, buitruonglinh",
+      "sourceFile": "Z6UF089D - một đời - 14 Casper, Bon Nghiêm, buitruonglinh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 328.25
+    },
+    "hen-gap-lai": {
+      "songId": "hen-gap-lai",
+      "objectKey": "audio/hen-gap-lai.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hẹn Gặp Lại",
+      "artist": "16 BrT",
+      "sourceFile": "ZU79BC88 - Hẹn Gặp Lại - 16 BrT.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 177.26
+    },
+    "tho-er": {
+      "songId": "tho-er",
+      "objectKey": "audio/tho-er.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thờ er",
+      "artist": "16 BrT",
+      "sourceFile": "ZUOZFD0C - Thờ er - 16 BrT.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 186.01
+    },
+    "xoay-vong-prod-by-41": {
+      "songId": "xoay-vong-prod-by-41",
+      "objectKey": "audio/xoay-vong-prod-by-41.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Xoay Vòng (Prod. by 41)",
+      "artist": "16 BrT, Dsloth",
+      "sourceFile": "ZU6IEZBU - Xoay Vòng (Prod. by 41) - 16 BrT, Dsloth.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 215.98
+    },
+    "25-do-freestyle": {
+      "songId": "25-do-freestyle",
+      "objectKey": "audio/25-do-freestyle.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "25 Độ Freestyle",
+      "artist": "16 Northside, 16 BrT, 16 Typh",
+      "sourceFile": "Z8OCWFOA - 25 ĐỘ FREESTYLE (feat. 16 Rehtona, 16 Dsloth, Flava Dawny & Flava Lean) - 16 Northside, 16 BrT, 16 Typh, 16 Rehtona, 16 Dsloth.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 206.12
+    },
+    "gia-dinh": {
+      "songId": "gia-dinh",
+      "objectKey": "audio/gia-dinh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Gia Đình",
+      "artist": "16 Typh",
+      "sourceFile": "Z88600E7 - Gia Đình - 16 Typh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 200.26
+    },
+    "walk-on-da-street": {
+      "songId": "walk-on-da-street",
+      "objectKey": "audio/walk-on-da-street.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Walk On Da Street",
+      "artist": "16 Typh, 16 BrT",
+      "sourceFile": "ZOB0UEWE - Walk On Da Street - 16 Typh, 16 BrT.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 218.21
+    },
+    "dem": {
+      "songId": "dem",
+      "objectKey": "audio/dem.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đêm",
+      "artist": "16 Typh, 16 BrT, 16 Rehtona",
+      "sourceFile": "Z9UAD0ZF - ĐÊM - 16 Typh, 16 BrT, 16 Rehtona.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 221.26
+    },
+    "sunday-hiphop-cypher": {
+      "songId": "sunday-hiphop-cypher",
+      "objectKey": "audio/sunday-hiphop-cypher.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Sunday Hiphop Cypher",
+      "artist": "16 Typh, 16 BrT, Lil Wuyn",
+      "sourceFile": "ZUCW0DAF - SUNDAY HIPHOP CYPHER - 16 Typh, 16 BrT, Lil Wuyn, R.I.C.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 175.09
+    },
+    "birkin": {
+      "songId": "birkin",
+      "objectKey": "audio/birkin.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Birkin",
+      "artist": "16 Typh, 16 Rehtona, TYO Ly",
+      "sourceFile": "Z9UACDDU - BIRKIN - 16 Typh, 16 Rehtona, TYO Ly.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 238.23
+    },
+    "thug-luv": {
+      "songId": "thug-luv",
+      "objectKey": "audio/thug-luv.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thug Luv",
+      "artist": "16 Typh, Youngun",
+      "sourceFile": "Z9UACDD9 - THUG LUV - 16 Typh, Youngun.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 210.24
+    },
+    "steppa": {
+      "songId": "steppa",
+      "objectKey": "audio/steppa.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Steppa",
+      "artist": "16 Typh, Youngun",
+      "sourceFile": "Z9ODUAE8 - Steppa - 16 Typh, Youngun.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 169.54
+    },
+    "khong-phai-loi-to-tinh": {
+      "songId": "khong-phai-loi-to-tinh",
+      "objectKey": "audio/khong-phai-loi-to-tinh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Không phải lời tỏ tình",
+      "artist": "1nG",
+      "sourceFile": "ZZAZUC8B - Không phải lời tỏ tình - 1nG.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 209.08
+    },
+    "co-le-qua-kho-de-quen-mot-nguoi": {
+      "songId": "co-le-qua-kho-de-quen-mot-nguoi",
+      "objectKey": "audio/co-le-qua-kho-de-quen-mot-nguoi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Có Lẽ Quá Khó Để Quên Một Người",
+      "artist": "1nG, Namlee, D Blue",
+      "sourceFile": "ZO9AZ8CI - Có Lẽ Quá Khó Để Quên Một Người - 1nG, Namlee, D Blue.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 288.73
+    },
+    "danh-trao-khai-niem": {
+      "songId": "danh-trao-khai-niem",
+      "objectKey": "audio/danh-trao-khai-niem.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đánh Tráo Khái Niệm",
+      "artist": "24k.Right",
+      "sourceFile": "Z9W8Z6WC - Đánh Tráo Khái Niệm - 24k.Right.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 188.38
+    },
+    "late-night-ride": {
+      "songId": "late-night-ride",
+      "objectKey": "audio/late-night-ride.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Late Night Ride",
+      "artist": "24k.Right, GDucky, LVK",
+      "sourceFile": "Z70ACUUI - Late Night Ride - 24k.Right, GDucky, LVK.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 232.11
+    },
+    "1-cay-vang": {
+      "songId": "1-cay-vang",
+      "objectKey": "audio/1-cay-vang.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "1 Cây Vàng",
+      "artist": "24k.Right, Hipz",
+      "sourceFile": "Z7A6ID8Z - 1 Cây Vàng - 24k.Right, Hipz.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 210.13
+    },
+    "van": {
+      "songId": "van",
+      "objectKey": "audio/van.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Vẫn",
+      "artist": "24k.Right, Hipz, Huỳnh Tú",
+      "sourceFile": "Z6E69WD0 - Vẫn - 24k.Right, Hipz, Huỳnh Tú.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 260.01
+    },
+    "trap-boy": {
+      "songId": "trap-boy",
+      "objectKey": "audio/trap-boy.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Trap Boy",
+      "artist": "24k.Right, Mason Nguyen, Hipz",
+      "sourceFile": "Z7A6ID8U - Trap Boy - 24k.Right, Mason Nguyen, Hipz.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 208.54
+    },
+    "mot-nua-su-that": {
+      "songId": "mot-nua-su-that",
+      "objectKey": "audio/mot-nua-su-that.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Một Nửa Sự Thật",
+      "artist": "24k.Right, Ngắn, Hipz",
+      "sourceFile": "Z7FZFWDO - Một Nửa Sự Thật - 24k.Right, Ngắn, Hipz.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 259.63
+    },
+    "nuoc-mat-dau-the-roi-duoc": {
+      "songId": "nuoc-mat-dau-the-roi-duoc",
+      "objectKey": "audio/nuoc-mat-dau-the-roi-duoc.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nước Mắt Đâu Thể Rơi Được",
+      "artist": "24k.Right, tlinh, Hipz",
+      "sourceFile": "Z70ACUOF - Nước Mắt Đâu Thể Rơi Được - 24k.Right, tlinh, Hipz.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 213.36
+    },
+    "chi-mot-cau-than-chu": {
+      "songId": "chi-mot-cau-than-chu",
+      "objectKey": "audio/chi-mot-cau-than-chu.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chỉ Một Câu Thần Chú",
+      "artist": "2Pillz, NeeNee",
+      "sourceFile": "Z86FDDDW - CHỈ MỘT CÂU THẦN CHÚ - 2Pillz, NeeNee.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 214.21
+    },
+    "buoc-di-nan-lai": {
+      "songId": "buoc-di-nan-lai",
+      "objectKey": "audio/buoc-di-nan-lai.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bước Đi/Nán Lại?",
+      "artist": "2Pillz, Văn Mai Hương",
+      "sourceFile": "Z86FDDCE - BƯỚC ĐI_NÁN LẠI_ - 2Pillz, Văn Mai Hương.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 240.88
+    },
+    "kiem-che-doi-tay-di-nao": {
+      "songId": "kiem-che-doi-tay-di-nao",
+      "objectKey": "audio/kiem-che-doi-tay-di-nao.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Kiềm Chế Đôi Tay Đi Nào",
+      "artist": "2Pillz, Vũ Phụng Tiên",
+      "sourceFile": "Z86FDDDO - KIỀM CHẾ ĐÔI TAY ĐI NÀO - 2Pillz, Vũ Phụng Tiên.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 237.97
+    },
+    "den-luc-nay-thi": {
+      "songId": "den-luc-nay-thi",
+      "objectKey": "audio/den-luc-nay-thi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đến Lúc Này Thì...",
+      "artist": "2Pillz, tlinh",
+      "sourceFile": "Z86FDDCD - ĐẾN LÚC NÀY THÌ... - 2Pillz, tlinh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 232.47
+    },
+    "hai-co-tien": {
+      "songId": "hai-co-tien",
+      "objectKey": "audio/hai-co-tien.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hai Cô Tiên",
+      "artist": "365DaBand",
+      "sourceFile": "ZW6ECICO - Hai Cô Tiên - 365DaBand.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 304.1
+    },
+    "bong-bong-bang-bang-tam-cam-chuyen-chua-ke-ost": {
+      "songId": "bong-bong-bang-bang-tam-cam-chuyen-chua-ke-ost",
+      "objectKey": "audio/bong-bong-bang-bang-tam-cam-chuyen-chua-ke-ost.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bống Bống Bang Bang (Tấm Cám Chuyện Chưa Kể OST)",
+      "artist": "365DaBand",
+      "sourceFile": "ZW7U8UU6 - Bống Bống Bang Bang (Tấm Cám Chuyện Chưa Kể OST) - 365DaBand.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 272.82
+    },
+    "noi-anh-khong-thuoc-ve": {
+      "songId": "noi-anh-khong-thuoc-ve",
+      "objectKey": "audio/noi-anh-khong-thuoc-ve.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nơi Anh Không Thuộc Về",
+      "artist": "365DaBand",
+      "sourceFile": "ZW6UI9Z8 - Nơi Anh Không Thuộc Về - 365DaBand.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 271.05
+    },
+    "ngoai-truyen": {
+      "songId": "ngoai-truyen",
+      "objectKey": "audio/ngoai-truyen.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ngoại Truyện",
+      "artist": "502 Ocean, Minh Tốc, Lam",
+      "sourceFile": "Z9U0OBB7 - Ngoại Truyện - 502 Ocean, Minh Tốc & Lam, Sloth.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 314.99
+    },
+    "o-nha-mot-minh": {
+      "songId": "o-nha-mot-minh",
+      "objectKey": "audio/o-nha-mot-minh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "ở nhà một mình",
+      "artist": "52Hz",
+      "sourceFile": "Z7DFOBB6 - ở nhà một mình - 52Hz.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 197.73
+    },
+    "tieng-ru-then-original-soundtrack-from-phi-phong-quy-mau-rung-thieng": {
+      "songId": "tieng-ru-then-original-soundtrack-from-phi-phong-quy-mau-rung-thieng",
+      "objectKey": "audio/tieng-ru-then-original-soundtrack-from-phi-phong-quy-mau-rung-thieng.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tiếng Ru Then (Original Soundtrack From \"Phí Phông: Quỷ Máu Rừng Thiêng\")",
+      "artist": "52Hz, Cao Bá Hưng",
+      "sourceFile": "Z8FIOIFA - Tiếng Ru Then (Original Soundtrack From _Phí Phông_ Quỷ Máu Rừng Thiêng_) - 52Hz, Cao Bá Hưng.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 215.41
+    },
+    "doi-prod-rio": {
+      "songId": "doi-prod-rio",
+      "objectKey": "audio/doi-prod-rio.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "ĐỢI (Prod. RIO)",
+      "artist": "52Hz, RIO",
+      "sourceFile": "Z7W0IBI9 - ĐỢI (Prod. RIO) - 52Hz, RIO.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 197.0
+    },
+    "dam-gio-ben-con": {
+      "songId": "dam-gio-ben-con",
+      "objectKey": "audio/dam-gio-ben-con.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đám Giỗ Bên Cồn",
+      "artist": "5BER1, Sợ Ma",
+      "sourceFile": "Z80ZEBUA - ĐÁM GIỖ BÊN CỒN - 5BER1, Sợ Ma.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 244.89
+    },
+    "dung-yeu-nguoi-noi-tieng": {
+      "songId": "dung-yeu-nguoi-noi-tieng",
+      "objectKey": "audio/dung-yeu-nguoi-noi-tieng.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đừng Yêu Người Nổi Tiếng",
+      "artist": "7UPPERCUTS",
+      "sourceFile": "Z6ZZF8U6 - Đừng Yêu Người Nổi Tiếng - 7UPPERCUTS.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 254.29
+    },
+    "tham-vong": {
+      "songId": "tham-vong",
+      "objectKey": "audio/tham-vong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tham Vọng",
+      "artist": "7dnight",
+      "sourceFile": "Z9Z79766 - Tham Vọng - 7dnight.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 180.03
+    },
+    "huh": {
+      "songId": "huh",
+      "objectKey": "audio/huh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Huh",
+      "artist": "7dnight, 24k.Right, B Ray",
+      "sourceFile": "Z96A7CEI - Huh - 7dnight, 24k.Right, B Ray.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 189.6
+    },
+    "ca-go-geng": {
+      "songId": "ca-go-geng",
+      "objectKey": "audio/ca-go-geng.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cá Gỗ Geng",
+      "artist": "7dnight, 6A6Y9ANG",
+      "sourceFile": "Z96O8C60 - Cá Gỗ Geng - 7dnight, 6A6Y9ANG.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 200.49
+    },
+    "banh-ze": {
+      "songId": "banh-ze",
+      "objectKey": "audio/banh-ze.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bảnh Zé",
+      "artist": "7dnight, Coldzy, Dangrangto",
+      "sourceFile": "Z8AOWDWB - Bảnh Zé - 7dnight, Coldzy, Dangrangto, DMT.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 314.77
+    },
+    "bang-qua-canh-cang": {
+      "songId": "bang-qua-canh-cang",
+      "objectKey": "audio/bang-qua-canh-cang.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Băng Qua Cảnh Căng",
+      "artist": "7dnight, Wxrdie",
+      "sourceFile": "Z9Z7976A - Băng Qua Cảnh Căng - 7dnight, Wxrdie.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 193.03
+    },
+    "toi-va-em": {
+      "songId": "toi-va-em",
+      "objectKey": "audio/toi-va-em.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tôi Và Em",
+      "artist": "8 the Theatre, Pink Frog",
+      "sourceFile": "ZZ0A6UB0 - Tôi Và Em - 8 the Theatre, Pink Frog.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 258.84
+    },
+    "mot-thoi-khac-khac": {
+      "songId": "mot-thoi-khac-khac",
+      "objectKey": "audio/mot-thoi-khac-khac.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Một Thời Khắc Khác",
+      "artist": "A.C Xuân Tài, DT Tập Rap",
+      "sourceFile": "Z7Z6IEIZ - Một Thời Khắc Khác - A.C Xuân Tài, DT Tập Rap.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 253.6
+    },
+    "mot-thoi-khac-khac-hoang-tu-quy-ost": {
+      "songId": "mot-thoi-khac-khac-hoang-tu-quy-ost",
+      "objectKey": "audio/mot-thoi-khac-khac-hoang-tu-quy-ost.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Một Thời Khắc Khác (Hoàng Tử Quỷ OST)",
+      "artist": "A.C Xuân Tài, DT Tập Rap",
+      "sourceFile": "Z8BO96E6 - Một Thời Khắc Khác (Hoàng Tử Quỷ OST) - A.C Xuân Tài, DT Tập Rap.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 266.25
+    },
+    "7-ty-nguoi-piano-version": {
+      "songId": "7-ty-nguoi-piano-version",
+      "objectKey": "audio/7-ty-nguoi-piano-version.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "7 Tỷ Người (Piano Version)",
+      "artist": "A.C Xuân Tài, Lynk Lee",
+      "sourceFile": "ZWB066E9 - 7 Tỷ Người (Piano Version) - A.C Xuân Tài, Lynk Lee.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 256.0
+    },
+    "nguoi-theo-gio-may": {
+      "songId": "nguoi-theo-gio-may",
+      "objectKey": "audio/nguoi-theo-gio-may.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Người Theo Gió Mây",
+      "artist": "A.C Xuân Tài, Rum",
+      "sourceFile": "ZWFZ8DCW - Người Theo Gió Mây - A.C Xuân Tài, Rum.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 239.19
+    },
+    "mot-nguoi-nhu-em": {
+      "songId": "mot-nguoi-nhu-em",
+      "objectKey": "audio/mot-nguoi-nhu-em.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Một Người Như Em",
+      "artist": "A.K, Dưa Hấu, Anna",
+      "sourceFile": "Z7O0WCZB - Một Người Như Em - A.K, Dưa Hấu, Anna.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 268.05
+    },
+    "tinh-yeu-rewind": {
+      "songId": "tinh-yeu-rewind",
+      "objectKey": "audio/tinh-yeu-rewind.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tình Yêu Rewind",
+      "artist": "AEONUS",
+      "sourceFile": "Z9Z9E0B7 - Tình Yêu Rewind - AEONUS.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 224.45
+    },
+    "how-can-i-love-the-heartbreak-you-re-the-one-i-love": {
+      "songId": "how-can-i-love-the-heartbreak-you-re-the-one-i-love",
+      "objectKey": "audio/how-can-i-love-the-heartbreak-you-re-the-one-i-love.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "How can I love the heartbreak, you're the one I love",
+      "artist": "AKMU",
+      "sourceFile": "ZWAEEIID - How can I love the heartbreak, you’re the one I love - AKMU.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 299.82
+    },
+    "cuoc-goi-luc-nua-dem": {
+      "songId": "cuoc-goi-luc-nua-dem",
+      "objectKey": "audio/cuoc-goi-luc-nua-dem.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cuộc gọi lúc nửa đêm",
+      "artist": "AMEE",
+      "sourceFile": "Z79B9Z8Z - Cuộc gọi lúc nửa đêm - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 182.6
+    },
+    "den-da-khong-duong": {
+      "songId": "den-da-khong-duong",
+      "objectKey": "audio/den-da-khong-duong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đen Đá Không Đường",
+      "artist": "AMEE",
+      "sourceFile": "ZWADZU90 - Đen Đá Không Đường - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 167.59
+    },
+    "xuan-ha-thu-dong-roi-lai-xuan": {
+      "songId": "xuan-ha-thu-dong-roi-lai-xuan",
+      "objectKey": "audio/xuan-ha-thu-dong-roi-lai-xuan.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "xuân, hạ, thu, đông rồi lại xuân",
+      "artist": "AMEE",
+      "sourceFile": "ZWBU7OO9 - xuân, hạ, thu, đông rồi lại xuân - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 294.16
+    },
+    "mien-mong-mi": {
+      "songId": "mien-mong-mi",
+      "objectKey": "audio/mien-mong-mi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Miền Mộng Mị",
+      "artist": "AMEE",
+      "sourceFile": "Z79B9Z87 - Miền Mộng Mị - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 166.8
+    },
+    "2000-cau-hoi-vi-sao": {
+      "songId": "2000-cau-hoi-vi-sao",
+      "objectKey": "audio/2000-cau-hoi-vi-sao.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "2000 câu hỏi vì sao",
+      "artist": "AMEE",
+      "sourceFile": "Z79B9Z88 - 2000 câu hỏi vì sao - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 216.44
+    },
+    "ung-qua-chung": {
+      "songId": "ung-qua-chung",
+      "objectKey": "audio/ung-qua-chung.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "ưng quá chừng",
+      "artist": "AMEE",
+      "sourceFile": "Z67ABCIF - ưng quá chừng - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 79.97
+    },
+    "thay-moi-co-gai-yeu-anh": {
+      "songId": "thay-moi-co-gai-yeu-anh",
+      "objectKey": "audio/thay-moi-co-gai-yeu-anh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "thay mọi cô gái yêu anh",
+      "artist": "AMEE",
+      "sourceFile": "ZZOUI007 - thay mọi cô gái yêu anh - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 216.2
+    },
+    "mama-boy": {
+      "songId": "mama-boy",
+      "objectKey": "audio/mama-boy.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "mama boy",
+      "artist": "AMEE",
+      "sourceFile": "ZWBU7OOZ - mama boy - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 222.85
+    },
+    "den-da-khong-duong-remastered": {
+      "songId": "den-da-khong-duong-remastered",
+      "objectKey": "audio/den-da-khong-duong-remastered.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "đen đá không đường (remastered)",
+      "artist": "AMEE",
+      "sourceFile": "ZWBU7OOU - đen đá không đường (remastered) - AMEE.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 181.1
+    },
+    "nang-tho-troi-giau-troi-mang-di": {
+      "songId": "nang-tho-troi-giau-troi-mang-di",
+      "objectKey": "audio/nang-tho-troi-giau-troi-mang-di.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "nàng thơ... trời giấu trời mang đi",
+      "artist": "AMEE, Hoàng Dũng",
+      "sourceFile": "ZOWUA7ZO - nàng thơ... trời giấu trời mang đi - AMEE, Hoàng Dũng.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 268.39
+    },
+    "em-be": {
+      "songId": "em-be",
+      "objectKey": "audio/em-be.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Em Bé",
+      "artist": "AMEE, Karik",
+      "sourceFile": "ZWDB0OZ9 - Em Bé - AMEE, Karik.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 192.0
+    },
+    "mong-yu": {
+      "songId": "mong-yu",
+      "objectKey": "audio/mong-yu.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Mộng Yu",
+      "artist": "AMEE, MCK",
+      "sourceFile": "Z79B9Z8U - MỘNG YU - AMEE, MCK.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 202.79
+    },
+    "shay-nanggg": {
+      "songId": "shay-nanggg",
+      "objectKey": "audio/shay-nanggg.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Shay Nắnggg",
+      "artist": "AMEE, Obito",
+      "sourceFile": "ZZC7BEII - Shay Nắnggg - AMEE, Obito.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 208.58
+    },
+    "sao-anh-chua-ve-nha-remastered": {
+      "songId": "sao-anh-chua-ve-nha-remastered",
+      "objectKey": "audio/sao-anh-chua-ve-nha-remastered.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "sao anh chưa về nhà (remastered)",
+      "artist": "AMEE, Ricky Star",
+      "sourceFile": "ZWBU7OO8 - sao anh chưa về nhà (remastered) - AMEE, Ricky Star.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 276.21
+    },
+    "sao-anh-chua-ve-nha": {
+      "songId": "sao-anh-chua-ve-nha",
+      "objectKey": "audio/sao-anh-chua-ve-nha.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Sao Anh Chưa Về Nhà",
+      "artist": "AMEE, Ricky Star",
+      "sourceFile": "ZWBIC768 - Sao Anh Chưa Về Nhà - AMEE, Ricky Star.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 276.21
+    },
+    "troi-giau-troi-mang-di": {
+      "songId": "troi-giau-troi-mang-di",
+      "objectKey": "audio/troi-giau-troi-mang-di.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Trời Giấu Trời Mang Đi",
+      "artist": "AMEE, ViruSs",
+      "sourceFile": "ZWAFIZZ0 - Trời Giấu Trời Mang Đi - AMEE, ViruSs.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 307.43
+    },
+    "say-hi-never-say-goodbye": {
+      "songId": "say-hi-never-say-goodbye",
+      "objectKey": "audio/say-hi-never-say-goodbye.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Say Hi Never Say Goodbye",
+      "artist": "",
+      "sourceFile": "Z7DWU7O0 - SAY HI NEVER SAY GOODBYE - ANH TRAI _SAY HI_.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 293.8
+    },
+    "to-your-ex": {
+      "songId": "to-your-ex",
+      "objectKey": "audio/to-your-ex.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "To Your Ex",
+      "artist": "BigDaddy, Hải Nam, Tez",
+      "sourceFile": "Z8A987IZ - TO YOUR EX - ANH TRAI _SAY HI_, BigDaddy, Hải Nam, Tez, Gill, Jey B, Orange.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 296.94
+    },
+    "make-up": {
+      "songId": "make-up",
+      "objectKey": "audio/make-up.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Make Up",
+      "artist": "DILLAN, buitruonglinh, Đỗ Nam Sơn",
+      "sourceFile": "Z8AZU6IF - MAKE UP - ANH TRAI _SAY HI_, DILLAN, buitruonglinh, Đỗ Nam Sơn, Lohan.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 249.75
+    },
+    "walk": {
+      "songId": "walk",
+      "objectKey": "audio/walk.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "walk",
+      "artist": "HURRYKNG, HIEUTHUHAI, Negav",
+      "sourceFile": "Z7AD7IB8 - WALK (feat. HURRYKNG, HIEUTHUHAI, Negav, Pháp Kiều & Isaac) - ANH TRAI _SAY HI_, HURRYKNG, HIEUTHUHAI, Negav, Pháp Kiều.mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 252.14
+    },
+    "kim-phut-kim-gio": {
+      "songId": "kim-phut-kim-gio",
+      "objectKey": "audio/kim-phut-kim-gio.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "kim-phut-kim-gio",
+      "artist": "HURRYKNG, HIEUTHUHAI, Negav",
+      "sourceFile": "Z7ADZCFC - KIM PHÚT, KIM GIỜ (feat. HURRYKNG, HIEUTHUHAI, Negav, Pháp Kiều & Isaac) - ANH TRAI _SAY HI_, HURRYKNG, HIEUTHUHAI, Negav, Pháp Kiều.mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 315.05
+    },
+    "don-t-care": {
+      "songId": "don-t-care",
+      "objectKey": "audio/don-t-care.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "don-t-care",
+      "artist": "Isaac, Quang Hùng MasterD, Negav",
+      "sourceFile": "Z7ABCAUZ - DON'T CARE (feat. Isaac, Quang Hùng MasterD, Negav, Gin Tuấn Kiệt, Vũ Thịnh & Nanon) - ANH TRAI _SAY HI_, Isaac, Quang Hùng MasterD, Negav,.mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 291.64
+    },
+    "hon-la-ban": {
+      "songId": "hon-la-ban",
+      "objectKey": "audio/hon-la-ban.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hơn Là Bạn",
+      "artist": "Ngô Kiến Huy, Vũ Cát Tường, Karik",
+      "sourceFile": "Z8AZU6W0 - HƠN LÀ BẠN - ANH TRAI _SAY HI_, Ngô Kiến Huy, Vũ Cát Tường, Karik, VƯƠNG BÌNH.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 250.28
+    },
+    "em-da-cho-anh-bao-lau": {
+      "songId": "em-da-cho-anh-bao-lau",
+      "objectKey": "audio/em-da-cho-anh-bao-lau.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Em Đã Chờ Anh Bao Lâu",
+      "artist": "Phúc Du, OgeNus, Bùi Duy Ngọc",
+      "sourceFile": "Z8AZU6IE - EM ĐÃ CHỜ ANH BAO LÂU - ANH TRAI _SAY HI_, Phúc Du, OgeNus, Bùi Duy Ngọc, RIO, Otis, 52Hz.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 350.28
+    },
+    "regret": {
+      "songId": "regret",
+      "objectKey": "audio/regret.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "regret",
+      "artist": "Quân A.P, Pháp Kiều, Quang Trung",
+      "sourceFile": "Z7ABCAOC - REGRET (feat. Quân A.P, Pháp Kiều, Quang Trung, Ali Hoàng Dương & Lâm Bảo Ngọc) - ANH TRAI _SAY HI_, Quân A.P, Pháp Kiều, Quang Trung, Ali.mp3",
+      "matchMethod": "csv-local-file-match",
+      "durationSeconds": 282.26
+    },
+    "nguoi-nhu-anh-xung-dang-co-don-vct-solo": {
+      "songId": "nguoi-nhu-anh-xung-dang-co-don-vct-solo",
+      "objectKey": "audio/nguoi-nhu-anh-xung-dang-co-don-vct-solo.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Người Như Anh Xứng Đáng Cô Đơn (VCT Solo)",
+      "artist": "Vũ Cát Tường",
+      "sourceFile": "Z8CIFFCW - Người Như Anh Xứng Đáng Cô Đơn (VCT Solo) - ANH TRAI _SAY HI_, Vũ Cát Tường.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 275.42
+    },
+    "thuc-vct-solo": {
+      "songId": "thuc-vct-solo",
+      "objectKey": "audio/thuc-vct-solo.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thức (VCT Solo)",
+      "artist": "Vũ Cát Tường",
+      "sourceFile": "Z8CIFFCU - Thức (VCT Solo) - ANH TRAI _SAY HI_, Vũ Cát Tường.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 345.01
+    },
+    "easy-on-me": {
+      "songId": "easy-on-me",
+      "objectKey": "audio/easy-on-me.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Easy On Me",
+      "artist": "Adele",
+      "sourceFile": "ZU9IDI0E - Easy On Me - Adele.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 225.67
+    },
+    "someone-like-you": {
+      "songId": "someone-like-you",
+      "objectKey": "audio/someone-like-you.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Someone Like You",
+      "artist": "Adele",
+      "sourceFile": "ZWAB6679 - Someone Like You - Adele.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 284.92
+    },
+    "mua-dong-khong-lanh": {
+      "songId": "mua-dong-khong-lanh",
+      "objectKey": "audio/mua-dong-khong-lanh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Mùa Đông Không Lạnh",
+      "artist": "Akira Phan",
+      "sourceFile": "ZWZ9ZZ7U - Mùa Đông Không Lạnh - Akira Phan.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 298.6
+    },
+    "dieu-uoc-gian-don": {
+      "songId": "dieu-uoc-gian-don",
+      "objectKey": "audio/dieu-uoc-gian-don.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Điều Ước Giản Đơn",
+      "artist": "Akira Phan",
+      "sourceFile": "ZWZ97WUB - Điều Ước Giản Đơn - Akira Phan.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 291.32
+    },
+    "mashup-thinh-vuong-viet-nam-sang-ngoi-made-in-viet-nam": {
+      "songId": "mashup-thinh-vuong-viet-nam-sang-ngoi-made-in-viet-nam",
+      "objectKey": "audio/mashup-thinh-vuong-viet-nam-sang-ngoi-made-in-viet-nam.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Mashup Thịnh Vượng Việt Nam Sáng Ngời - Made In Việt Nam",
+      "artist": "Amee Huỳnh",
+      "sourceFile": "Z967WI08 - Mashup Thịnh Vượng Việt Nam Sáng Ngời - Made In Việt Nam - Amee Huỳnh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 269.03
+    },
+    "nguoi-gieo-mam-xanh": {
+      "songId": "nguoi-gieo-mam-xanh",
+      "objectKey": "audio/nguoi-gieo-mam-xanh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Người Gieo Mầm Xanh",
+      "artist": "Amee Huỳnh",
+      "sourceFile": "Z967IB60 - Người Gieo Mầm Xanh - Amee Huỳnh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 223.64
+    },
+    "mashup-dat-viet-tieng-vong-ngan-doi-hao-khi-viet-nam": {
+      "songId": "mashup-dat-viet-tieng-vong-ngan-doi-hao-khi-viet-nam",
+      "objectKey": "audio/mashup-dat-viet-tieng-vong-ngan-doi-hao-khi-viet-nam.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Mashup Đất Việt Tiếng Vọng Ngàn Đời - Hào Khí Việt Nam",
+      "artist": "Amee Huỳnh",
+      "sourceFile": "Z9WDFBWW - Mashup Đất Việt Tiếng Vọng Ngàn Đời - Hào Khí Việt Nam - Amee Huỳnh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 485.1
+    },
+    "con-co": {
+      "songId": "con-co",
+      "objectKey": "audio/con-co.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Con Cò",
+      "artist": "Amee Huỳnh",
+      "sourceFile": "Z966869D - Con Cò - Amee Huỳnh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 291.39
+    },
+    "co-oi": {
+      "songId": "co-oi",
+      "objectKey": "audio/co-oi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cô Ơi",
+      "artist": "Amee Huỳnh",
+      "sourceFile": "Z967099F - Cô Ơi - Amee Huỳnh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 219.52
+    },
+    "co-la-amee-huynh": {
+      "songId": "co-la-amee-huynh",
+      "objectKey": "audio/co-la-amee-huynh.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cò Lả (Amee Huỳnh)",
+      "artist": "Amee Huỳnh",
+      "sourceFile": "Z9WEII88 - Cò Lả - Amee Huỳnh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 301.21
+    },
+    "lay-phat-con-da-tro-ve": {
+      "songId": "lay-phat-con-da-tro-ve",
+      "objectKey": "audio/lay-phat-con-da-tro-ve.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Lạy Phật Con Đã Trở Về",
+      "artist": "Amee Huỳnh",
+      "sourceFile": "Z9OUFWAA - Lạy Phật Con Đã Trở Về - Amee Huỳnh.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 233.58
+    },
+    "anh-thoi-nhan-nhuong-meme-lofi": {
+      "songId": "anh-thoi-nhan-nhuong-meme-lofi",
+      "objectKey": "audio/anh-thoi-nhan-nhuong-meme-lofi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Anh Thôi Nhân Nhượng (Meme Lofi)",
+      "artist": "An Clock",
+      "sourceFile": "Z7ZWEAZZ - Anh Thôi Nhân Nhượng (Meme Lofi) - An Clock.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 223.37
+    },
+    "chang-buon-tha-thiet-meme-lofi": {
+      "songId": "chang-buon-tha-thiet-meme-lofi",
+      "objectKey": "audio/chang-buon-tha-thiet-meme-lofi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chẳng Buồn Tha Thiết (MeMe Lofi)",
+      "artist": "An Clock, Meme Media",
+      "sourceFile": "Z86WBBEW - Chẳng Buồn Tha Thiết (MeMe Lofi) - An Clock, Meme Media.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 281.85
+    },
+    "cho-nguoi-tinh-nho": {
+      "songId": "cho-nguoi-tinh-nho",
+      "objectKey": "audio/cho-nguoi-tinh-nho.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cho Người Tình Nhỏ",
+      "artist": "An Huy",
+      "sourceFile": "Z8U7FF8F - Cho Người Tình Nhỏ - An Huy.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 268.29
+    },
+    "khong-dap-an": {
+      "songId": "khong-dap-an",
+      "objectKey": "audio/khong-dap-an.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Không Đáp Án",
+      "artist": "An Vũ",
+      "sourceFile": "Z9U7ZBOO - Không Đáp Án - An Vũ.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 229.46
+    },
+    "nhan-tam-lo-fi": {
+      "songId": "nhan-tam-lo-fi",
+      "objectKey": "audio/nhan-tam-lo-fi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nhẫn Tâm (Lo-Fi)",
+      "artist": "An Vũ",
+      "sourceFile": "Z87AUC0A - Nhẫn Tâm (Lo-Fi) - An Vũ.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 235.31
+    },
+    "chang-trai-bat-tu": {
+      "songId": "chang-trai-bat-tu",
+      "objectKey": "audio/chang-trai-bat-tu.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chàng Trai Bất Tử",
+      "artist": "An Vũ, Sino",
+      "sourceFile": "Z7WEO76A - Chàng Trai Bất Tử - An Vũ, Sino.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 226.59
+    },
+    "luv": {
+      "songId": "luv",
+      "objectKey": "audio/luv.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "@luv",
+      "artist": "AnDD, TheQuan, Marethyu",
+      "sourceFile": "Z90D67DZ - @luv - AnDD, TheQuan, Marethyu, Zeke.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 384.83
+    },
+    "nho-nhung": {
+      "songId": "nho-nhung",
+      "objectKey": "audio/nho-nhung.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nhớ Nhung",
+      "artist": "Andiez",
+      "sourceFile": "Z8E9F86Z - Nhớ Nhung - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 261.0
+    },
+    "chuyen-nang-va-mua": {
+      "songId": "chuyen-nang-va-mua",
+      "objectKey": "audio/chuyen-nang-va-mua.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "chuyện Nắng và Mưa",
+      "artist": "Andiez",
+      "sourceFile": "Z77I86WI - chuyện Nắng và Mưa - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 230.04
+    },
+    "doi-giay-chua-bao-gio-dung-size-thi-chac-gio-nay": {
+      "songId": "doi-giay-chua-bao-gio-dung-size-thi-chac-gio-nay",
+      "objectKey": "audio/doi-giay-chua-bao-gio-dung-size-thi-chac-gio-nay.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đôi giày chưa bao giờ đúng size (thì chắc giờ này)",
+      "artist": "Andiez",
+      "sourceFile": "Z7UW7UUW - Đôi giày chưa bao giờ đúng size (thì chắc giờ này) - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 318.67
+    },
+    "noi-anh-nghe-duoc-khong": {
+      "songId": "noi-anh-nghe-duoc-khong",
+      "objectKey": "audio/noi-anh-nghe-duoc-khong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nói Anh Nghe Được Không",
+      "artist": "Andiez",
+      "sourceFile": "Z6FB8A89 - Nói Anh Nghe Được Không - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 220.24
+    },
+    "buon-lan-cuoi-cung": {
+      "songId": "buon-lan-cuoi-cung",
+      "objectKey": "audio/buon-lan-cuoi-cung.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "buồn lần cuối cùng",
+      "artist": "Andiez",
+      "sourceFile": "Z8BUBC9W - buồn lần cuối cùng - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 216.47
+    },
+    "1-phut": {
+      "songId": "1-phut",
+      "objectKey": "audio/1-phut.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "1 Phút",
+      "artist": "Andiez",
+      "sourceFile": "ZW8I76Z8 - 1 Phút - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 375.94
+    },
+    "cho-doi-co-dang-so": {
+      "songId": "cho-doi-co-dang-so",
+      "objectKey": "audio/cho-doi-co-dang-so.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chờ Đợi Có Đáng Sợ",
+      "artist": "Andiez",
+      "sourceFile": "ZZ9IAEC8 - Chờ Đợi Có Đáng Sợ - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 324.65
+    },
+    "ai-dang-o-trong-guong": {
+      "songId": "ai-dang-o-trong-guong",
+      "objectKey": "audio/ai-dang-o-trong-guong.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ai Đang Ở Trong Gương",
+      "artist": "Andiez",
+      "sourceFile": "Z6DZ67E7 - Ai Đang Ở Trong Gương - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 316.2
+    },
+    "yeu-em-hon-moi-ngay": {
+      "songId": "yeu-em-hon-moi-ngay",
+      "objectKey": "audio/yeu-em-hon-moi-ngay.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Yêu Em Hơn Mỗi Ngày",
+      "artist": "Andiez",
+      "sourceFile": "ZZ9I7E8C - Yêu Em Hơn Mỗi Ngày - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 298.07
+    },
+    "ba-me-oi-con-ve-roi": {
+      "songId": "ba-me-oi-con-ve-roi",
+      "objectKey": "audio/ba-me-oi-con-ve-roi.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ba Mẹ Ơi, Con Về Rồi",
+      "artist": "Andiez",
+      "sourceFile": "Z8IW7COD - Ba Mẹ Ơi, Con Về Rồi - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 294.24
+    },
+    "suyt-nua-thi-chuyen-di-cua-thanh-xuan-ost": {
+      "songId": "suyt-nua-thi-chuyen-di-cua-thanh-xuan-ost",
+      "objectKey": "audio/suyt-nua-thi-chuyen-di-cua-thanh-xuan-ost.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Suýt Nữa Thì (Chuyến Đi Của Thanh Xuân OST)",
+      "artist": "Andiez",
+      "sourceFile": "ZW9CFDU9 - Suýt Nữa Thì (Chuyến Đi Của Thanh Xuân OST) - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 286.0
+    },
+    "qua-khu-chi-nen-la-qua-khu": {
+      "songId": "qua-khu-chi-nen-la-qua-khu",
+      "objectKey": "audio/qua-khu-chi-nen-la-qua-khu.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Quá Khứ Chỉ Nên Là Quá Khứ",
+      "artist": "Andiez",
+      "sourceFile": "ZWA8AEB9 - Quá Khứ Chỉ Nên Là Quá Khứ - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 302.02
+    },
+    "that-tuyet-voi-khi-o-ben-em-that-tuyet-voi-khi-o-ben-em-ost": {
+      "songId": "that-tuyet-voi-khi-o-ben-em-that-tuyet-voi-khi-o-ben-em-ost",
+      "objectKey": "audio/that-tuyet-voi-khi-o-ben-em-that-tuyet-voi-khi-o-ben-em-ost.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thật Tuyệt Vời Khi Ở Bên Em (Thật Tuyệt Vời Khi Ở Bên Em OST)",
+      "artist": "Andiez",
+      "sourceFile": "ZWAE0OZB - Thật Tuyệt Vời Khi Ở Bên Em (Thật Tuyệt Vời Khi Ở Bên Em OST) - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 314.92
+    },
+    "mai-mai-se-het-vao-ngay-mai": {
+      "songId": "mai-mai-se-het-vao-ngay-mai",
+      "objectKey": "audio/mai-mai-se-het-vao-ngay-mai.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Mãi Mãi Sẽ Hết Vào Ngày Mai",
+      "artist": "Andiez",
+      "sourceFile": "ZW9E6908 - Mãi Mãi Sẽ Hết Vào Ngày Mai - Andiez.mp3",
+      "matchMethod": "csv-youtube-fallback-download",
+      "durationSeconds": 293.23
     }
   }
 }

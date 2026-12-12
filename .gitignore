@@ -13,3 +13,12 @@ __pycache__/
 .env
 .env.*
 !.env.example
+/.align-cache/
+/.align-audio/
+/downloads_missing/
+/missing_failed.csv
+/download_missing.log
+/cookies*.txt
+/*.mp3
+/downloads_missing_replaced/
+*.bak

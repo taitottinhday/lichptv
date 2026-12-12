@@ -38,6 +38,59 @@ Sau khi bấm **Bật nhắc**, app sẽ gửi ngay một thông báo chào mừ
 - `GEMINI_API_KEY`: API key lấy từ Google AI Studio.
 - `GEMINI_MODEL`: để trống để dùng `gemini-2.5-flash`, hoặc nhập model khác được tài khoản hỗ trợ.
 
+## Nhắc điểm danh (07:30 vào ca · 16:30 ra ca)
+
+App có chuông nhắc chấm công kiểu báo thức: **07:30** nhắc chấm công vào ca, **16:30** nhắc check out ra ca (giờ Việt Nam, cố định). Chuông chỉ tắt khi bấm **Đã chấm công** trên điện thoại; nếu chưa bấm, cứ **2 phút** server gửi lại một lần cho tới hết cửa sổ **45 phút** rồi đánh dấu *Đã bỏ lỡ*. Nút **Báo lại sau 5 phút** chỉ hoãn trong cửa sổ đó, không kéo dài thêm.
+
+- **Server là nguồn sự thật.** Trạng thái từng (người dùng, ngày, buổi) nằm ở server (bảng `attendance_settings` và `attendance_events`, tự tạo khi có `DATABASE_URL`; không có thì lưu tạm trong bộ nhớ). Tắt app, đổi máy, khởi động lại server đều không làm mất hoặc nhắc trùng. Bấm *Đã chấm công* ở một thiết bị thì mọi thiết bị khác ngừng kêu.
+- **Ba lớp nhắc.** (1) Web Push về điện thoại kể cả khi app đóng, rung và kèm nút *Đã chấm công* / *Báo lại* ngay trên thông báo (Android/Chrome; iPhone bỏ qua nút nhưng vẫn mở app đúng chỗ). (2) Khi mở app: màn hình chuông toàn màn hình, nhạc tạo bằng WebAudio (3 kiểu: báo thức cổ điển, chuông nhẹ, giai điệu), âm lượng tăng dần, rung lặp, giữ màn hình sáng. (3) Nút **Tải báo thức dự phòng** xuất file `.ics` lặp Thứ 2–Thứ 7 với 6 chuông liên tiếp mỗi sáng/chiều để Lịch của máy tự kêu kể cả khi push không tới.
+- **Theo ca làm việc.** Nhắc vào ca áp dụng cho ca HC, D, eAD; nhắc ra ca cho HC, eAD. Ngày nghỉ và ca đêm (18, 9, N) được bỏ qua khi bật *Bỏ qua ngày nghỉ và ca đêm* (mặc định bật). Chưa có lịch cho ngày đó thì vẫn nhắc. Có thể bật/tắt riêng từng buổi. Tài khoản Vy mặc định bật, góc của anh mặc định tắt.
+- **Cần có để chạy thật:** `DATABASE_URL`, cặp khóa VAPID cho Web Push (như phần thông báo ở trên), quyền thông báo trên điện thoại, và với iPhone phải **Thêm vào Màn hình chính** (iOS 16.4 trở lên).
+- **Giới hạn của nền tảng:** web/PWA không thể phát chuông tùy chỉnh hay rung liên tục khi app đang đóng; iPhone chỉ phát âm thông báo mặc định mỗi 2 phút. Chế độ Tập trung / Không làm phiền sẽ làm thông báo im lặng. Muốn chuông đúng nghĩa báo thức khi đóng app thì dùng thêm file `.ics` dự phòng hoặc bản app Capacitor có LocalNotifications (chưa dựng sẵn thư mục ios/android trong repo).
+- Mã nguồn: `attendance-core.js` (luật thuần, dùng chung server và app), `attendance-service.js` (server), `attendance-ui.js` (thẻ cài đặt, màn hình chuông), `public/sw.js` (thông báo và nút bấm). Kiểm thử: `node --test` (các file `attendance-*.test.js`).
+
+## Lời karaoke chạy theo nhạc
+
+Khi mở lời một bài, dòng đang hát sẽ sáng và tự cuộn theo nhạc; dòng đã hát chuyển màu hồng nhạt. Tua, tạm dừng hay phát lại thì dòng sáng đi theo vị trí phát. Lời tĩnh vẫn nằm ở `public/lyrics/<songId>.txt`; mốc thời gian nằm riêng ở `public/lyrics-sync/<songId>.json`.
+
+Mốc thời gian **không lấy từ LRC trên web**, vì LRC của Zing/LRCLIB thường canh theo một bản thu khác (đã đo lệch tới gần 9 giây dù độ dài bài gần giống). Thay vào đó mốc được canh trực tiếp trên **đúng file audio mà app phát**: nhận dạng giọng hát bằng faster-whisper (mốc từng từ), rồi ghép tuần tự vào lời bằng so khớp không dấu, bỏ các điểm neo lệch thứ tự và nội suy phần còn lại. Các câu ảo giác của Whisper ở đoạn nhạc dạo (ví dụ “Hãy subscribe cho kênh…”, bị dồn về một mốc duy nhất) được loại bỏ trước khi ghép. Khoảng 7% dòng không có từ nào khớp nên được nội suy giữa hai mốc thật (đánh dấu `estimated`, kém chính xác hơn). Bài nào độ phủ thấp (hát rap quá nhanh, giọng bị nhạc đè, lời không khớp bản thu) bị đánh dấu *unsynced/partial* và **không được dùng**: app giữ lời tĩnh thay vì hiển thị sai.
+
+App tự kiểm tra trước khi chạy theo nhạc: dữ liệu phải ở trạng thái `verified`, độ dài audio đang phát lệch dữ liệu không quá `max(3 giây, 1%)`, và ít nhất 80% dòng lời đang hiển thị khớp với dòng đã canh. Không đạt thì hiện *“Bản nhạc này khác bản đã canh lời nên lời hiển thị tĩnh.”* thay vì chạy lệch.
+
+Tạo hoặc cập nhật dữ liệu (cần Python với `pip install -r requirements.txt`; có GPU NVIDIA thì thêm `--device cuda`, khoảng 30 giây/bài; CPU khoảng 1–2 phút/bài):
+
+```bash
+# 1. Tải đúng audio app đang phát (bản local hoặc từ R2) về thư mục tạm
+node --env-file=.env scripts/fetch-alignment-audio.mjs <thư-mục-audio> [songId ...]
+# 2. Canh lời (kết quả ASR được cache ở .align-cache/ nên chạy lại rất nhanh)
+python scripts/align_lyrics.py --audio-dir <thư-mục-audio> [--songs songId ...] [--device cuda] [--force]
+# 3. Đóng gói lại để dist có thư mục lyrics-sync
+npm run build
+# Tùy chọn: đối chiếu với LRCLIB để đo độ lệch (chỉ để kiểm tra, không lưu gì)
+python scripts/check_sync_vs_lrclib.py
+```
+
+Khi thay file audio của một bài, hãy chạy lại bước 1–3 cho bài đó (thêm `--force`), vì mốc cũ chỉ đúng với bản audio cũ. Kiểm thử: `node --test` và `python -m unittest discover -s tests -p "test_*.py"`.
+
+### Thêm bài mới từ danh sách `missing_songs.csv`
+
+Quy trình đã dùng để đưa các bài tải bù (`download_missing.py`) vào app. Mọi bước đều chạy lại được và không ghi đè dữ liệu đang có:
+
+```bash
+# 1. Xem kế hoạch rồi ghi: bài trùng tên giữ nguyên bản đang dùng; bài mới được thêm vào
+#    karaoke-new-songs.js, chép mp3 vào thư mục dự án và thêm mục vào public/audio-manifest.json
+python scripts/add_new_songs.py --csv ../missing_songs.csv
+python scripts/add_new_songs.py --csv ../missing_songs.csv --apply
+# 2. Đưa audio lên R2 (không có --upload thì chỉ chạy thử; không ghi đè, kiểm tra md5/ETag sau khi tải lên)
+node scripts/upload-audio-to-r2.mjs
+node scripts/upload-audio-to-r2.mjs --upload
+# 3. Lời: lấy từ LRCLIB cho bài khớp tên + nghệ sĩ + thời lượng (không ghi đè lời đã có)
+python scripts/fetch_lrclib_lyrics.py --apply
+# 4. Canh lời theo đúng audio (xem phần trên), rồi npm run build
+```
+
+Lưu ý: lời lấy từ LRCLIB có thể không đúng với bản thu đang phát (ví dụ audio là bản tiếng Anh nhưng lời tiếng Việt). Bài như vậy sẽ không đạt `verified` ở bước canh lời và app giữ lời tĩnh. Bài không có lời trên LRCLIB thì chưa có lời; thêm tay vào `public/lyrics/<songId>.txt` rồi canh lại nếu cần. Audio thay thế tải từ YouTube không phải lúc nào cũng là đúng bản thu gốc của Zing (độ dài có thể lệch), nên hãy nghe thử trước khi phát hành.
+
 ## Góc chọn món và tài khoản nhận request
 
 Sau khi Vy đăng nhập, phần **Hôm nay em muốn anh mua gì?** có các nhóm nước uống, món ăn, bánh và ăn vặt. Vy có thể chọn món trong danh sách hoặc ghi chú món chưa có rồi bấm gửi. Request được lưu vào PostgreSQL và gửi Web Push riêng cho tài khoản của anh.

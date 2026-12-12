@@ -1,0 +1,1268 @@
+{
+ "songs": [
+  {
+   "zingId": "ZOW6ZD6E",
+   "songId": "tu-thich-thich-thanh-thuong-thuong",
+   "title": "từ thích thích thành thương thương",
+   "artist": "AMEE, Hoàng Dũng",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z9O6COD6",
+   "songId": "chien",
+   "title": "Chiến",
+   "artist": "Thanh Duy, THỎ (Da LAB), Will",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZZB8DBOE",
+   "songId": "ex-s-hate-me",
+   "title": "Ex's Hate Me",
+   "artist": "B Ray, Masew, AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z6A9IAC6",
+   "songId": "co-ay-cua-anh-ay",
+   "title": "cô ấy của anh ấy",
+   "artist": "Bảo Anh, Kai Đinh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z7CEUDDU",
+   "songId": "u-thi-chia-tay",
+   "title": "Ừ Thì Chia Tay",
+   "artist": "CAPTAIN BOY, RHYDER",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZUI0FO8O",
+   "songId": "anh-biet",
+   "title": "Anh Biết",
+   "artist": "D Blue, Xám",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZOAA9DE6",
+   "songId": "hen-gap-em-duoi-anh-trang",
+   "title": "Hẹn Gặp Em Dưới Ánh Trăng",
+   "artist": "HURRYKNG, HIEUTHUHAI, MANBO",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZW7UE8ZI",
+   "songId": "nguoi",
+   "title": "Người",
+   "artist": "Hà Anh Tuấn",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZZ9IO8BF",
+   "songId": "thuong-em",
+   "title": "Thương Em",
+   "artist": "Hà Anh Tuấn",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZW9EAI76",
+   "songId": "chap-nhan",
+   "title": "Chấp Nhận",
+   "artist": "Hòa Minzy",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZW6U6IZ9",
+   "songId": "thuong",
+   "title": "Thương",
+   "artist": "Lê Cát Trọng Lý",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z8FA7AZA",
+   "songId": "xin-dung-roi-xa-anh",
+   "title": "Xin Đừng Rời Xa Anh",
+   "artist": "Lê Gia Bảo",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWAF6UFD",
+   "songId": "vi-yeu-cu-dam-dau",
+   "title": "Vì Yêu Cứ Đâm Đầu",
+   "artist": "MIN",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZZ909ZEI",
+   "songId": "anh-sao-va-bau-troi",
+   "title": "Ánh Sao Và Bầu Trời",
+   "artist": "T.R.I, Cá",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZW7FDCCE",
+   "songId": "co-dieu-gi-sao-khong-noi-cung-anh",
+   "title": "Có Điều Gì Sao Không Nói Cùng Anh",
+   "artist": "Trung Quân",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z86IUEZI",
+   "songId": "su-om-tuong-tu",
+   "title": "Sư ốm tương tư",
+   "artist": "Kim Liên, Thanh Hoài, Hiền Thảo",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z86IZ68A",
+   "songId": "cai-co-cai-vac-cai-nong",
+   "title": "Cái cò cái vạc cái nông",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z86IZ69I",
+   "songId": "dong-dang-co-pho-ky-lua",
+   "title": "Đồng Đăng có phố Kỳ Lừa",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z86IUEUE",
+   "songId": "co-di-an-dem",
+   "title": "Cò đi ăn đêm",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "ZW78699D",
+   "songId": "xuan-ve-tren-que-me",
+   "title": "Xuân Về Trên Quê Mẹ",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z6IIA8ID",
+   "songId": "le-vat-dang-chua-xuan",
+   "title": "Lễ Vật Dâng Chúa Xuân",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z86IUEZO",
+   "songId": "ba-co-di-chan-bo-vang",
+   "title": "Ba cô đi chăn bò vàng",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z8ZEIF99",
+   "songId": "su-dau-ba-than",
+   "title": "Sử Dầu - Ba Than",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z8ZE9IE6",
+   "songId": "xam-cho",
+   "title": "Xẩm Chợ",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z86IUEZ6",
+   "songId": "bao-gio-cho-da-nay-mam",
+   "title": "Bao giờ cho đá nảy mầm",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z8ZEIF9U",
+   "songId": "loi-lo",
+   "title": "Lới Lơ",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z8ZEIF98",
+   "songId": "nam-nu-su-truyen",
+   "title": "Nam Nữ Sử Truyện",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z6IIA90D",
+   "songId": "xuan-yeu-thuong-da-ve",
+   "title": "Xuân Yêu Thương Đã Về",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z8ZEIF9Z",
+   "songId": "tran-tinh",
+   "title": "Trần Tình",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z8ZEIF9C",
+   "songId": "van-canh",
+   "title": "Vãn Canh",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z8ZEIF9D",
+   "songId": "tinh-thu-ha-vi",
+   "title": "Tình Thư Hạ Vị",
+   "artist": "Thanh Hoài",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z86IUEZU",
+   "songId": "em-da-co-chong",
+   "title": "Em đã có chồng",
+   "artist": "Thanh Hoài, Hiền Thảo",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z86IUEZ0",
+   "songId": "co-la",
+   "title": "Cò lả",
+   "artist": "Thanh Hoài, Hiền Thảo, Kim Liên",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z8ZEIF97",
+   "songId": "tuong-vong-xuan-tinh",
+   "title": "Tưởng Vọng Xuân Tình",
+   "artist": "Thanh Hoài, NSUT Khắc Tư",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z86DCB88",
+   "songId": "do-lu-cong-chua",
+   "title": "Đồ Lư Công Chúa",
+   "artist": "Út Trà Ôn, Bạch Tuyết, Thanh An",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z6F6878I",
+   "songId": "thich-em-the-ma-remix",
+   "title": "Thích Em Thế Mà (Remix)",
+   "artist": "HaoPham",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z6B7CEDE",
+   "songId": "thich-em-the-ma",
+   "title": "Thích Em Thế Mà",
+   "artist": "HaoPham, Bích Ngọc",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZZEEOIO7",
+   "songId": "hoa-luu-ly",
+   "title": "Hoa Lưu Ly",
+   "artist": "HaoPham, GT2, Keyo",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z6E7AFZ6",
+   "songId": "hoa-luu-ly-beat",
+   "title": "Hoa Lưu Ly (Beat)",
+   "artist": "HaoPham, GT2, Keyo",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z60ZC67U",
+   "songId": "hoa-luu-ly-remix-version",
+   "title": "Hoa Lưu Ly (Remix Version)",
+   "artist": "HaoPham, Thịnh Qino, BMZ",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z60ZC6A0",
+   "songId": "hoa-luu-ly-lofi-version",
+   "title": "Hoa Lưu Ly (Lofi Version)",
+   "artist": "HaoPham, Thịnh Qino, BMZ",
+   "category": "mood",
+   "show": null
+  },
+  {
+   "zingId": "Z60ZC697",
+   "songId": "hoa-luu-ly-new-remix-version",
+   "title": "Hoa Lưu Ly (New Remix Version)",
+   "artist": "HaoPham, Thịnh Qino, BMZ",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z6CDZ7FD",
+   "songId": "hoa-luu-ly-thienchill-lofi",
+   "title": "Hoa Lưu Ly (ThiệnChill Lofi)",
+   "artist": "HaoPham, Thịnh Qino, Thái Hoàng Thiện​",
+   "category": "mood",
+   "show": null
+  },
+  {
+   "zingId": "Z77I9I6A",
+   "songId": "business-mode",
+   "title": "Business Mode",
+   "artist": "$A Milo, Gxxfy, Obito",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z88FC96Z",
+   "songId": "may-bay-giay",
+   "title": "Máy Bay Giấy",
+   "artist": "(S)TRONG",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z87IZ08U",
+   "songId": "kho-bau",
+   "title": "Kho Báu",
+   "artist": "(S)TRONG",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z87FI0E0",
+   "songId": "kho-bau-s-trong",
+   "title": "Kho Báu ((S)TRONG)",
+   "artist": "(S)TRONG, Rhymastic",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z8DI90ZF",
+   "songId": "chat-gay-hai-remix",
+   "title": "Chất Gây Hại (Remix)",
+   "artist": "1 9 6 7, CUKAK",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZOE8DBW6",
+   "songId": "anh-chieu-tan-lofi-version",
+   "title": "Ánh Chiều Tàn (Lofi Version)",
+   "artist": "1 9 6 7, D Empty, Poll",
+   "category": "mood",
+   "show": null
+  },
+  {
+   "zingId": "Z8C9BIO6",
+   "songId": "bang-quo-lofi",
+   "title": "Bâng Quơ (Lofi)",
+   "artist": "1 9 6 7, Gemini Hùng Huỳnh, Quanvrox",
+   "category": "mood",
+   "show": null
+  },
+  {
+   "zingId": "Z86CZOBD",
+   "songId": "zich",
+   "title": "Zích",
+   "artist": "1337 battle, Xuanpac, FISHY",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZOU7OB7I",
+   "songId": "bao-tien-mot-mo-binh-yen",
+   "title": "Bao Tiền Một Mớ Bình Yên?",
+   "artist": "14 Casper, Bon",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z8A70ABB",
+   "songId": "nguoi-tot-nhat-cho-em",
+   "title": "Người Tốt Nhất Cho Em",
+   "artist": "14 Casper, Bon Nghiêm",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z7BZECA8",
+   "songId": "ta-da-vat-va-roi-ma",
+   "title": "Ta Đã Vất Vả Rồi Mà",
+   "artist": "14 Casper, Bon Nghiêm",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z67BU6BU",
+   "songId": "binh-minh-roi-dang-tay",
+   "title": "bình minh rơi đằng tây",
+   "artist": "14 Casper, Bon Nghiêm, Vy Vy",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z6E68CIW",
+   "songId": "binh-minh-roi-dang-tay-acoustic",
+   "title": "bình minh rơi đằng tây (Acoustic)",
+   "artist": "14 Casper, Bon Nghiêm, Vy Vy",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z6UF089D",
+   "songId": "mot-doi",
+   "title": "một đời",
+   "artist": "14 Casper, Bon Nghiêm, buitruonglinh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZU79BC88",
+   "songId": "hen-gap-lai",
+   "title": "Hẹn Gặp Lại",
+   "artist": "16 BrT",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZUOZFD0C",
+   "songId": "tho-er",
+   "title": "Thờ er",
+   "artist": "16 BrT",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZU6IEZBU",
+   "songId": "xoay-vong-prod-by-41",
+   "title": "Xoay Vòng (Prod. by 41)",
+   "artist": "16 BrT, Dsloth",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z8OCWFOA",
+   "songId": "25-do-freestyle",
+   "title": "25 Độ Freestyle",
+   "artist": "16 Northside, 16 BrT, 16 Typh",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z88600E7",
+   "songId": "gia-dinh",
+   "title": "Gia Đình",
+   "artist": "16 Typh",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZOB0UEWE",
+   "songId": "walk-on-da-street",
+   "title": "Walk On Da Street",
+   "artist": "16 Typh, 16 BrT",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z9UAD0ZF",
+   "songId": "dem",
+   "title": "Đêm",
+   "artist": "16 Typh, 16 BrT, 16 Rehtona",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZUCW0DAF",
+   "songId": "sunday-hiphop-cypher",
+   "title": "Sunday Hiphop Cypher",
+   "artist": "16 Typh, 16 BrT, Lil Wuyn",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z9UACDDU",
+   "songId": "birkin",
+   "title": "Birkin",
+   "artist": "16 Typh, 16 Rehtona, TYO Ly",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z9UACDD9",
+   "songId": "thug-luv",
+   "title": "Thug Luv",
+   "artist": "16 Typh, Youngun",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z9ODUAE8",
+   "songId": "steppa",
+   "title": "Steppa",
+   "artist": "16 Typh, Youngun",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZZAZUC8B",
+   "songId": "khong-phai-loi-to-tinh",
+   "title": "Không phải lời tỏ tình",
+   "artist": "1nG",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZO9AZ8CI",
+   "songId": "co-le-qua-kho-de-quen-mot-nguoi",
+   "title": "Có Lẽ Quá Khó Để Quên Một Người",
+   "artist": "1nG, Namlee, D Blue",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z9W8Z6WC",
+   "songId": "danh-trao-khai-niem",
+   "title": "Đánh Tráo Khái Niệm",
+   "artist": "24k.Right",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z70ACUUI",
+   "songId": "late-night-ride",
+   "title": "Late Night Ride",
+   "artist": "24k.Right, GDucky, LVK",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z7A6ID8Z",
+   "songId": "1-cay-vang",
+   "title": "1 Cây Vàng",
+   "artist": "24k.Right, Hipz",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z6E69WD0",
+   "songId": "van",
+   "title": "Vẫn",
+   "artist": "24k.Right, Hipz, Huỳnh Tú",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z7A6ID8U",
+   "songId": "trap-boy",
+   "title": "Trap Boy",
+   "artist": "24k.Right, Mason Nguyen, Hipz",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z7FZFWDO",
+   "songId": "mot-nua-su-that",
+   "title": "Một Nửa Sự Thật",
+   "artist": "24k.Right, Ngắn, Hipz",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z70ACUOF",
+   "songId": "nuoc-mat-dau-the-roi-duoc",
+   "title": "Nước Mắt Đâu Thể Rơi Được",
+   "artist": "24k.Right, tlinh, Hipz",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z86FDDDW",
+   "songId": "chi-mot-cau-than-chu",
+   "title": "Chỉ Một Câu Thần Chú",
+   "artist": "2Pillz, NeeNee",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z86FDDCE",
+   "songId": "buoc-di-nan-lai",
+   "title": "Bước Đi/Nán Lại?",
+   "artist": "2Pillz, Văn Mai Hương",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z86FDDDO",
+   "songId": "kiem-che-doi-tay-di-nao",
+   "title": "Kiềm Chế Đôi Tay Đi Nào",
+   "artist": "2Pillz, Vũ Phụng Tiên",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z86FDDCD",
+   "songId": "den-luc-nay-thi",
+   "title": "Đến Lúc Này Thì...",
+   "artist": "2Pillz, tlinh",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZW6ECICO",
+   "songId": "hai-co-tien",
+   "title": "Hai Cô Tiên",
+   "artist": "365DaBand",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZW7U8UU6",
+   "songId": "bong-bong-bang-bang-tam-cam-chuyen-chua-ke-ost",
+   "title": "Bống Bống Bang Bang (Tấm Cám Chuyện Chưa Kể OST)",
+   "artist": "365DaBand",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZW6UI9Z8",
+   "songId": "noi-anh-khong-thuoc-ve",
+   "title": "Nơi Anh Không Thuộc Về",
+   "artist": "365DaBand",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z9U0OBB7",
+   "songId": "ngoai-truyen",
+   "title": "Ngoại Truyện",
+   "artist": "502 Ocean, Minh Tốc, Lam",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z7DFOBB6",
+   "songId": "o-nha-mot-minh",
+   "title": "ở nhà một mình",
+   "artist": "52Hz",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z8FIOIFA",
+   "songId": "tieng-ru-then-original-soundtrack-from-phi-phong-quy-mau-rung-thieng",
+   "title": "Tiếng Ru Then (Original Soundtrack From \"Phí Phông: Quỷ Máu Rừng Thiêng\")",
+   "artist": "52Hz, Cao Bá Hưng",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z7W0IBI9",
+   "songId": "doi-prod-rio",
+   "title": "ĐỢI (Prod. RIO)",
+   "artist": "52Hz, RIO",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z80ZEBUA",
+   "songId": "dam-gio-ben-con",
+   "title": "Đám Giỗ Bên Cồn",
+   "artist": "5BER1, Sợ Ma",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z6ZZF8U6",
+   "songId": "dung-yeu-nguoi-noi-tieng",
+   "title": "Đừng Yêu Người Nổi Tiếng",
+   "artist": "7UPPERCUTS",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z9Z79766",
+   "songId": "tham-vong",
+   "title": "Tham Vọng",
+   "artist": "7dnight",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z96A7CEI",
+   "songId": "huh",
+   "title": "Huh",
+   "artist": "7dnight, 24k.Right, B Ray",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z96O8C60",
+   "songId": "ca-go-geng",
+   "title": "Cá Gỗ Geng",
+   "artist": "7dnight, 6A6Y9ANG",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z8AOWDWB",
+   "songId": "banh-ze",
+   "title": "Bảnh Zé",
+   "artist": "7dnight, Coldzy, Dangrangto",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z9Z7976A",
+   "songId": "bang-qua-canh-cang",
+   "title": "Băng Qua Cảnh Căng",
+   "artist": "7dnight, Wxrdie",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZZ0A6UB0",
+   "songId": "toi-va-em",
+   "title": "Tôi Và Em",
+   "artist": "8 the Theatre, Pink Frog",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z7Z6IEIZ",
+   "songId": "mot-thoi-khac-khac",
+   "title": "Một Thời Khắc Khác",
+   "artist": "A.C Xuân Tài, DT Tập Rap",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z8BO96E6",
+   "songId": "mot-thoi-khac-khac-hoang-tu-quy-ost",
+   "title": "Một Thời Khắc Khác (Hoàng Tử Quỷ OST)",
+   "artist": "A.C Xuân Tài, DT Tập Rap",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZWB066E9",
+   "songId": "7-ty-nguoi-piano-version",
+   "title": "7 Tỷ Người (Piano Version)",
+   "artist": "A.C Xuân Tài, Lynk Lee",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZWFZ8DCW",
+   "songId": "nguoi-theo-gio-may",
+   "title": "Người Theo Gió Mây",
+   "artist": "A.C Xuân Tài, Rum",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z7O0WCZB",
+   "songId": "mot-nguoi-nhu-em",
+   "title": "Một Người Như Em",
+   "artist": "A.K, Dưa Hấu, Anna",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z9Z9E0B7",
+   "songId": "tinh-yeu-rewind",
+   "title": "Tình Yêu Rewind",
+   "artist": "AEONUS",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWAEEIID",
+   "songId": "how-can-i-love-the-heartbreak-you-re-the-one-i-love",
+   "title": "How can I love the heartbreak, you're the one I love",
+   "artist": "AKMU",
+   "category": "international",
+   "show": null
+  },
+  {
+   "zingId": "Z79B9Z8Z",
+   "songId": "cuoc-goi-luc-nua-dem",
+   "title": "Cuộc gọi lúc nửa đêm",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWADZU90",
+   "songId": "den-da-khong-duong",
+   "title": "Đen Đá Không Đường",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWBU7OO9",
+   "songId": "xuan-ha-thu-dong-roi-lai-xuan",
+   "title": "xuân, hạ, thu, đông rồi lại xuân",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z79B9Z87",
+   "songId": "mien-mong-mi",
+   "title": "Miền Mộng Mị",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z79B9Z88",
+   "songId": "2000-cau-hoi-vi-sao",
+   "title": "2000 câu hỏi vì sao",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z67ABCIF",
+   "songId": "ung-qua-chung",
+   "title": "ưng quá chừng",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZZOUI007",
+   "songId": "thay-moi-co-gai-yeu-anh",
+   "title": "thay mọi cô gái yêu anh",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWBU7OOZ",
+   "songId": "mama-boy",
+   "title": "mama boy",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWBU7OOU",
+   "songId": "den-da-khong-duong-remastered",
+   "title": "đen đá không đường (remastered)",
+   "artist": "AMEE",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZOWUA7ZO",
+   "songId": "nang-tho-troi-giau-troi-mang-di",
+   "title": "nàng thơ... trời giấu trời mang đi",
+   "artist": "AMEE, Hoàng Dũng",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWDB0OZ9",
+   "songId": "em-be",
+   "title": "Em Bé",
+   "artist": "AMEE, Karik",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z79B9Z8U",
+   "songId": "mong-yu",
+   "title": "Mộng Yu",
+   "artist": "AMEE, MCK",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZZC7BEII",
+   "songId": "shay-nanggg",
+   "title": "Shay Nắnggg",
+   "artist": "AMEE, Obito",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWBU7OO8",
+   "songId": "sao-anh-chua-ve-nha-remastered",
+   "title": "sao anh chưa về nhà (remastered)",
+   "artist": "AMEE, Ricky Star",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWBIC768",
+   "songId": "sao-anh-chua-ve-nha",
+   "title": "Sao Anh Chưa Về Nhà",
+   "artist": "AMEE, Ricky Star",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWAFIZZ0",
+   "songId": "troi-giau-troi-mang-di",
+   "title": "Trời Giấu Trời Mang Đi",
+   "artist": "AMEE, ViruSs",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z7DWU7O0",
+   "songId": "say-hi-never-say-goodbye",
+   "title": "Say Hi Never Say Goodbye",
+   "artist": "",
+   "category": "love",
+   "show": "atsh-2024"
+  },
+  {
+   "zingId": "Z8A987IZ",
+   "songId": "to-your-ex",
+   "title": "To Your Ex",
+   "artist": "BigDaddy, Hải Nam, Tez",
+   "category": "fun",
+   "show": "atsh-2025"
+  },
+  {
+   "zingId": "Z8AZU6IF",
+   "songId": "make-up",
+   "title": "Make Up",
+   "artist": "DILLAN, buitruonglinh, Đỗ Nam Sơn",
+   "category": "fun",
+   "show": "atsh-2025"
+  },
+  {
+   "zingId": "Z8AZU6W0",
+   "songId": "hon-la-ban",
+   "title": "Hơn Là Bạn",
+   "artist": "Ngô Kiến Huy, Vũ Cát Tường, Karik",
+   "category": "love",
+   "show": "atsh-2025"
+  },
+  {
+   "zingId": "Z8AZU6IE",
+   "songId": "em-da-cho-anh-bao-lau",
+   "title": "Em Đã Chờ Anh Bao Lâu",
+   "artist": "Phúc Du, OgeNus, Bùi Duy Ngọc",
+   "category": "fun",
+   "show": "atsh-2025"
+  },
+  {
+   "zingId": "Z8CIFFCW",
+   "songId": "nguoi-nhu-anh-xung-dang-co-don-vct-solo",
+   "title": "Người Như Anh Xứng Đáng Cô Đơn (VCT Solo)",
+   "artist": "Vũ Cát Tường",
+   "category": "love",
+   "show": "atsh-2025"
+  },
+  {
+   "zingId": "Z8CIFFCU",
+   "songId": "thuc-vct-solo",
+   "title": "Thức (VCT Solo)",
+   "artist": "Vũ Cát Tường",
+   "category": "love",
+   "show": "atsh-2025"
+  },
+  {
+   "zingId": "ZU9IDI0E",
+   "songId": "easy-on-me",
+   "title": "Easy On Me",
+   "artist": "Adele",
+   "category": "international",
+   "show": null
+  },
+  {
+   "zingId": "ZWAB6679",
+   "songId": "someone-like-you",
+   "title": "Someone Like You",
+   "artist": "Adele",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWZ9ZZ7U",
+   "songId": "mua-dong-khong-lanh",
+   "title": "Mùa Đông Không Lạnh",
+   "artist": "Akira Phan",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "ZWZ97WUB",
+   "songId": "dieu-uoc-gian-don",
+   "title": "Điều Ước Giản Đơn",
+   "artist": "Akira Phan",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z967WI08",
+   "songId": "mashup-thinh-vuong-viet-nam-sang-ngoi-made-in-viet-nam",
+   "title": "Mashup Thịnh Vượng Việt Nam Sáng Ngời - Made In Việt Nam",
+   "artist": "Amee Huỳnh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z967IB60",
+   "songId": "nguoi-gieo-mam-xanh",
+   "title": "Người Gieo Mầm Xanh",
+   "artist": "Amee Huỳnh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z9WDFBWW",
+   "songId": "mashup-dat-viet-tieng-vong-ngan-doi-hao-khi-viet-nam",
+   "title": "Mashup Đất Việt Tiếng Vọng Ngàn Đời - Hào Khí Việt Nam",
+   "artist": "Amee Huỳnh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z966869D",
+   "songId": "con-co",
+   "title": "Con Cò",
+   "artist": "Amee Huỳnh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z967099F",
+   "songId": "co-oi",
+   "title": "Cô Ơi",
+   "artist": "Amee Huỳnh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z9WEII88",
+   "songId": "co-la-amee-huynh",
+   "title": "Cò Lả (Amee Huỳnh)",
+   "artist": "Amee Huỳnh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z9OUFWAA",
+   "songId": "lay-phat-con-da-tro-ve",
+   "title": "Lạy Phật Con Đã Trở Về",
+   "artist": "Amee Huỳnh",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z7ZWEAZZ",
+   "songId": "anh-thoi-nhan-nhuong-meme-lofi",
+   "title": "Anh Thôi Nhân Nhượng (Meme Lofi)",
+   "artist": "An Clock",
+   "category": "mood",
+   "show": null
+  },
+  {
+   "zingId": "Z86WBBEW",
+   "songId": "chang-buon-tha-thiet-meme-lofi",
+   "title": "Chẳng Buồn Tha Thiết (MeMe Lofi)",
+   "artist": "An Clock, Meme Media",
+   "category": "mood",
+   "show": null
+  },
+  {
+   "zingId": "Z8U7FF8F",
+   "songId": "cho-nguoi-tinh-nho",
+   "title": "Cho Người Tình Nhỏ",
+   "artist": "An Huy",
+   "category": "bolero",
+   "show": null
+  },
+  {
+   "zingId": "Z9U7ZBOO",
+   "songId": "khong-dap-an",
+   "title": "Không Đáp Án",
+   "artist": "An Vũ",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z87AUC0A",
+   "songId": "nhan-tam-lo-fi",
+   "title": "Nhẫn Tâm (Lo-Fi)",
+   "artist": "An Vũ",
+   "category": "mood",
+   "show": null
+  },
+  {
+   "zingId": "Z7WEO76A",
+   "songId": "chang-trai-bat-tu",
+   "title": "Chàng Trai Bất Tử",
+   "artist": "An Vũ, Sino",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z90D67DZ",
+   "songId": "luv",
+   "title": "@luv",
+   "artist": "AnDD, TheQuan, Marethyu",
+   "category": "love",
+   "show": null
+  },
+  {
+   "zingId": "Z8E9F86Z",
+   "songId": "nho-nhung",
+   "title": "Nhớ Nhung",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z77I86WI",
+   "songId": "chuyen-nang-va-mua",
+   "title": "chuyện Nắng và Mưa",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z7UW7UUW",
+   "songId": "doi-giay-chua-bao-gio-dung-size-thi-chac-gio-nay",
+   "title": "Đôi giày chưa bao giờ đúng size (thì chắc giờ này)",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z6FB8A89",
+   "songId": "noi-anh-nghe-duoc-khong",
+   "title": "Nói Anh Nghe Được Không",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z8BUBC9W",
+   "songId": "buon-lan-cuoi-cung",
+   "title": "buồn lần cuối cùng",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZW8I76Z8",
+   "songId": "1-phut",
+   "title": "1 Phút",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZZ9IAEC8",
+   "songId": "cho-doi-co-dang-so",
+   "title": "Chờ Đợi Có Đáng Sợ",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z6DZ67E7",
+   "songId": "ai-dang-o-trong-guong",
+   "title": "Ai Đang Ở Trong Gương",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZZ9I7E8C",
+   "songId": "yeu-em-hon-moi-ngay",
+   "title": "Yêu Em Hơn Mỗi Ngày",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "Z8IW7COD",
+   "songId": "ba-me-oi-con-ve-roi",
+   "title": "Ba Mẹ Ơi, Con Về Rồi",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZW9CFDU9",
+   "songId": "suyt-nua-thi-chuyen-di-cua-thanh-xuan-ost",
+   "title": "Suýt Nữa Thì (Chuyến Đi Của Thanh Xuân OST)",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZWA8AEB9",
+   "songId": "qua-khu-chi-nen-la-qua-khu",
+   "title": "Quá Khứ Chỉ Nên Là Quá Khứ",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZWAE0OZB",
+   "songId": "that-tuyet-voi-khi-o-ben-em-that-tuyet-voi-khi-o-ben-em-ost",
+   "title": "Thật Tuyệt Vời Khi Ở Bên Em (Thật Tuyệt Vời Khi Ở Bên Em OST)",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  },
+  {
+   "zingId": "ZW9E6908",
+   "songId": "mai-mai-se-het-vao-ngay-mai",
+   "title": "Mãi Mãi Sẽ Hết Vào Ngày Mai",
+   "artist": "Andiez",
+   "category": "fun",
+   "show": null
+  }
+ ]
+}

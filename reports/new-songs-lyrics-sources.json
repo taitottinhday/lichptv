@@ -1,0 +1,896 @@
+{
+ "tu-thich-thich-thanh-thuong-thuong": {
+  "status": "found",
+  "lrclibId": 10379861,
+  "trackName": "từ thích thích thành thương thương",
+  "artistName": "AMEE",
+  "duration": 204.0,
+  "hasSyncedLyrics": true
+ },
+ "chien": {
+  "status": "found",
+  "lrclibId": 39293165,
+  "trackName": "CHIẾN",
+  "artistName": "Anh Trai Vượt Ngàn Chông Gai;Thanh Duy;THỎ (Da LAB);Will;Hoàng Rob;Hoàng Dũng",
+  "duration": 259.0,
+  "hasSyncedLyrics": false
+ },
+ "ex-s-hate-me": {
+  "status": "found",
+  "lrclibId": 8873027,
+  "trackName": "Ex's Hate Me",
+  "artistName": "B Ray feat. AMEE",
+  "duration": 231.0,
+  "hasSyncedLyrics": false
+ },
+ "co-ay-cua-anh-ay": {
+  "status": "found",
+  "lrclibId": 18034626,
+  "trackName": "Cô Ấy Của Anh Ấy",
+  "artistName": "Bảo Anh",
+  "duration": 275.0,
+  "hasSyncedLyrics": true
+ },
+ "u-thi-chia-tay": {
+  "status": "found",
+  "lrclibId": 41366486,
+  "trackName": "U Thi Chia Tay (feat. RHYDER)",
+  "artistName": "CAPTAIN BOY",
+  "duration": 239.0,
+  "hasSyncedLyrics": true
+ },
+ "anh-biet": {
+  "status": "found",
+  "lrclibId": 35708935,
+  "trackName": "Anh Biết",
+  "artistName": "Xám; D Blue",
+  "duration": 183.0,
+  "hasSyncedLyrics": true
+ },
+ "hen-gap-em-duoi-anh-trang": {
+  "status": "found",
+  "lrclibId": 41056436,
+  "trackName": "Hẹn Gặp Em Dưới Ánh Trăng",
+  "artistName": "HURRYKNG",
+  "duration": 222.0,
+  "hasSyncedLyrics": true
+ },
+ "nguoi": {
+  "status": "not-found"
+ },
+ "thuong-em": {
+  "status": "found",
+  "lrclibId": 7162126,
+  "trackName": "Thương Em",
+  "artistName": "Hà Anh Tuấn",
+  "duration": 349.0,
+  "hasSyncedLyrics": true
+ },
+ "chap-nhan": {
+  "status": "found",
+  "lrclibId": 11807926,
+  "trackName": "Chấp Nhận",
+  "artistName": "Hoa Minzy",
+  "duration": 247.0,
+  "hasSyncedLyrics": true
+ },
+ "thuong": {
+  "status": "found",
+  "lrclibId": 32737408,
+  "trackName": "Thương",
+  "artistName": "Lê Cát Trọng Lý",
+  "duration": 217.0,
+  "hasSyncedLyrics": true
+ },
+ "xin-dung-roi-xa-anh": {
+  "status": "found",
+  "lrclibId": 38380763,
+  "trackName": "XIN ĐỪNG RỜI XA ANH",
+  "artistName": "LÊ GIA BẢO",
+  "duration": 296.0,
+  "hasSyncedLyrics": false
+ },
+ "vi-yeu-cu-dam-dau": {
+  "status": "found",
+  "lrclibId": 8864394,
+  "trackName": "Vì Yêu Cứ Đâm Đầu",
+  "artistName": "Min",
+  "duration": 231.0,
+  "hasSyncedLyrics": true
+ },
+ "anh-sao-va-bau-troi": {
+  "status": "found",
+  "lrclibId": 34969794,
+  "trackName": "Ánh Sao Và Bầu Trời",
+  "artistName": "T.R.I x Cá",
+  "duration": 261.0,
+  "hasSyncedLyrics": true
+ },
+ "co-dieu-gi-sao-khong-noi-cung-anh": {
+  "status": "found",
+  "lrclibId": 18450652,
+  "trackName": "Có Điều Gì Sao Không Nói Cùng Anh",
+  "artistName": "Trung Quân",
+  "duration": 278.0,
+  "hasSyncedLyrics": true
+ },
+ "su-om-tuong-tu": {
+  "status": "not-found"
+ },
+ "cai-co-cai-vac-cai-nong": {
+  "status": "not-found"
+ },
+ "dong-dang-co-pho-ky-lua": {
+  "status": "not-found"
+ },
+ "co-di-an-dem": {
+  "status": "not-found"
+ },
+ "xuan-ve-tren-que-me": {
+  "status": "not-found"
+ },
+ "le-vat-dang-chua-xuan": {
+  "status": "not-found"
+ },
+ "ba-co-di-chan-bo-vang": {
+  "status": "not-found"
+ },
+ "su-dau-ba-than": {
+  "status": "not-found"
+ },
+ "xam-cho": {
+  "status": "not-found"
+ },
+ "bao-gio-cho-da-nay-mam": {
+  "status": "not-found"
+ },
+ "loi-lo": {
+  "status": "not-found"
+ },
+ "nam-nu-su-truyen": {
+  "status": "not-found"
+ },
+ "xuan-yeu-thuong-da-ve": {
+  "status": "not-found"
+ },
+ "tran-tinh": {
+  "status": "not-found"
+ },
+ "van-canh": {
+  "status": "not-found"
+ },
+ "tinh-thu-ha-vi": {
+  "status": "not-found"
+ },
+ "em-da-co-chong": {
+  "status": "not-found"
+ },
+ "co-la": {
+  "status": "not-found"
+ },
+ "tuong-vong-xuan-tinh": {
+  "status": "not-found"
+ },
+ "do-lu-cong-chua": {
+  "status": "not-found"
+ },
+ "thich-em-the-ma-remix": {
+  "status": "not-found"
+ },
+ "thich-em-the-ma": {
+  "status": "not-found"
+ },
+ "hoa-luu-ly": {
+  "status": "not-found"
+ },
+ "hoa-luu-ly-beat": {
+  "status": "not-found"
+ },
+ "hoa-luu-ly-remix-version": {
+  "status": "not-found"
+ },
+ "hoa-luu-ly-lofi-version": {
+  "status": "not-found"
+ },
+ "hoa-luu-ly-new-remix-version": {
+  "status": "not-found"
+ },
+ "hoa-luu-ly-thienchill-lofi": {
+  "status": "not-found"
+ },
+ "business-mode": {
+  "status": "found",
+  "lrclibId": 9972310,
+  "trackName": "BUSINESS MODE",
+  "artistName": "$A Milo",
+  "duration": 221.0,
+  "hasSyncedLyrics": true
+ },
+ "may-bay-giay": {
+  "status": "found",
+  "lrclibId": 35162853,
+  "trackName": "Máy Bay Giấy",
+  "artistName": "(S)TRONG",
+  "duration": 259.0,
+  "hasSyncedLyrics": true
+ },
+ "kho-bau": {
+  "status": "found",
+  "lrclibId": 29773982,
+  "trackName": "Kho Báu",
+  "artistName": "(S)TRONG",
+  "duration": 218.0,
+  "hasSyncedLyrics": true
+ },
+ "kho-bau-s-trong": {
+  "status": "not-found"
+ },
+ "chat-gay-hai-remix": {
+  "status": "not-found"
+ },
+ "anh-chieu-tan-lofi-version": {
+  "status": "not-found"
+ },
+ "bang-quo-lofi": {
+  "status": "not-found"
+ },
+ "zich": {
+  "status": "not-found"
+ },
+ "bao-tien-mot-mo-binh-yen": {
+  "status": "found",
+  "lrclibId": 8844596,
+  "trackName": "bao tiền một mớ bình yên?",
+  "artistName": "14 Casper",
+  "duration": 300.0,
+  "hasSyncedLyrics": true
+ },
+ "nguoi-tot-nhat-cho-em": {
+  "status": "found",
+  "lrclibId": 38433495,
+  "trackName": "Người Tốt Nhất Cho Em",
+  "artistName": "14 Casper",
+  "duration": 239.0,
+  "hasSyncedLyrics": true
+ },
+ "ta-da-vat-va-roi-ma": {
+  "status": "found",
+  "lrclibId": 12746791,
+  "trackName": "Ta Đã Vất Vả Rồi Mà",
+  "artistName": "14 Casper",
+  "duration": 275.0,
+  "hasSyncedLyrics": true
+ },
+ "binh-minh-roi-dang-tay": {
+  "status": "found",
+  "lrclibId": 13788641,
+  "trackName": "'bình minh rơi đằng tây' (feat. @vyvy.amnhac - 14 Casper & Bon Nghiêm (Track 05 - Album 'SỐ KHÔNG')",
+  "artistName": "14 Casper",
+  "duration": 222.0,
+  "hasSyncedLyrics": true
+ },
+ "binh-minh-roi-dang-tay-acoustic": {
+  "status": "found",
+  "lrclibId": 12161968,
+  "trackName": "bình minh rơi đằng tây (Acoustic)",
+  "artistName": "14 Casper",
+  "duration": 234.0,
+  "hasSyncedLyrics": true
+ },
+ "mot-doi": {
+  "status": "found",
+  "lrclibId": 10556393,
+  "trackName": "một đời",
+  "artistName": "14 Casper",
+  "duration": 328.0,
+  "hasSyncedLyrics": true
+ },
+ "hen-gap-lai": {
+  "status": "not-found"
+ },
+ "tho-er": {
+  "status": "found",
+  "lrclibId": 11903537,
+  "trackName": "Thờ er",
+  "artistName": "16 BrT",
+  "duration": 186.0,
+  "hasSyncedLyrics": true
+ },
+ "xoay-vong-prod-by-41": {
+  "status": "found",
+  "lrclibId": 12463945,
+  "trackName": "Xoay Vòng (feat. 16 Dsloth & 41)",
+  "artistName": "16 BrT",
+  "duration": 212.0,
+  "hasSyncedLyrics": true
+ },
+ "25-do-freestyle": {
+  "status": "not-found"
+ },
+ "gia-dinh": {
+  "status": "found",
+  "lrclibId": 9302413,
+  "trackName": "Gia Đình",
+  "artistName": "16 Typh",
+  "duration": 200.24,
+  "hasSyncedLyrics": true
+ },
+ "walk-on-da-street": {
+  "status": "found",
+  "lrclibId": 28807109,
+  "trackName": "Walk On Da Street",
+  "artistName": "16 Typh",
+  "duration": 180.0,
+  "hasSyncedLyrics": true
+ },
+ "dem": {
+  "status": "not-found"
+ },
+ "sunday-hiphop-cypher": {
+  "status": "not-found"
+ },
+ "birkin": {
+  "status": "not-found"
+ },
+ "thug-luv": {
+  "status": "not-found"
+ },
+ "steppa": {
+  "status": "not-found"
+ },
+ "khong-phai-loi-to-tinh": {
+  "status": "found",
+  "lrclibId": 12023935,
+  "trackName": "Không phải lời tỏ tình",
+  "artistName": "1NG",
+  "duration": 209.0,
+  "hasSyncedLyrics": true
+ },
+ "co-le-qua-kho-de-quen-mot-nguoi": {
+  "status": "found",
+  "lrclibId": 13418381,
+  "trackName": "Có Lẽ Quá Khó Để Quên Một Người",
+  "artistName": "1NG",
+  "duration": 288.0,
+  "hasSyncedLyrics": true
+ },
+ "danh-trao-khai-niem": {
+  "status": "found",
+  "lrclibId": 40281176,
+  "trackName": "Đánh Tráo Khái Niệm",
+  "artistName": "24k.Right",
+  "duration": 164.0,
+  "hasSyncedLyrics": true
+ },
+ "late-night-ride": {
+  "status": "found",
+  "lrclibId": 13607857,
+  "trackName": "Late Night Ride",
+  "artistName": "24k.Right",
+  "duration": 232.0,
+  "hasSyncedLyrics": true
+ },
+ "1-cay-vang": {
+  "status": "found",
+  "lrclibId": 12240529,
+  "trackName": "1 Cây Vàng",
+  "artistName": "24k.Right",
+  "duration": 204.0,
+  "hasSyncedLyrics": true
+ },
+ "van": {
+  "status": "found",
+  "lrclibId": 13607858,
+  "trackName": "Vẫn",
+  "artistName": "24k.Right",
+  "duration": 238.0,
+  "hasSyncedLyrics": true
+ },
+ "trap-boy": {
+  "status": "found",
+  "lrclibId": 12404863,
+  "trackName": "Trap Boy",
+  "artistName": "24k.Right",
+  "duration": 201.0,
+  "hasSyncedLyrics": true
+ },
+ "mot-nua-su-that": {
+  "status": "found",
+  "lrclibId": 15980848,
+  "trackName": "Một Nửa Sự Thật",
+  "artistName": "24k.Right",
+  "duration": 230.0,
+  "hasSyncedLyrics": true
+ },
+ "nuoc-mat-dau-the-roi-duoc": {
+  "status": "found",
+  "lrclibId": 10315809,
+  "trackName": "Nước Mắt Đâu Thể Rơi Được",
+  "artistName": "24k.Right",
+  "duration": 213.0,
+  "hasSyncedLyrics": true
+ },
+ "chi-mot-cau-than-chu": {
+  "status": "found",
+  "lrclibId": 33678613,
+  "trackName": "CHỈ MỘT CÂU THẦN CHÚ",
+  "artistName": "2pillz",
+  "duration": 210.0,
+  "hasSyncedLyrics": true
+ },
+ "buoc-di-nan-lai": {
+  "status": "found",
+  "lrclibId": 31772605,
+  "trackName": "BƯỚC ĐI/NÁN LẠI?",
+  "artistName": "2pillz/Văn Mai Hương",
+  "duration": 235.0,
+  "hasSyncedLyrics": true
+ },
+ "kiem-che-doi-tay-di-nao": {
+  "status": "found",
+  "lrclibId": 40467850,
+  "trackName": "KIỀM CHẾ ĐÔI TAY ĐI NÀO",
+  "artistName": "2pillz",
+  "duration": 237.0,
+  "hasSyncedLyrics": false
+ },
+ "den-luc-nay-thi": {
+  "status": "found",
+  "lrclibId": 23394451,
+  "trackName": "ĐẾN LÚC NÀY THÌ...",
+  "artistName": "2pillz",
+  "duration": 222.0,
+  "hasSyncedLyrics": true
+ },
+ "hai-co-tien": {
+  "status": "not-found"
+ },
+ "bong-bong-bang-bang-tam-cam-chuyen-chua-ke-ost": {
+  "status": "found",
+  "lrclibId": 12955609,
+  "trackName": "Bong Bong Bang Bang",
+  "artistName": "365daband",
+  "duration": 233.0,
+  "hasSyncedLyrics": false
+ },
+ "noi-anh-khong-thuoc-ve": {
+  "status": "not-found"
+ },
+ "ngoai-truyen": {
+  "status": "found",
+  "lrclibId": 41607865,
+  "trackName": "Ngoại Truyện (feat. Minh Tốc & Lam & Sloth)",
+  "artistName": "502 Ocean",
+  "duration": 319.0,
+  "hasSyncedLyrics": true
+ },
+ "o-nha-mot-minh": {
+  "status": "found",
+  "lrclibId": 15140169,
+  "trackName": "ở nhà một mình",
+  "artistName": "52Hz",
+  "duration": 198.0,
+  "hasSyncedLyrics": true
+ },
+ "tieng-ru-then-original-soundtrack-from-phi-phong-quy-mau-rung-thieng": {
+  "status": "found",
+  "lrclibId": 33389230,
+  "trackName": "Tiếng Ru Then - Original Soundtrack From \"Phí Phông: Quỷ Máu Rừng Thiêng\"",
+  "artistName": "52Hz",
+  "duration": 220.0,
+  "hasSyncedLyrics": true
+ },
+ "doi-prod-rio": {
+  "status": "found",
+  "lrclibId": 18000356,
+  "trackName": "ĐỢI",
+  "artistName": "52Hz",
+  "duration": 197.0,
+  "hasSyncedLyrics": true
+ },
+ "dam-gio-ben-con": {
+  "status": "not-found"
+ },
+ "dung-yeu-nguoi-noi-tieng": {
+  "status": "found",
+  "lrclibId": 18603353,
+  "trackName": "Đừng Yêu Người Nổi Tiếng",
+  "artistName": "7UPPERCUTS",
+  "duration": 254.0,
+  "hasSyncedLyrics": true
+ },
+ "tham-vong": {
+  "status": "not-found"
+ },
+ "huh": {
+  "status": "not-found"
+ },
+ "ca-go-geng": {
+  "status": "not-found"
+ },
+ "banh-ze": {
+  "status": "found",
+  "lrclibId": 42041151,
+  "trackName": "Bảnh Zé",
+  "artistName": "7dnight",
+  "duration": 302.0,
+  "hasSyncedLyrics": false
+ },
+ "bang-qua-canh-cang": {
+  "status": "not-found"
+ },
+ "toi-va-em": {
+  "status": "found",
+  "lrclibId": 12656021,
+  "trackName": "Tôi Và Em",
+  "artistName": "8 the Theatre",
+  "duration": 254.0,
+  "hasSyncedLyrics": true
+ },
+ "mot-thoi-khac-khac": {
+  "status": "not-found"
+ },
+ "mot-thoi-khac-khac-hoang-tu-quy-ost": {
+  "status": "not-found"
+ },
+ "7-ty-nguoi-piano-version": {
+  "status": "not-found"
+ },
+ "nguoi-theo-gio-may": {
+  "status": "not-found"
+ },
+ "mot-nguoi-nhu-em": {
+  "status": "not-found"
+ },
+ "tinh-yeu-rewind": {
+  "status": "not-found"
+ },
+ "how-can-i-love-the-heartbreak-you-re-the-one-i-love": {
+  "status": "found",
+  "lrclibId": 2118050,
+  "trackName": "How can I love the heartbreak, you're the one I love",
+  "artistName": "AKMU",
+  "duration": 290.0,
+  "hasSyncedLyrics": true
+ },
+ "cuoc-goi-luc-nua-dem": {
+  "status": "found",
+  "lrclibId": 11297887,
+  "trackName": "Cuộc gọi lúc nửa đêm",
+  "artistName": "AMEE",
+  "duration": 183.0,
+  "hasSyncedLyrics": true
+ },
+ "den-da-khong-duong": {
+  "status": "found",
+  "lrclibId": 3502738,
+  "trackName": "đen đá không đường",
+  "artistName": "Amee",
+  "duration": 182.0,
+  "hasSyncedLyrics": true
+ },
+ "xuan-ha-thu-dong-roi-lai-xuan": {
+  "status": "found",
+  "lrclibId": 3502730,
+  "trackName": "xuân, hạ, thu, đông rồi lại xuân",
+  "artistName": "AMEE",
+  "duration": 291.0,
+  "hasSyncedLyrics": true
+ },
+ "mien-mong-mi": {
+  "status": "found",
+  "lrclibId": 11286597,
+  "trackName": "Miền Mộng Mị",
+  "artistName": "AMEE",
+  "duration": 167.0,
+  "hasSyncedLyrics": true
+ },
+ "2000-cau-hoi-vi-sao": {
+  "status": "found",
+  "lrclibId": 11286725,
+  "trackName": "2000 câu hỏi vì sao",
+  "artistName": "AMEE",
+  "duration": 216.0,
+  "hasSyncedLyrics": true
+ },
+ "ung-qua-chung": {
+  "status": "found",
+  "lrclibId": 1971749,
+  "trackName": "ưng quá chừng",
+  "artistName": "AMEE",
+  "duration": 82.0,
+  "hasSyncedLyrics": true
+ },
+ "thay-moi-co-gai-yeu-anh": {
+  "status": "found",
+  "lrclibId": 16534092,
+  "trackName": "Thay Mọi Cô Gái Yêu Anh",
+  "artistName": "Amee",
+  "duration": 215.0,
+  "hasSyncedLyrics": true
+ },
+ "mama-boy": {
+  "status": "found",
+  "lrclibId": 3502722,
+  "trackName": "mama boy",
+  "artistName": "AMEE",
+  "duration": 204.0,
+  "hasSyncedLyrics": true
+ },
+ "den-da-khong-duong-remastered": {
+  "status": "found",
+  "lrclibId": 11951579,
+  "trackName": "đen đá không đường",
+  "artistName": "Amee",
+  "duration": 181.0,
+  "hasSyncedLyrics": true
+ },
+ "nang-tho-troi-giau-troi-mang-di": {
+  "status": "found",
+  "lrclibId": 14748524,
+  "trackName": "nàng thơ… trời giấu trời mang đi",
+  "artistName": "AMEE",
+  "duration": 262.0,
+  "hasSyncedLyrics": true
+ },
+ "em-be": {
+  "status": "found",
+  "lrclibId": 16157657,
+  "trackName": "Em Bé",
+  "artistName": "AMEE",
+  "duration": 192.0,
+  "hasSyncedLyrics": true
+ },
+ "mong-yu": {
+  "status": "found",
+  "lrclibId": 11275038,
+  "trackName": "MỘNG YU",
+  "artistName": "AMEE",
+  "duration": 203.0,
+  "hasSyncedLyrics": true
+ },
+ "shay-nanggg": {
+  "status": "found",
+  "lrclibId": 10908887,
+  "trackName": "Shay nắnggg",
+  "artistName": "AMEE",
+  "duration": 208.0,
+  "hasSyncedLyrics": true
+ },
+ "sao-anh-chua-ve-nha-remastered": {
+  "status": "found",
+  "lrclibId": 19123643,
+  "trackName": "sao anh chưa về nhà",
+  "artistName": "AMEE",
+  "duration": 244.0,
+  "hasSyncedLyrics": true
+ },
+ "sao-anh-chua-ve-nha": {
+  "status": "found",
+  "lrclibId": 23282179,
+  "trackName": "Sao Anh Chưa Về Nhà",
+  "artistName": "Amee",
+  "duration": 247.0,
+  "hasSyncedLyrics": true
+ },
+ "troi-giau-troi-mang-di": {
+  "status": "found",
+  "lrclibId": 23488410,
+  "trackName": "Trời Giấu Trời Mang Đi",
+  "artistName": "Amee",
+  "duration": 258.0,
+  "hasSyncedLyrics": true
+ },
+ "say-hi-never-say-goodbye": {
+  "status": "found",
+  "lrclibId": 19113445,
+  "trackName": "SAY HI NEVER SAY GOODBYE",
+  "artistName": "ANH TRAI \"SAY HI\"",
+  "duration": 288.0,
+  "hasSyncedLyrics": true
+ },
+ "to-your-ex": {
+  "status": "found",
+  "lrclibId": 34665768,
+  "trackName": "TO YOUR EX",
+  "artistName": "ANH TRAI \"SAY HI\", BigDaddy, Hải Nam, Tez, Gill, Jey B, Orange",
+  "duration": 267.0,
+  "hasSyncedLyrics": true
+ },
+ "make-up": {
+  "status": "found",
+  "lrclibId": 40558962,
+  "trackName": "MAKE UP",
+  "artistName": "ANH TRAI \"SAY HI\", DILLAN, buitruonglinh, Đỗ Nam Sơn, Lohan, Ryn Lee, Bao Thy",
+  "duration": 258.0,
+  "hasSyncedLyrics": false
+ },
+ "hon-la-ban": {
+  "status": "not-found"
+ },
+ "em-da-cho-anh-bao-lau": {
+  "status": "not-found"
+ },
+ "nguoi-nhu-anh-xung-dang-co-don-vct-solo": {
+  "status": "not-found"
+ },
+ "thuc-vct-solo": {
+  "status": "not-found"
+ },
+ "easy-on-me": {
+  "status": "found",
+  "lrclibId": 12898355,
+  "trackName": "Easy On Me [Easy On Me, 2021]",
+  "artistName": "Adele",
+  "duration": 225.0,
+  "hasSyncedLyrics": true
+ },
+ "someone-like-you": {
+  "status": "found",
+  "lrclibId": 7137504,
+  "trackName": "Someone Like You",
+  "artistName": "Adele, Adele",
+  "duration": 285.0,
+  "hasSyncedLyrics": true
+ },
+ "mua-dong-khong-lanh": {
+  "status": "found",
+  "lrclibId": 12139876,
+  "trackName": "Mua Dong Khong Lanh",
+  "artistName": "Akira Phan",
+  "duration": 280.0,
+  "hasSyncedLyrics": true
+ },
+ "dieu-uoc-gian-don": {
+  "status": "found",
+  "lrclibId": 12138279,
+  "trackName": "Dieu Uoc Gian Don",
+  "artistName": "Akira Phan",
+  "duration": 293.0,
+  "hasSyncedLyrics": false
+ },
+ "mashup-thinh-vuong-viet-nam-sang-ngoi-made-in-viet-nam": {
+  "status": "not-found"
+ },
+ "nguoi-gieo-mam-xanh": {
+  "status": "not-found"
+ },
+ "mashup-dat-viet-tieng-vong-ngan-doi-hao-khi-viet-nam": {
+  "status": "not-found"
+ },
+ "con-co": {
+  "status": "not-found"
+ },
+ "co-oi": {
+  "status": "not-found"
+ },
+ "co-la-amee-huynh": {
+  "status": "not-found"
+ },
+ "lay-phat-con-da-tro-ve": {
+  "status": "not-found"
+ },
+ "anh-thoi-nhan-nhuong-meme-lofi": {
+  "status": "not-found"
+ },
+ "chang-buon-tha-thiet-meme-lofi": {
+  "status": "not-found"
+ },
+ "cho-nguoi-tinh-nho": {
+  "status": "not-found"
+ },
+ "khong-dap-an": {
+  "status": "not-found"
+ },
+ "nhan-tam-lo-fi": {
+  "status": "not-found"
+ },
+ "chang-trai-bat-tu": {
+  "status": "found",
+  "lrclibId": 9706493,
+  "trackName": "Chàng Trai Bất Tử",
+  "artistName": "An Vũ",
+  "duration": 233.0,
+  "hasSyncedLyrics": true
+ },
+ "luv": {
+  "status": "not-found"
+ },
+ "nho-nhung": {
+  "status": "not-found"
+ },
+ "chuyen-nang-va-mua": {
+  "status": "found",
+  "lrclibId": 12143111,
+  "trackName": "chuyện Nắng và Mưa",
+  "artistName": "Andiez",
+  "duration": 233.0,
+  "hasSyncedLyrics": true
+ },
+ "doi-giay-chua-bao-gio-dung-size-thi-chac-gio-nay": {
+  "status": "found",
+  "lrclibId": 23599288,
+  "trackName": "Đôi giày chưa bao giờ đúng size (thì chắc giờ này)",
+  "artistName": "Andiez",
+  "duration": 279.0,
+  "hasSyncedLyrics": false
+ },
+ "noi-anh-nghe-duoc-khong": {
+  "status": "found",
+  "lrclibId": 8320039,
+  "trackName": "Nói Anh Nghe Được Không",
+  "artistName": "Andiez",
+  "duration": 248.0,
+  "hasSyncedLyrics": true
+ },
+ "buon-lan-cuoi-cung": {
+  "status": "not-found"
+ },
+ "1-phut": {
+  "status": "found",
+  "lrclibId": 1970301,
+  "trackName": "1 Phút",
+  "artistName": "Andiez",
+  "duration": 376.0,
+  "hasSyncedLyrics": true
+ },
+ "cho-doi-co-dang-so": {
+  "status": "found",
+  "lrclibId": 35645317,
+  "trackName": "Chờ Đợi Có Đáng Sợ",
+  "artistName": "Andiez Official",
+  "duration": 283.0,
+  "hasSyncedLyrics": true
+ },
+ "ai-dang-o-trong-guong": {
+  "status": "found",
+  "lrclibId": 12128703,
+  "trackName": "Ai Đang Ở Trong Gương",
+  "artistName": "Andiez",
+  "duration": 268.0,
+  "hasSyncedLyrics": true
+ },
+ "yeu-em-hon-moi-ngay": {
+  "status": "found",
+  "lrclibId": 8844222,
+  "trackName": "Yêu Em Hơn Mỗi Ngày",
+  "artistName": "Andiez",
+  "duration": 256.0,
+  "hasSyncedLyrics": true
+ },
+ "ba-me-oi-con-ve-roi": {
+  "status": "not-found"
+ },
+ "suyt-nua-thi-chuyen-di-cua-thanh-xuan-ost": {
+  "status": "found",
+  "lrclibId": 12138751,
+  "trackName": "Suýt Nữa Thì",
+  "artistName": "Andiez",
+  "duration": 283.0,
+  "hasSyncedLyrics": false
+ },
+ "qua-khu-chi-nen-la-qua-khu": {
+  "status": "found",
+  "lrclibId": 23300252,
+  "trackName": "Quá Khứ Chỉ Nên Là Quá Khứ - Rap version",
+  "artistName": "Andiez",
+  "duration": 298.0,
+  "hasSyncedLyrics": false
+ },
+ "that-tuyet-voi-khi-o-ben-em-that-tuyet-voi-khi-o-ben-em-ost": {
+  "status": "found",
+  "lrclibId": 23394503,
+  "trackName": "Thật Tuyệt Vời Khi Ở Bên Em",
+  "artistName": "Andiez",
+  "duration": 312.293,
+  "hasSyncedLyrics": true
+ },
+ "mai-mai-se-het-vao-ngay-mai": {
+  "status": "found",
+  "lrclibId": 21370021,
+  "trackName": "Mãi Mãi Sẽ Hết Vào Ngày Mai",
+  "artistName": "Andiez",
+  "duration": 262.138,
+  "hasSyncedLyrics": false
+ }
+}

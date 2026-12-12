@@ -1,0 +1,532 @@
+/**
+ * Giao diện nhắc điểm danh trong app: thẻ cài đặt, màn hình báo thức toàn màn hình (chuông + rung + giữ sáng màn hình)
+ * và vòng kiểm tra trạng thái với máy chủ. Máy chủ là nguồn sự thật: chuông chỉ dừng khi máy chủ ghi nhận đã chấm công.
+ */
+import { ATTENDANCE_SLOTS, ATTENDANCE_SLOT_IDS } from './attendance-core.js';
+
+const TONE_STORAGE_KEY = 'lich-cua-vy-attendance-tone-v1';
+const TIME_ZONE = 'Asia/Ho_Chi_Minh';
+const POLL_MS = 30000;
+
+/** Mỗi giai điệu là danh sách nốt trong một chu kỳ `period` giây; chu kỳ lặp lại đến khi tắt chuông. */
+export const ALARM_TONES = {
+  classic: {
+    label: '⏰ Báo thức cổ điển',
+    period: 1.7,
+    notes: [0, 0.2, 0.4, 0.6].map((t) => ({ t, f: 1318, d: 0.13, type: 'square', gain: 0.5 }))
+  },
+  chime: {
+    label: '🔔 Chuông gió',
+    period: 2.6,
+    notes: [
+      { t: 0, f: 784, d: 0.9, type: 'sine', gain: 0.7 },
+      { t: 0.3, f: 988, d: 0.9, type: 'sine', gain: 0.7 },
+      { t: 0.6, f: 1175, d: 0.9, type: 'sine', gain: 0.7 },
+      { t: 0.9, f: 1568, d: 1.4, type: 'sine', gain: 0.8 }
+    ]
+  },
+  melody: {
+    label: '🎵 Giai điệu vui',
+    period: 3.2,
+    notes: [
+      { t: 0, f: 523, d: 0.25, type: 'triangle', gain: 0.8 }, { t: 0.3, f: 523, d: 0.25, type: 'triangle', gain: 0.8 },
+      { t: 0.6, f: 784, d: 0.25, type: 'triangle', gain: 0.8 }, { t: 0.9, f: 784, d: 0.25, type: 'triangle', gain: 0.8 },
+      { t: 1.2, f: 880, d: 0.25, type: 'triangle', gain: 0.8 }, { t: 1.5, f: 880, d: 0.25, type: 'triangle', gain: 0.8 },
+      { t: 1.8, f: 784, d: 0.5, type: 'triangle', gain: 0.8 }, { t: 2.4, f: 698, d: 0.25, type: 'triangle', gain: 0.8 },
+      { t: 2.7, f: 659, d: 0.4, type: 'triangle', gain: 0.8 }
+    ]
+  }
+};
+
+export function readSavedTone(storage = globalThis.localStorage) {
+  try {
+    const saved = storage?.getItem(TONE_STORAGE_KEY);
+    return saved && ALARM_TONES[saved] ? saved : 'classic';
+  } catch {
+    return 'classic';
+  }
+}
+
+function saveTone(tone) {
+  try { localStorage.setItem(TONE_STORAGE_KEY, tone); } catch { /* Trình duyệt chặn lưu trữ: bỏ qua. */ }
+}
+
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function formatClock(ms = Date.now()) {
+  return new Intl.DateTimeFormat('vi-VN', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+}
+
+function formatDayLabel(dateKey) {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  return new Intl.DateTimeFormat('vi-VN', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit' }).format(date);
+}
+
+const DISPLAY_LABELS = {
+  done: ['✅', 'Đã chấm công', 'is-done'],
+  missed: ['❌', 'Đã bỏ lỡ', 'is-missed'],
+  ringing: ['🔔', 'Đang báo thức', 'is-ringing'],
+  snoozed: ['💤', 'Đang báo lại', 'is-snoozed'],
+  upcoming: ['⏳', 'Sắp tới', 'is-upcoming'],
+  skipped: ['🌙', 'Hôm nay không áp dụng', 'is-off'],
+  off: ['⏸', 'Đang tắt', 'is-off']
+};
+
+/** Bộ phát chuông bằng WebAudio (không cần file âm thanh, dùng được offline). */
+export function createAlarmSound() {
+  let context = null;
+  let master = null;
+  let timer = 0;
+  let startedAt = 0;
+  let gradual = true;
+  let tone = 'classic';
+
+  function ensureContext() {
+    const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!context) {
+      context = new AudioContextClass();
+      master = context.createGain();
+      master.connect(context.destination);
+    }
+    return context;
+  }
+
+  function schedulePattern() {
+    if (!context || context.state !== 'running') return;
+    const pattern = ALARM_TONES[tone] || ALARM_TONES.classic;
+    // Âm lượng tăng dần trong 20 giây đầu để không giật mình; tắt tùy chọn này thì kêu to ngay.
+    const level = gradual ? Math.min(1, 0.35 + ((context.currentTime - startedAt) / 20) * 0.65) : 1;
+    master.gain.setTargetAtTime(level, context.currentTime, 0.1);
+    const origin = context.currentTime + 0.05;
+    for (const note of pattern.notes) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = note.type;
+      oscillator.frequency.value = note.f;
+      const begin = origin + note.t;
+      gain.gain.setValueAtTime(0.0001, begin);
+      gain.gain.exponentialRampToValueAtTime(0.25 * note.gain, begin + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, begin + note.d);
+      oscillator.connect(gain);
+      gain.connect(master);
+      oscillator.start(begin);
+      oscillator.stop(begin + note.d + 0.05);
+    }
+  }
+
+  return {
+    /** Trả về true nếu chuông đang thật sự kêu (false khi trình duyệt chặn tự phát, cần một lần chạm). */
+    async start(selectedTone = 'classic', { gradualVolume = true } = {}) {
+      tone = ALARM_TONES[selectedTone] ? selectedTone : 'classic';
+      gradual = gradualVolume;
+      const audio = ensureContext();
+      if (!audio) return false;
+      try { await audio.resume(); } catch { /* Cần thao tác của người dùng. */ }
+      window.clearInterval(timer);
+      startedAt = audio.currentTime;
+      const period = ALARM_TONES[tone].period * 1000;
+      schedulePattern();
+      timer = window.setInterval(schedulePattern, period);
+      return audio.state === 'running';
+    },
+    async resume() {
+      if (!context) return false;
+      try { await context.resume(); } catch { /* Giữ nguyên trạng thái. */ }
+      if (context.state === 'running') schedulePattern();
+      return context.state === 'running';
+    },
+    stop() {
+      window.clearInterval(timer);
+      timer = 0;
+      if (master && context) master.gain.setTargetAtTime(0, context.currentTime, 0.05);
+    },
+    get running() { return timer !== 0 && context?.state === 'running'; }
+  };
+}
+
+/**
+ * @param {object} options
+ * @param {(role: string, extra?: object) => Record<string, string>} options.headers  header xác thực của app
+ * @param {(message: string) => void} options.toast
+ * @param {(role: string) => Promise<void>} options.enablePush                        bật thông báo nền cho tài khoản
+ */
+export function createAttendanceController({ headers, toast, enablePush }) {
+  const sound = createAlarmSound();
+  let role = null;
+  let overview = null;
+  let pollTimer = 0;
+  let clockTimer = 0;
+  let vibrateTimer = 0;
+  let wakeLock = null;
+  let alarm = null; // { slot, dateKey, test }
+  let busy = false;
+
+  const overlay = () => document.getElementById('attendanceAlarm');
+  const mounts = () => [...document.querySelectorAll('[data-attendance-mount]')].filter((node) => node.dataset.attendanceMount === role);
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, {
+      cache: 'no-store',
+      ...options,
+      headers: headers(role, options.body ? { 'Content-Type': 'application/json' } : {})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { status: response.status, data });
+    return data;
+  }
+
+  // ---- Màn hình báo thức -------------------------------------------------------------------------
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch { /* Không bắt buộc. */ }
+  }
+
+  function releaseWakeLock() {
+    wakeLock?.release?.().catch(() => {});
+    wakeLock = null;
+  }
+
+  function startVibration() {
+    window.clearInterval(vibrateTimer);
+    const pattern = [600, 200, 600, 200, 600, 200, 900];
+    const buzz = () => { try { navigator.vibrate?.(pattern); } catch { /* iOS không hỗ trợ rung từ web. */ } };
+    buzz();
+    vibrateTimer = window.setInterval(buzz, 3200);
+  }
+
+  function stopVibration() {
+    window.clearInterval(vibrateTimer);
+    vibrateTimer = 0;
+    try { navigator.vibrate?.(0); } catch { /* Bỏ qua. */ }
+  }
+
+  function renderOverlay() {
+    const node = overlay();
+    if (!node || !alarm) return;
+    const slot = ATTENDANCE_SLOTS[alarm.slot];
+    node.querySelector('[data-alarm-emoji]').textContent = slot.emoji;
+    node.querySelector('[data-alarm-title]').textContent = alarm.test ? `[Thử] ${slot.label}` : slot.label;
+    node.querySelector('[data-alarm-slot-time]').textContent = `Mốc ${slot.time}`;
+    node.querySelector('[data-alarm-clock]').textContent = formatClock();
+    node.querySelector('[data-alarm-note]').textContent = alarm.test
+      ? 'Đây là báo thức thử. Bấm “Tắt báo thức” để dừng.'
+      : alarm.slot === 'checkin'
+        ? 'Đã đến giờ chấm công vào ca. Chấm công xong thì bấm nút bên dưới để tắt chuông.'
+        : 'Sắp tan ca rồi. Nhớ check out xong thì bấm nút bên dưới để tắt chuông.';
+    node.querySelector('[data-alarm-done]').textContent = alarm.test ? '🔕 Tắt báo thức' : '✅ Đã chấm công · Tắt chuông';
+    node.querySelector('[data-alarm-snooze]').hidden = alarm.test;
+  }
+
+  async function showAlarm(next) {
+    const node = overlay();
+    if (!node) return;
+    const same = alarm && alarm.slot === next.slot && alarm.dateKey === next.dateKey && alarm.test === Boolean(next.test);
+    alarm = { slot: next.slot, dateKey: next.dateKey, test: Boolean(next.test) };
+    renderOverlay();
+    node.hidden = false;
+    document.body.classList.add('attendance-alarm-open');
+    if (same && sound.running) return;
+    const hint = node.querySelector('[data-alarm-sound-hint]');
+    hint.hidden = true;
+    window.clearInterval(clockTimer);
+    clockTimer = window.setInterval(() => {
+      const clock = node.querySelector('[data-alarm-clock]');
+      if (clock) clock.textContent = formatClock();
+    }, 1000);
+    startVibration();
+    requestWakeLock();
+    const audible = await sound.start(readSavedTone(), { gradualVolume: true });
+    hint.hidden = audible;
+    if (!audible) {
+      // Trình duyệt chặn tự phát tiếng: chỉ cần một lần chạm bất kỳ trên màn hình báo thức.
+      const unlock = async () => { if (await sound.resume()) hint.hidden = true; };
+      node.addEventListener('pointerdown', unlock, { once: true });
+    }
+  }
+
+  function hideAlarm() {
+    sound.stop();
+    stopVibration();
+    releaseWakeLock();
+    window.clearInterval(clockTimer);
+    clockTimer = 0;
+    alarm = null;
+    const node = overlay();
+    if (node) node.hidden = true;
+    document.body.classList.remove('attendance-alarm-open');
+  }
+
+  // ---- Đồng bộ với máy chủ -----------------------------------------------------------------------
+  async function refresh({ allowAlarm = true } = {}) {
+    if (!role) return null;
+    try {
+      overview = await api('/api/attendance');
+    } catch (error) {
+      if (error.status === 401) stop();
+      return overview;
+    }
+    render();
+    if (alarm?.test) return overview;
+    if (overview.ringingSlot && allowAlarm) {
+      const slot = overview.slots.find((item) => item.slot === overview.ringingSlot);
+      await showAlarm({ slot: slot.slot, dateKey: overview.dateKey });
+    } else if (alarm) {
+      hideAlarm(); // Đã chấm công/báo lại trên thiết bị khác hoặc đã hết khung giờ.
+    }
+    return overview;
+  }
+
+  async function act(slot, action) {
+    if (busy) return;
+    busy = true;
+    try {
+      const dateKey = overview?.dateKey;
+      if (alarm?.test) { hideAlarm(); return; }
+      await api('/api/attendance/ack', { method: 'POST', body: JSON.stringify({ slot, dateKey, action }) });
+      hideAlarm();
+      toast(action === 'done'
+        ? `Đã ghi nhận ${ATTENDANCE_SLOTS[slot].label.toLowerCase()} 💗`
+        : `Sẽ báo lại sau ${overview?.snoozeMinutes || 5} phút nha ⏰`);
+      await refresh();
+    } catch (error) {
+      toast(error.status === 409 ? 'Mốc này đã được xử lý rồi nha.' : (error.message || 'Chưa xác nhận được, thử lại giúp mình nhé.'));
+      await refresh();
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function changeSettings(patch) {
+    try {
+      await api('/api/attendance/settings', { method: 'PUT', body: JSON.stringify(patch) });
+      await refresh();
+    } catch (error) {
+      toast(error.message || 'Chưa lưu được thiết lập.');
+      await refresh();
+    }
+  }
+
+  async function testAlarm() {
+    const slot = overview?.slots?.find((item) => item.display !== 'done')?.slot || 'checkin';
+    await showAlarm({ slot, dateKey: overview?.dateKey || '', test: true });
+    try {
+      const result = await api('/api/attendance/test', { method: 'POST', body: JSON.stringify({ slot }) });
+      toast(result.sent > 0 ? 'Đã gửi thử thông báo nền tới điện thoại 🔔' : 'Chưa có thiết bị nào nhận thông báo nền. Bấm “Bật thông báo nền” nhé.');
+    } catch (error) {
+      if (error.status !== 429) toast(error.message || 'Chưa gửi được thông báo thử.');
+    }
+  }
+
+  // ---- Thẻ cài đặt ------------------------------------------------------------------------------
+  function slotRow(item) {
+    const [icon, label, cls] = DISPLAY_LABELS[item.display] || DISPLAY_LABELS.off;
+    const key = ATTENDANCE_SLOTS[item.slot].settingKey;
+    const ackedAt = item.state.ackedAtMs ? ` lúc ${formatClock(item.state.ackedAtMs)}` : '';
+    const canMark = ['upcoming', 'ringing', 'snoozed'].includes(item.display);
+    return `
+      <div class="attendance-slot ${cls}">
+        <div class="attendance-slot-main">
+          <span class="attendance-slot-emoji" aria-hidden="true">${item.emoji}</span>
+          <div>
+            <strong>${escapeHtml(item.label)} · ${escapeHtml(item.time)}</strong>
+            <span class="attendance-slot-status">${icon} ${escapeHtml(label)}${item.display === 'done' ? escapeHtml(ackedAt) : ''}</span>
+          </div>
+        </div>
+        <div class="attendance-slot-actions">
+          ${canMark ? `<button class="button button-light" type="button" data-attendance-done="${item.slot}">Đã chấm</button>` : ''}
+          <label class="attendance-switch">
+            <input type="checkbox" data-attendance-toggle="${key}" ${overview.settings[key] ? 'checked' : ''} aria-label="Bật nhắc ${escapeHtml(item.label)} lúc ${escapeHtml(item.time)}">
+            <span aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>`;
+  }
+
+  function historyRow(day) {
+    const mark = (display) => (DISPLAY_LABELS[display] || DISPLAY_LABELS.off)[0];
+    return `<li><span>${escapeHtml(formatDayLabel(day.dateKey))}</span><span title="Vào ca">${mark(day.checkin)}</span><span title="Ra ca">${mark(day.checkout)}</span></li>`;
+  }
+
+  function render() {
+    if (!overview) return;
+    const notificationBlocked = 'Notification' in window && Notification.permission === 'denied';
+    const pushOk = overview.pushSubscribed && !notificationBlocked;
+    const tone = readSavedTone();
+    const html = `
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">KHÔNG QUÊN CHẤM CÔNG</p>
+          <h2>Nhắc điểm danh ⏰</h2>
+        </div>
+        <label class="attendance-switch attendance-master">
+          <input type="checkbox" data-attendance-toggle="enabled" ${overview.settings.enabled ? 'checked' : ''} aria-label="Bật hoặc tắt toàn bộ nhắc điểm danh">
+          <span aria-hidden="true"></span>
+        </label>
+      </div>
+      <p class="attendance-intro">Báo thức có chuông và rung, cứ ${overview.ringRepeatMinutes} phút kêu lại một lần cho đến khi bấm <b>Đã chấm công</b>.</p>
+      ${pushOk ? '' : `<div class="attendance-warning" role="alert">
+        <span>${notificationBlocked ? 'Thông báo đang bị chặn trong cài đặt điện thoại. Bật lại để chuông kêu khi đã đóng app.' : 'Chưa bật thông báo nền: chuông chỉ kêu khi đang mở app.'}</span>
+        ${notificationBlocked ? '' : '<button class="button button-dark" type="button" data-attendance-enable-push>Bật thông báo nền</button>'}
+      </div>`}
+      <div class="attendance-slots">${overview.slots.map(slotRow).join('')}</div>
+      <div class="attendance-options">
+        <label class="attendance-check"><input type="checkbox" data-attendance-toggle="skipDaysOff" ${overview.settings.skipDaysOff ? 'checked' : ''}> Bỏ qua ngày nghỉ và ca đêm; ca D không nhắc check out 16:30</label>
+        <label class="attendance-tone">Nhạc chuông trong app
+          <select data-attendance-tone aria-label="Chọn nhạc chuông">
+            ${Object.entries(ALARM_TONES).map(([id, item]) => `<option value="${id}" ${id === tone ? 'selected' : ''}>${escapeHtml(item.label)}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="attendance-buttons">
+        <button class="button button-dark" type="button" data-attendance-test>🔔 Thử báo thức</button>
+        <button class="button button-light" type="button" data-attendance-ics>📅 Tải báo thức dự phòng</button>
+      </div>
+      <details class="attendance-history">
+        <summary>7 ngày gần đây</summary>
+        <ul><li class="attendance-history-head"><span>Ngày</span><span>Vào ca</span><span>Ra ca</span></li>${overview.history.map(historyRow).join('')}</ul>
+      </details>
+      <p class="attendance-footnote">iPhone không cho web tự đặt nhạc chuông riêng hay rung liên tục khi đã đóng app, nên app gửi lại thông báo mỗi ${overview.ringRepeatMinutes} phút. Có thể tải báo thức dự phòng vào ứng dụng Lịch để có thêm một lớp bảo hiểm.</p>`;
+    mounts().forEach((mount) => {
+      mount.innerHTML = html;
+      mount.hidden = false;
+    });
+  }
+
+  function handleClick(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const doneButton = target.closest('[data-attendance-done]');
+    if (doneButton) return act(doneButton.dataset.attendanceDone, 'done');
+    if (target.closest('[data-attendance-enable-push]')) {
+      return enablePush(role).then(() => refresh()).catch((error) => toast(error.message || 'Chưa bật được thông báo.'));
+    }
+    if (target.closest('[data-attendance-test]')) return testAlarm();
+    if (target.closest('[data-attendance-ics]')) return downloadFallbackCalendar();
+    return undefined;
+  }
+
+  function handleChange(event) {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
+    if (target.dataset.attendanceToggle) changeSettings({ [target.dataset.attendanceToggle]: target.checked });
+    if (target.dataset.attendanceTone !== undefined) { saveTone(target.value); toast('Đã đổi nhạc chuông trong app 🎵'); }
+  }
+
+  function handleAlarmClick(event) {
+    const target = event.target;
+    if (!(target instanceof Element) || !alarm) return;
+    if (target.closest('[data-alarm-done]')) act(alarm.slot, 'done');
+    if (target.closest('[data-alarm-snooze]')) act(alarm.slot, 'snooze');
+  }
+
+  function onVisible() {
+    if (document.visibilityState === 'visible' && role) {
+      refresh();
+      if (alarm) requestWakeLock();
+    }
+  }
+
+  function onServiceWorkerMessage(event) {
+    const data = event.data || {};
+    if (!role) return;
+    if (data.type === 'attendance-ring') {
+      if (data.test) {
+        if (!alarm) showAlarm({ slot: data.slot, dateKey: data.dateKey, test: true });
+      } else {
+        refresh();
+      }
+    }
+    if (data.type === 'attendance-ack') {
+      refresh();
+      if (data.ok) toast(data.action === 'done' ? 'Đã ghi nhận chấm công 💗' : 'Sẽ báo lại sau ít phút nha ⏰');
+    }
+  }
+
+  let wired = false;
+  function wire() {
+    if (wired) return;
+    wired = true;
+    document.addEventListener('click', handleClick);
+    document.addEventListener('change', handleChange);
+    overlay()?.addEventListener('click', handleAlarmClick);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onVisible);
+    window.addEventListener('focus', onVisible);
+    navigator.serviceWorker?.addEventListener('message', onServiceWorkerMessage);
+  }
+
+  function start(nextRole) {
+    if (role === nextRole) { refresh(); return; }
+    stop();
+    role = nextRole;
+    wire();
+    refresh();
+    pollTimer = window.setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, POLL_MS);
+  }
+
+  function stop() {
+    window.clearInterval(pollTimer);
+    pollTimer = 0;
+    hideAlarm();
+    document.querySelectorAll('[data-attendance-mount]').forEach((mount) => { mount.hidden = true; mount.innerHTML = ''; });
+    role = null;
+    overview = null;
+  }
+
+  /** Mở từ thông báo (?attendance=checkin): lấy trạng thái mới nhất và hiện báo thức nếu đang kêu. */
+  async function openFromNotification(slot) {
+    const data = await refresh();
+    if (!data?.ringingSlot) {
+      toast(data?.slots?.find((item) => item.slot === slot)?.display === 'done' ? 'Mốc này đã chấm công rồi nha 💗' : 'Hiện không có báo thức nào đang kêu.');
+      mounts()[0]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  return { start, stop, refresh, openFromNotification, get overview() { return overview; }, get alarmActive() { return Boolean(alarm); } };
+}
+
+/** File lịch (.ics) dự phòng: nhắc ngay trong ứng dụng Lịch của điện thoại, kể cả khi app và mạng đều không dùng được. */
+export function buildFallbackCalendar(now = new Date()) {
+  const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const events = ATTENDANCE_SLOT_IDS.map((id) => {
+    const slot = ATTENDANCE_SLOTS[id];
+    const [hours, minutes] = slot.time.split(':');
+    // Nhắc ngay lúc bắt đầu, rồi lặp lại sau mỗi 2 phút trong 10 phút để khó bỏ lỡ.
+    const alarms = [0, 2, 4, 6, 8, 10].map((after) => [
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${slot.label}`,
+      `TRIGGER:${after === 0 ? '-PT0S' : `PT${after}M`}`, 'END:VALARM'
+    ].join('\r\n'));
+    return [
+      'BEGIN:VEVENT',
+      `UID:diem-danh-${id}@lich-cua-vy`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:20260101T${hours}${minutes}00`,
+      `DTEND:20260101T${hours}${String(Number(minutes) + 5).padStart(2, '0')}00`,
+      'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA',
+      `SUMMARY:${slot.emoji} ${slot.label}`,
+      'DESCRIPTION:Mở app Lịch của Vy và bấm Đã chấm công.',
+      ...alarms,
+      'END:VEVENT'
+    ].join('\r\n');
+  });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lich Cua Vy//Diem Danh//VI', 'CALSCALE:GREGORIAN',
+    'X-WR-CALNAME:Báo thức điểm danh', `X-WR-TIMEZONE:${TIME_ZONE}`, ...events, 'END:VCALENDAR'].join('\r\n');
+}
+
+function downloadFallbackCalendar() {
+  const blob = new Blob([buildFallbackCalendar()], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'bao-thuc-diem-danh-07h30-16h30.ics';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
