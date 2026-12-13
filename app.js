@@ -607,6 +607,9 @@ async function prepareKaraokeAudio(songId) {
         audioState.entry = { songId, durationSeconds: Number(cachedAudio.durationSeconds) || null, audioSource: 'offline-cache', offline: true };
         audio.src = audioState.objectUrl;
         audio.load();
+        // Bản lưu trước khi nhạc chuyển sang bitrate cố định: iPhone tua sai trong file VBR làm lời chạy lệch,
+        // nên tải lại bản mới (mỗi bài một lần; mất mạng thì vẫn phát bản cũ).
+        if (!String(cachedAudio.encoding || '').startsWith('cbr')) refreshStaleOfflineAudio(songId);
         audioState.status = 'loading';
         audioState.message = 'Đang mở bài đã lưu trên thiết bị…';
         renderKaraokeAudioControls();
@@ -664,6 +667,7 @@ async function downloadKaraokeAudio(songId) {
     title: UNIQUE_KARAOKE_SONGS.find((song) => song.songId === songId)?.title || songId,
     mimeType: blob.type,
     durationSeconds: Number(payload.durationSeconds) || null,
+    encoding: String(payload.encoding || ''),
     savedAt: new Date().toISOString()
   };
 }

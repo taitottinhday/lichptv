@@ -1688,6 +1688,8 @@ app.get('/api/audio/url/:songId', async (request, response) => {
       mimeType: entry.mimeType,
       audioSource: localAudio ? 'local-project' : 'cloudflare-r2-private',
       durationSeconds: Number(entry.durationSeconds) || null,
+      // "cbr-160k": bản bitrate cố định, iPhone tua đúng; bài đã lưu offline bằng bản VBR cũ sẽ được tải lại.
+      encoding: localAudio ? 'local' : String(entry.encoding || 'vbr'),
       expiresInSeconds: 6 * 60 * 60
     });
   } catch (error) {

@@ -57,7 +57,8 @@ async function instrumentalEntries() {
   return list;
 }
 
-const entries = instrumentalMode ? await instrumentalEntries() : Object.values(manifest.entries || {});
+// Bài đã chuyển sang bản CBR (audio/<id>.cbr.mp3, xem scripts/reencode-audio-cbr.mjs) không tải lên từ file trên máy nữa.
+const entries = instrumentalMode ? await instrumentalEntries() : Object.values(manifest.entries || {}).filter((entry) => !entry.objectKey?.endsWith('.cbr.mp3'));
 const songFilteredEntries = selectedSongIds?.length ? entries.filter((entry) => selectedSongIds.includes(entry.songId)) : entries;
 const missingSongIds = (selectedSongIds || []).filter((songId) => !songFilteredEntries.some((entry) => entry.songId === songId));
 if (missingSongIds.length) throw new Error(`songId is not in the audio manifest: ${missingSongIds.join(', ')}`);
