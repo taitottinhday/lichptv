@@ -7,7 +7,8 @@ import {
   mapSyncToDisplay,
   normalizeLyricText,
   syncPosition,
-  validateSyncPayload
+  validateSyncPayload,
+  decodeWordTimes
 } from '../lyric-sync.js';
 
 const payload = (overrides = {}) => ({
@@ -136,4 +137,21 @@ test('MỌI file mốc đã sinh trong public/lyrics-sync đều hợp lệ và 
     assert.ok(valid.lines.at(-1).start < valid.audioDuration, `${name}: mốc vượt quá thời lượng bài`);
     assert.ok(valid.lines.every((line) => line.end <= valid.audioDuration + 0.01), `${name}: mốc kết thúc vượt thời lượng`);
   }
+});
+
+test('mốc từng chữ: đổi sang giây tuyệt đối, không vượt cuối dòng', () => {
+  assert.deepEqual(decodeWordTimes([0, 50, 60, 120], 'Xin chào', 10, 13), [[10, 10.5], [10.6, 11.2]]);
+  assert.deepEqual(decodeWordTimes([0, 500], 'Ơi', 10, 12), [[10, 12]]);
+});
+
+test('mốc từng chữ: sai số chữ hoặc không tăng dần thì bỏ, không làm hỏng dòng', () => {
+  assert.equal(decodeWordTimes([0, 50], 'Xin chào', 10, 13), null);
+  assert.equal(decodeWordTimes([60, 90, 0, 50], 'Xin chào', 10, 13), null);
+  assert.equal(decodeWordTimes(undefined, 'Xin chào', 10, 13), null);
+  const valid = validateSyncPayload(payload({ lines: [
+    { i: 0, text: 'Xin chào', start: 1, end: 3, w: [0, 40, 50, 90] },
+    { i: 1, text: 'Tạm biệt', start: 4, end: 6, w: [1] }
+  ] }));
+  assert.equal(valid.lines[0].words.length, 2);
+  assert.equal('words' in valid.lines[1], false);
 });

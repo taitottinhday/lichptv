@@ -234,6 +234,8 @@ export function createAttendanceController({ headers, toast, enablePush }) {
     if (same && sound.running) return;
     const hint = node.querySelector('[data-alarm-sound-hint]');
     hint.hidden = true;
+    // Tạm dừng nhạc đang nghe/đang hát để chuông nghe rõ, không bị nhạc át.
+    document.querySelectorAll('audio[data-music]').forEach((music) => { if (!music.paused) music.pause(); });
     window.clearInterval(clockTimer);
     clockTimer = window.setInterval(() => {
       const clock = node.querySelector('[data-alarm-clock]');

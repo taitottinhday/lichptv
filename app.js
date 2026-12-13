@@ -4,6 +4,7 @@ import { parseSyncedKaraokeLyrics } from './karaoke-timing.js';
 import { getScheduleCode } from './schedule-data.js';
 import { createAttendanceController } from './attendance-ui.js';
 import { audioDurationMatches, mapSyncToDisplay, syncPosition, validateSyncPayload } from './lyric-sync.js';
+import { createKaraokeRoom } from './karaoke-room.js';
 
 const ADMIN_TOKEN_KEY = 'lich-cua-vy-admin-token-v1';
 const VY_TOKEN_KEY = 'lich-cua-vy-audio-session-v1';
@@ -53,7 +54,7 @@ const state = {
   karaokeLyricsSession: {},
   karaokePlaybackQueue: [],
   karaokeLyricsModal: createKaraokeLyricsModalState(),
-  karaokeAudio: { songId: null, status: 'idle', message: '', requestId: 0, controller: null, entry: null, activeLineIndex: -1, autoPlay: false, objectUrl: '', offlineSaved: false, savingOffline: false },
+  karaokeAudio: { songId: null, status: 'idle', message: '', requestId: 0, controller: null, entry: null, activeLineIndex: -1, objectUrl: '', offlineSaved: false, savingOffline: false },
   toastTimer: null,
   countdownTimer: null,
   chatTimer: null,
@@ -185,12 +186,7 @@ let activeFilterPipeline;
 let incomingAlertTimer;
 let incomingAudioContext;
 let incomingAlertRole;
-let karaokeJudgeSession;
-let karaokeJudgeRequestId = 0;
 let karaokeNextTrackTimer = 0;
-let karaokeVocalGraph;
-let karaokeVocalProcessing = false;
-let karaokeLyricsProgrammaticScrollUntil = 0;
 let karaokeLyricsFollowPaused = false;
 let karaokeLyricsRafId = 0;
 const callUiStates = new Map();
@@ -436,11 +432,11 @@ function loadKaraokeLyricsPrefs() {
   try {
     const saved = JSON.parse(localStorage.getItem(`${KARAOKE_LYRICS_UI_STORAGE_KEY}:prefs`) || '{}');
     return {
-      fontSize: Math.min(34, Math.max(14, Number(saved.fontSize) || 20)),
+      fontSize: Math.min(34, Math.max(14, Number(saved.fontSize) || 26)),
       align: saved.align === 'center' ? 'center' : 'left'
     };
   } catch {
-    return { fontSize: 20, align: 'center' };
+    return { fontSize: 26, align: 'left' };
   }
 }
 
@@ -469,7 +465,6 @@ function createKaraokeLyricsModalState() {
     fontSize: prefs.fontSize,
     align: prefs.align,
     fullscreen: false,
-    karaokeActive: false,
     sourceUrl: '',
     sourceName: '',
     requestId: '',
@@ -529,379 +524,8 @@ function renderKaraokeAudioControls() {
 
 function setKaraokeAudioVolume(value) {
   const audio = $('#karaokeAudioElement');
-  if (!audio) return;
   const volume = Math.max(0, Math.min(1, Number(value)));
-  if (!Number.isFinite(volume)) return;
-
-  const graph = karaokeVocalGraph;
-  if (graph?.masterGain) {
-    // MediaElementAudioSourceNode output bypasses the normal element volume
-    // control in some browsers, so control every Web Audio path at the master.
-    audio.volume = 1;
-    const now = graph.context.currentTime;
-    graph.masterGain.gain.cancelScheduledValues(now);
-    graph.masterGain.gain.setTargetAtTime(volume, now, 0.015);
-  } else {
-    audio.volume = volume;
-  }
-}
-
-function setKaraokeVocalMix(enabled) {
-  const graph = karaokeVocalGraph;
-  if (!graph) return;
-  const now = graph.context.currentTime;
-  const gains = enabled ? [0.72, -0.68, -0.68, 0.72] : [1, 0, 0, 1];
-  graph.gains.forEach((gain, index) => {
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setTargetAtTime(gains[index], now, 0.025);
-  });
-  graph.bassGains.forEach((gain) => {
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setTargetAtTime(enabled ? 0.58 : 0, now, 0.025);
-  });
-  graph.safetyGains.forEach((gain) => {
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setTargetAtTime(enabled ? 0.12 : 0, now, 0.025);
-  });
-  graph.dryGain.gain.setTargetAtTime(enabled ? 0.12 : 1, now, 0.025);
-  graph.outputGain.gain.setTargetAtTime(enabled ? 1.1 : 0, now, 0.025);
-}
-
-async function enableKaraokeVocalReduction(enabled) {
-  const audio = $('#karaokeAudioElement');
-  const status = $('#karaokeVocalStatus');
-  if (!audio || !status || karaokeVocalProcessing) return;
-  if (!enabled) {
-    setKaraokeVocalMix(false);
-    status.textContent = 'Đang phát bản gốc.';
-    return;
-  }
-  if (karaokeVocalGraph) {
-    setKaraokeVocalMix(true);
-    try {
-      if (karaokeVocalGraph.context.state === 'suspended') await karaokeVocalGraph.context.resume();
-      if (state.karaokeAudio.autoPlay) {
-        await audio.play();
-        state.karaokeAudio.autoPlay = false;
-      }
-    } catch {
-      status.textContent = 'Giảm giọng đã sẵn sàng · chạm nút phát để bắt đầu.';
-      return;
-    }
-    status.textContent = 'Đã bật giảm giọng ca sĩ.';
-    return;
-  }
-  const sourceUrl = audio.currentSrc;
-  if (!sourceUrl) return;
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) {
-    status.textContent = 'Thiết bị chưa hỗ trợ giảm giọng · vẫn phát nhạc gốc.';
-    return;
-  }
-  karaokeVocalProcessing = true;
-  status.textContent = 'Đang bật chế độ giảm giọng…';
-  let sourceReloaded = false;
-  try {
-    const probeController = new AbortController();
-    const probeTimeout = setTimeout(() => probeController.abort(), 5000);
-    let probe;
-    try {
-      probe = await fetch(sourceUrl, { headers: { Range: 'bytes=0-0' }, signal: probeController.signal });
-      if (!probe.ok) throw new Error('Audio không cho phép xử lý trên trình duyệt.');
-      await probe.body?.cancel();
-    } finally {
-      clearTimeout(probeTimeout);
-    }
-    if (!probe) throw new Error('Không kiểm tra được nguồn audio.');
-
-    const wasPlaying = !audio.paused;
-    const currentTime = audio.currentTime;
-    audio.pause();
-    audio.crossOrigin = 'anonymous';
-    audio.src = sourceUrl;
-    audio.load();
-    sourceReloaded = true;
-    await new Promise((resolve, reject) => {
-      const cleanup = () => {
-        audio.removeEventListener('canplay', ready);
-        audio.removeEventListener('error', failed);
-        clearTimeout(timeout);
-      };
-      const ready = () => { cleanup(); resolve(); };
-      const failed = () => { cleanup(); reject(new Error('Không tải lại được audio để giảm giọng.')); };
-      const timeout = setTimeout(() => { cleanup(); reject(new Error('Nguồn audio phản hồi quá lâu.')); }, 10000);
-      audio.addEventListener('canplay', ready, { once: true });
-      audio.addEventListener('error', failed, { once: true });
-    });
-
-    const context = new AudioContextClass();
-    const media = context.createMediaElementSource(audio);
-    const splitter = context.createChannelSplitter(2);
-    const merger = context.createChannelMerger(2);
-    const gains = [0.72, -0.68, -0.68, 0.72].map((value) => {
-      const node = context.createGain();
-      node.gain.value = value;
-      return node;
-    });
-    const bassFilters = [0, 1].map(() => {
-      const filter = context.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 160;
-      filter.Q.value = 0.707;
-      return filter;
-    });
-    const bassGains = bassFilters.map(() => {
-      const node = context.createGain();
-      node.gain.value = 0.58;
-      return node;
-    });
-    const safetyGains = [0, 1].map(() => {
-      const node = context.createGain();
-      node.gain.value = 0.12;
-      return node;
-    });
-    const limiter = context.createDynamicsCompressor();
-    limiter.threshold.value = -10;
-    limiter.knee.value = 8;
-    limiter.ratio.value = 6;
-    limiter.attack.value = 0.004;
-    limiter.release.value = 0.18;
-    const outputGain = context.createGain();
-    outputGain.gain.value = 1.1;
-    const dryGain = context.createGain();
-    dryGain.gain.value = 0.12;
-    const masterGain = context.createGain();
-    masterGain.gain.value = 1;
-    media.connect(splitter);
-    media.connect(dryGain);
-    dryGain.connect(masterGain);
-    splitter.connect(gains[0], 0); gains[0].connect(merger, 0, 0);
-    splitter.connect(gains[1], 1); gains[1].connect(merger, 0, 0);
-    splitter.connect(gains[2], 0); gains[2].connect(merger, 0, 1);
-    splitter.connect(gains[3], 1); gains[3].connect(merger, 0, 1);
-    splitter.connect(bassFilters[0], 0); bassFilters[0].connect(bassGains[0]); bassGains[0].connect(merger, 0, 0); bassGains[0].connect(merger, 0, 1);
-    splitter.connect(bassFilters[1], 1); bassFilters[1].connect(bassGains[1]); bassGains[1].connect(merger, 0, 0); bassGains[1].connect(merger, 0, 1);
-    splitter.connect(safetyGains[0], 0); safetyGains[0].connect(merger, 0, 0);
-    splitter.connect(safetyGains[1], 1); safetyGains[1].connect(merger, 0, 1);
-    merger.connect(limiter);
-    limiter.connect(outputGain);
-    outputGain.connect(masterGain);
-    masterGain.connect(context.destination);
-    karaokeVocalGraph = { context, gains, bassGains, safetyGains, dryGain, outputGain, masterGain };
-    setKaraokeAudioVolume($('#karaokeAudioVolume')?.value ?? 0.8);
-    audio.currentTime = Math.min(currentTime, Number.isFinite(audio.duration) ? audio.duration : currentTime);
-    if (wasPlaying || state.karaokeAudio.autoPlay) {
-      await context.resume();
-      await audio.play();
-      state.karaokeAudio.autoPlay = false;
-    }
-    status.textContent = 'Đã triệt giọng mạnh, giữ beat · hiệu quả tùy bản phối.';
-  } catch (error) {
-    if (karaokeVocalGraph) {
-      status.textContent = 'Giảm giọng đã sẵn sàng · chạm phát để bắt đầu.';
-    } else {
-      status.textContent = 'Thiết bị chưa xử lý được giọng ca sĩ; chưa phát bản gốc trong chế độ karaoke.';
-      status.textContent = 'Giảm giọng không khả dụng trên thiết bị này · đang phát nhạc để bạn vẫn hát theo.';
-      if (state.karaokeAudio.autoPlay) {
-        audio.play().then(() => { state.karaokeAudio.autoPlay = false; }).catch(() => {
-          status.textContent = 'Không phát được beat. Chạm nút phát để thử lại.';
-        });
-      }
-    }
-    if (sourceReloaded && !audio.currentSrc) {
-      audio.removeAttribute('crossorigin');
-      audio.src = sourceUrl;
-      audio.load();
-    }
-  } finally {
-    karaokeVocalProcessing = false;
-    renderKaraokeAudioControls();
-  }
-}
-
-function karaokeJudgeStats(session) {
-  const activeRatio = session.samples ? session.activeSamples / session.samples : 0;
-  const activeVolume = session.activeSamples ? session.activeRms / session.activeSamples : 0;
-  const participation = Math.max(0, Math.min(100, Math.round((activeRatio - 0.06) * 165)));
-  const volume = Math.max(0, Math.min(100, Math.round((activeVolume - 0.008) * 1350)));
-  const steps = [];
-  for (let index = 1; index < session.pitches.length; index += 1) {
-    const semitones = Math.abs(12 * Math.log2(session.pitches[index] / session.pitches[index - 1]));
-    if (Number.isFinite(semitones) && semitones < 12) steps.push(semitones);
-  }
-  const averageStep = steps.length ? steps.reduce((sum, value) => sum + value, 0) / steps.length : null;
-  const pitch = averageStep === null ? 0 : Math.max(0, Math.min(100, Math.round(100 - averageStep * 13)));
-  return { participation, volume, pitch, total: Math.round(participation * 0.4 + volume * 0.25 + pitch * 0.35) };
-}
-
-function showKaraokeScorePopup(stats) {
-  $('#karaokeFinalScore').textContent = String(stats.total);
-  $('#karaokeScoreComment').textContent = karaokeJudgeCommentary(stats.total);
-  $('#karaokeScorePopup').hidden = false;
-  $('#doneKaraokeScorePopup').focus();
-}
-
-function closeKaraokeScorePopup() {
-  $('#karaokeScorePopup').hidden = true;
-  $('#karaokeJudgeButton')?.focus();
-}
-
-function karaokeJudgeCommentary(score) {
-  if (score >= 95) return 'Giám khảo xin số để đặt show riêng.';
-  if (score >= 85) return 'Hay đến mức bàn bên quên gọi món.';
-  if (score >= 70) return 'Có tố chất! Mic đề nghị hát thêm một bài.';
-  if (score >= 50) return 'Nhiệt tình cứu cả quán, bản phối hơi hồi hộp.';
-  return 'Mic ghi nhận sự tự tin. Khán giả xin encore sau khi tập.';
-}
-
-function karaokePitchFromBuffer(buffer, sampleRate) {
-  const minLag = Math.max(2, Math.floor(sampleRate / 500));
-  const maxLag = Math.min(buffer.length - 2, Math.floor(sampleRate / 75));
-  let energy = 0;
-  for (let index = 0; index < buffer.length; index += 2) energy += buffer[index] * buffer[index];
-  if (energy / (buffer.length / 2) < 0.00008) return null;
-  let bestLag = 0;
-  let bestCorrelation = 0;
-  for (let lag = minLag; lag <= maxLag; lag += 1) {
-    let correlation = 0;
-    let count = 0;
-    for (let index = 0; index < buffer.length - lag; index += 2) {
-      correlation += buffer[index] * buffer[index + lag];
-      count += 1;
-    }
-    correlation /= count || 1;
-    if (correlation > bestCorrelation) {
-      bestCorrelation = correlation;
-      bestLag = lag;
-    }
-  }
-  return bestLag ? sampleRate / bestLag : null;
-}
-
-async function finishKaraokeJudge({ failed = false } = {}) {
-  const session = karaokeJudgeSession;
-  if (!session) return;
-  karaokeJudgeSession = null;
-  cancelAnimationFrame(session.frameId);
-  session.stream.getTracks().forEach((track) => track.stop());
-  await session.context.close().catch(() => {});
-  const button = $('#karaokeJudgeButton');
-  const timer = $('#karaokeJudgeTimer');
-  const caption = $('#karaokeJudgeCaption');
-  caption.hidden = false;
-  button.classList.remove('is-recording');
-  button.textContent = '🎙️ Chấm lại';
-  timer.textContent = '';
-  if (failed) {
-    caption.textContent = 'Không lấy được dữ liệu giọng hát. Kiểm tra quyền mic rồi thử lại nhé.';
-    return;
-  }
-  if (session.samples < 10) {
-    caption.textContent = 'Màn trình diễn hơi ngắn! Hát thêm vài giây để ban giám khảo chấm nha.';
-    return;
-  }
-  const stats = karaokeJudgeStats(session);
-  caption.textContent = 'Bài hát hoàn tất.';
-  showKaraokeScorePopup(stats);
-}
-
-async function startKaraokeJudge() {
-  const button = $('#karaokeJudgeButton');
-  const caption = $('#karaokeJudgeCaption');
-  const timer = $('#karaokeJudgeTimer');
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!navigator.mediaDevices?.getUserMedia || !AudioContextClass) {
-    caption.hidden = false;
-    caption.textContent = 'Trình duyệt này chưa hỗ trợ chấm bằng mic. Thử mở app trên Safari hoặc Chrome nhé.';
-    return;
-  }
-  const requestId = ++karaokeJudgeRequestId;
-  button.disabled = true;
-  caption.hidden = false;
-  caption.textContent = 'Chuẩn bị sân khấu… xin đừng hát vào mic khi chưa bật nhé!';
-  let stream;
-  let context;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (requestId !== karaokeJudgeRequestId || $('#karaokeLyricsModal').hidden) {
-      stream.getTracks().forEach((track) => track.stop());
-      button.disabled = false;
-      return;
-    }
-    context = new AudioContextClass();
-    await context.resume();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 2048;
-    analyser.smoothingTimeConstant = 0.2;
-    context.createMediaStreamSource(stream).connect(analyser);
-    const session = karaokeJudgeSession = {
-      songId: state.karaokeLyricsModal.songId, stream, context, analyser, buffer: new Float32Array(analyser.fftSize),
-      samples: 0, activeSamples: 0, activeRms: 0, pitches: [], frameId: 0,
-      startedAt: performance.now(), lastSampleAt: 0
-    };
-    $('#karaokeScorePopup').hidden = true;
-    caption.textContent = 'Đang hát…';
-    button.disabled = false;
-    button.classList.add('is-recording');
-    button.textContent = '■ Kết thúc & xem điểm';
-    const sample = (now) => {
-      if (karaokeJudgeSession !== session) return;
-      if (now - session.lastSampleAt >= 120) {
-        session.lastSampleAt = now;
-        analyser.getFloatTimeDomainData(session.buffer);
-        let sum = 0;
-        for (let index = 0; index < session.buffer.length; index += 1) sum += session.buffer[index] * session.buffer[index];
-        const rms = Math.sqrt(sum / session.buffer.length);
-        session.samples += 1;
-        if (rms >= 0.009) {
-          session.activeSamples += 1;
-          session.activeRms += rms;
-          const pitch = karaokePitchFromBuffer(session.buffer, context.sampleRate);
-          if (pitch) session.pitches.push(pitch);
-        }
-        const elapsed = Math.floor((now - session.startedAt) / 1000);
-        timer.textContent = formatKaraokeTime(elapsed);
-        if (elapsed >= 480) {
-          finishKaraokeJudge();
-          return;
-        }
-      }
-      session.frameId = requestAnimationFrame(sample);
-    };
-    session.frameId = requestAnimationFrame(sample);
-  } catch (error) {
-    stream?.getTracks().forEach((track) => track.stop());
-    await context?.close().catch(() => {});
-    button.disabled = false;
-    button.classList.remove('is-recording');
-    button.textContent = '🎙️ Thử bật mic lại';
-    caption.textContent = error.name === 'NotAllowedError'
-      ? 'Mic đang bị từ chối quyền. Cho phép dùng mic trong cài đặt trình duyệt rồi thử lại nha.'
-      : 'Chưa bật được sân khấu. Hãy kiểm tra mic rồi thử lại nhé.';
-  }
-}
-
-async function beginKaraokeSession() {
-  const session = state.karaokeLyricsModal;
-  const audioState = state.karaokeAudio;
-  if (!session.songId || audioState.songId !== session.songId) return;
-  session.karaokeActive = true;
-  $('#karaokeAudioPanel').hidden = false;
-  $('#karaokeLyricsBody').hidden = false;
-  $('#karaokeJudgeButton').textContent = '🎙️ Bắt đầu hát';
-  $('#karaokeJudgeCaption').textContent = 'Beat đã bật, lời sẽ chạy theo nhạc.';
-  $('#karaokeJudgeCaption').hidden = false;
-  renderKaraokeLyricsModal();
-  const audio = $('#karaokeAudioElement');
-  if (audio && Number.isFinite(audio.duration)) audio.currentTime = 0;
-  if (audioState.status === 'ready' || audioState.status === 'buffering') {
-    audioState.autoPlay = true;
-    await enableKaraokeVocalReduction(true);
-  } else {
-    audioState.autoPlay = true;
-    $('#karaokeVocalStatus').textContent = 'Đang chuẩn bị beat và giảm giọng ca sĩ…';
-  }
-  await startKaraokeJudge();
+  if (audio && Number.isFinite(volume)) audio.volume = volume;
 }
 
 function resetKaraokeAudio(message = '', status = 'idle') {
@@ -924,7 +548,6 @@ function resetKaraokeAudio(message = '', status = 'idle') {
     controller: null,
     entry: null,
     activeLineIndex: -1,
-    autoPlay: false,
     objectUrl: '',
     offlineSaved: false,
     savingOffline: false
@@ -950,10 +573,9 @@ async function requestKaraokeAudioUrl(songId, signal) {
   return sendRequest();
 }
 
-async function prepareKaraokeAudio(songId, autoPlay = false) {
+async function prepareKaraokeAudio(songId) {
   resetKaraokeAudio('Đang kiểm tra audio riêng tư…', 'loading');
   const audioState = state.karaokeAudio;
-  audioState.autoPlay = autoPlay;
   audioState.songId = songId;
   const requestId = audioState.requestId;
   const controller = new AbortController();
@@ -1080,7 +702,24 @@ function ensureKaraokeSyncPayload(songId) {
   karaokeSyncRequests.set(songId, request);
 }
 
+function applyKaraokeLineTimes() {
+  const sync = state.karaokeLyricsModal.sync;
+  const ready = sync?.state === 'ready';
+  $('#karaokeLyricsText')?.classList.toggle('is-synced', ready);
+  karaokeSyncRows.forEach((row) => { delete row.querySelector('.lyrics-line')?.dataset.lyricTime; });
+  if (!ready) return;
+  sync.lines.forEach((line) => {
+    const button = karaokeSyncRows.get(line.index)?.querySelector('.lyrics-line');
+    if (button) button.dataset.lyricTime = String(line.start);
+  });
+}
+
 function rebuildKaraokeSync() {
+  computeKaraokeSync();
+  applyKaraokeLineTimes();
+}
+
+function computeKaraokeSync() {
   const session = state.karaokeLyricsModal;
   const audio = $('#karaokeAudioElement');
   const setState = (value, lines = []) => { session.sync = { state: value, lines }; };
@@ -1109,8 +748,7 @@ function scrollKaraokeLineIntoView(row) {
   if (!body || !row || body.scrollHeight <= body.clientHeight) return;
   const bodyRect = body.getBoundingClientRect();
   const rowRect = row.getBoundingClientRect();
-  const target = body.scrollTop + (rowRect.top - bodyRect.top) - body.clientHeight / 2 + rowRect.height / 2;
-  karaokeLyricsProgrammaticScrollUntil = Date.now() + 900;
+  const target = body.scrollTop + (rowRect.top - bodyRect.top) - body.clientHeight * 0.36 + rowRect.height / 2;
   body.scrollTo({ top: Math.max(0, target), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
@@ -1397,7 +1035,6 @@ function renderKaraokeLyricsModal() {
 
   $('#karaokeLyricsTitle').textContent = song.title;
   $('#karaokeLyricsTitle').classList.toggle('is-long-title', song.title.length > 38);
-  $('#exitKaraokeMode').hidden = !session.karaokeActive;
   const metadata = session.metadata || {};
   const artist = metadata.artist || song.artist || song.composer || 'Chưa có thông tin ca sĩ / nhạc sĩ';
   $('#karaokeLyricsArtist').textContent = artist;
@@ -1414,9 +1051,13 @@ function renderKaraokeLyricsModal() {
   sourceLink.textContent = session.sourceName ? `${session.sourceName} ↗` : 'Mở nguồn lời bài hát ↗';
   if (editorStatus) editorStatus.hidden = Boolean(session.text.trim());
   modal.classList.toggle('is-fullscreen', session.fullscreen);
-  modal.classList.toggle('is-karaoke-mode', session.karaokeActive);
-  modal.style.setProperty('--lyrics-font-size', `${session.karaokeActive ? Math.min(session.fontSize, 17) : session.fontSize}px`);
+  modal.style.setProperty('--lyrics-font-size', `${session.fontSize}px`);
+  modal.style.setProperty('--player-hue', String(karaokeSongHue(song.songId)));
+  const queueIndex = state.karaokePlaybackQueue.indexOf(song.songId);
+  $('#karaokePrevTrack').disabled = queueIndex < 0;
+  $('#karaokeNextTrack').disabled = queueIndex < 0 || queueIndex >= state.karaokePlaybackQueue.length - 1;
   view.classList.toggle('is-left', session.align === 'left');
+  view.classList.toggle('is-study', session.studyMode);
   if (fontSizeValue) fontSizeValue.textContent = `${session.fontSize}px`;
   if (alignToggle) {
     alignToggle.textContent = session.align === 'left' ? 'Căn giữa' : 'Căn trái';
@@ -1438,9 +1079,10 @@ function renderKaraokeLyricsModal() {
   else if (!hasLyrics) status.textContent = 'Bài hát này chưa có lời';
   else if (session.studyMode) status.textContent = 'Chế độ học thuộc';
   else if (hasLanguageNote) status.textContent = 'Đoạn mở đầu là tiếng Hàn viết bằng phiên âm Latin; phần sau là lời tiếng Việt.';
-  else if (session.sync?.state === 'ready') status.textContent = 'Lời chạy theo nhạc · dòng sáng là dòng đang hát.';
+  else if (session.sync?.state === 'ready') status.textContent = 'Lời chạy theo nhạc · bấm vào một câu để nghe từ câu đó.';
   else if (session.sync?.state === 'audio-mismatch') status.textContent = 'Bản nhạc này khác bản đã canh lời nên lời hiển thị tĩnh.';
-  else status.textContent = 'Lời bài hát hiển thị tĩnh.';
+  else if (session.sync?.state === 'loading') status.textContent = 'Đang chuẩn bị lời chạy theo nhạc…';
+  else status.textContent = 'Bài này lời chưa chạy theo nhạc, bạn kéo để đọc.';
   status.hidden = !session.loading && !session.error && !session.studyMode && !hasLanguageNote && !hasLyrics;
 
   view.hidden = session.loading || !hasLyrics || session.editing;
@@ -1458,16 +1100,71 @@ function closeKaraokeLyrics() {
   if (!modal) return;
   window.clearTimeout(karaokeNextTrackTimer);
   karaokeNextTrackTimer = 0;
-  karaokeJudgeRequestId += 1;
-  $('#karaokeJudgeButton').disabled = false;
-  $('#karaokeScorePopup').hidden = true;
-  if (karaokeJudgeSession) finishKaraokeJudge();
   resetKaraokeAudio();
+  setKaraokeMorePanel(false);
+  updateKaraokeMediaSession(null);
   state.karaokeLyricsModal.requestId = `${state.karaokeLyricsModal.songId || 'closed'}:${Date.now()}`;
   modal.hidden = true;
   document.body.classList.remove('karaoke-modal-open');
   state.karaokeLyricsModal.fullscreen = false;
 }
+
+function karaokeSongHue(songId) {
+  let hash = 0;
+  for (const char of String(songId)) hash = (hash * 31 + char.charCodeAt(0)) % 360;
+  return hash;
+}
+
+function skipKaraokeTrack(step) {
+  const queue = state.karaokePlaybackQueue;
+  const current = state.karaokeLyricsModal.songId;
+  const index = queue.indexOf(current);
+  const audio = $('#karaokeAudioElement');
+  if (step < 0 && audio && (audio.currentTime > 3 || index <= 0)) {
+    audio.currentTime = 0;
+    updateKaraokeSyncedLyrics();
+    renderKaraokeAudioControls();
+    return;
+  }
+  const next = queue[index + step];
+  if (index >= 0 && next) openKaraokeLyrics(next, { continueQueue: true, play: true });
+}
+
+function updateKaraokeMediaSession(song) {
+  if (!('mediaSession' in navigator) || typeof window.MediaMetadata !== 'function') return;
+  navigator.mediaSession.metadata = song
+    ? new window.MediaMetadata({ title: song.title, artist: song.artist || song.composer || '', album: 'Lịch của Vy' })
+    : null;
+}
+
+function bindKaraokeMediaSession(audio) {
+  if (!('mediaSession' in navigator) || !audio) return;
+  const actions = {
+    play: () => audio.play().catch(() => {}),
+    pause: () => audio.pause(),
+    previoustrack: () => skipKaraokeTrack(-1),
+    nexttrack: () => skipKaraokeTrack(1),
+    seekto: (details) => { if (Number.isFinite(details.seekTime)) audio.currentTime = details.seekTime; }
+  };
+  Object.entries(actions).forEach(([name, handler]) => {
+    try { navigator.mediaSession.setActionHandler(name, handler); } catch { /* Trình duyệt không hỗ trợ nút này. */ }
+  });
+}
+
+function setKaraokeMorePanel(open) {
+  const panel = $('#karaokeMorePanel');
+  const button = $('#karaokeMoreButton');
+  if (!panel || !button) return;
+  panel.hidden = !open;
+  button.setAttribute('aria-expanded', String(open));
+}
+
+const karaokeRoom = createKaraokeRoom({
+  songs: UNIQUE_KARAOKE_SONGS,
+  getToken: () => sessionToken($('#adminScreen')?.hidden === false ? 'admin' : 'vy'),
+  isFavorite: (song) => state.karaokeSelected.has(song.title),
+  beforeOpen: () => { if (!$('#karaokeLyricsModal')?.hidden) closeKaraokeLyrics(); }
+});
 
 function karaokeQueueForSong(songId) {
   const inAdmin = $('#adminScreen')?.hidden === false;
@@ -1479,30 +1176,25 @@ function karaokeQueueForSong(songId) {
   return songs.map((song) => song.songId);
 }
 
-async function openKaraokeLyrics(songId, { continueQueue = false } = {}) {
+async function openKaraokeLyrics(songId, { continueQueue = false, play = false } = {}) {
   const modal = $('#karaokeLyricsModal');
   const song = UNIQUE_KARAOKE_SONGS.find((item) => item.songId === songId);
   if (!modal || !song) return;
   window.clearTimeout(karaokeNextTrackTimer);
   karaokeNextTrackTimer = 0;
   if (!continueQueue) state.karaokePlaybackQueue = karaokeQueueForSong(songId);
-  if (karaokeJudgeSession) await finishKaraokeJudge();
-  $('#karaokeScorePopup').hidden = true;
-  $('#karaokeJudgeCaption').textContent = 'Nhấn bắt đầu để mở nhạc nền đã giảm giọng ca sĩ và chạy lời theo nhạc.';
-  $('#karaokeJudgeCaption').hidden = true;
-  $('#karaokeJudgeButton').textContent = '🎙️ Bắt đầu hát karaoke';
-  $('#karaokeJudgeTimer').textContent = '';
+  setKaraokeMorePanel(false);
+  updateKaraokeMediaSession(song);
+  const lyricsBody = $('#karaokeLyricsBody');
+  if (lyricsBody) lyricsBody.scrollTop = 0;
   const session = state.karaokeLyricsModal;
   karaokeLyricsFollowPaused = false;
   $('#karaokeLyricsFollow')?.setAttribute('hidden', '');
   const stored = karaokeLyricsForSong(song);
   const savedUi = lyricsUiForSong(song.songId);
   const requestId = `${song.songId}:${Date.now()}`;
-  const resumeKaraoke = continueQueue && state.karaokeLyricsModal.karaokeActive;
-  session.karaokeActive = resumeKaraoke;
-  if (karaokeVocalGraph) setKaraokeVocalMix(resumeKaraoke);
-  if (!resumeKaraoke) $('#karaokeVocalStatus').textContent = 'Đang phát bản gốc · nhấn bắt đầu khi muốn hát karaoke.';
-  prepareKaraokeAudio(song.songId, true);
+  prepareKaraokeAudio(song.songId);
+  state.karaokeAudio.playWhenReady = play; // bài trước/sau và tự chuyển bài thì phát luôn
   ensureKaraokeSyncPayload(song.songId);
   session.songId = song.songId;
   session.text = stored?.text || '';
@@ -1809,11 +1501,6 @@ function bindKaraoke() {
   const selectedToggle = $('#showKaraokeSelected');
   const clearButton = $('#clearKaraokeSelected');
   if (!search || !selectedToggle || !clearButton) return;
-  $('#karaokeJudgeButton')?.addEventListener('click', () => {
-    if (!state.karaokeLyricsModal.karaokeActive) beginKaraokeSession();
-    else if (karaokeJudgeSession) finishKaraokeJudge();
-    else startKaraokeJudge();
-  });
   const audio = $('#karaokeAudioElement');
   if (audio) {
     setKaraokeAudioVolume($('#karaokeAudioVolume')?.value ?? 0.8);
@@ -1836,7 +1523,6 @@ function bindKaraoke() {
       renderKaraokeLyricsLines();
       updateKaraokeSyncedLyrics();
       renderKaraokeLyricsModal();
-      if (current.autoPlay && state.karaokeLyricsModal.karaokeActive) enableKaraokeVocalReduction(true);
     });
     audio.addEventListener('durationchange', () => {
       updateKaraokeSyncedLyrics();
@@ -1850,7 +1536,14 @@ function bindKaraoke() {
       renderKaraokeAudioControls();
       renderKaraokeLyricsLines();
       updateKaraokeSyncedLyrics();
-      if (current.autoPlay && state.karaokeLyricsModal.karaokeActive) enableKaraokeVocalReduction(true);
+      const playNow = current.playWhenReady;
+      current.playWhenReady = false;
+      if (playNow) {
+        audio.play().catch(() => {
+          current.message = 'Chạm nút phát để nghe tiếp.';
+          renderKaraokeAudioControls();
+        });
+      }
     });
     audio.addEventListener('playing', () => {
       const current = state.karaokeAudio;
@@ -1860,6 +1553,8 @@ function bindKaraoke() {
       renderKaraokeAudioControls();
       updateKaraokeSyncedLyrics();
       startKaraokeLyricsFrameLoop();
+      updateKaraokeMediaSession(currentKaraokeLyricsSong());
+      bindKaraokeMediaSession(audio);
     });
     audio.addEventListener('waiting', () => {
       const current = state.karaokeAudio;
@@ -1879,28 +1574,24 @@ function bindKaraoke() {
       renderKaraokeAudioControls();
       updateKaraokeSyncedLyrics();
     });
-    audio.addEventListener('ended', async () => {
+    audio.addEventListener('ended', () => {
       stopKaraokeLyricsFrameLoop();
       updateKaraokeSyncedLyrics();
       const endedSongId = state.karaokeLyricsModal.songId;
-      const wasJudging = karaokeJudgeSession?.songId === endedSongId;
       state.karaokeAudio.status = 'ready';
       state.karaokeAudio.message = 'Đã phát xong';
       renderKaraokeAudioControls();
-      if (wasJudging) await finishKaraokeJudge();
       const queue = state.karaokePlaybackQueue;
       const nextIndex = queue.indexOf(endedSongId) + 1;
       const nextSongId = nextIndex > 0 ? queue[nextIndex] : '';
       if (!nextSongId) return;
-      const scorePopup = $('#karaokeScorePopup');
-      const scoreVisible = wasJudging && scorePopup && !scorePopup.hidden;
       state.karaokeAudio.message = 'Bài tiếp theo sẽ tự phát…';
       renderKaraokeAudioControls();
       karaokeNextTrackTimer = window.setTimeout(() => {
         karaokeNextTrackTimer = 0;
         if (state.karaokeLyricsModal.songId !== endedSongId || $('#karaokeLyricsModal')?.hidden) return;
-        openKaraokeLyrics(nextSongId, { continueQueue: true });
-      }, scoreVisible ? 5000 : 350);
+        openKaraokeLyrics(nextSongId, { continueQueue: true, play: true });
+      }, 350);
     });
     audio.addEventListener('error', () => {
       stopKaraokeLyricsFrameLoop();
@@ -1927,10 +1618,6 @@ function bindKaraoke() {
     if (!audio || state.karaokeAudio.status !== 'ready' && state.karaokeAudio.status !== 'buffering') return;
     if (audio.paused) {
       try {
-        state.karaokeAudio.autoPlay = false;
-        if (state.karaokeLyricsModal.karaokeActive && !karaokeVocalGraph) await enableKaraokeVocalReduction(true);
-        if (state.karaokeLyricsModal.karaokeActive && !karaokeVocalGraph) return;
-        if (karaokeVocalGraph?.context.state === 'suspended') await karaokeVocalGraph.context.resume();
         await audio.play();
       } catch {
         state.karaokeAudio.status = 'error';
@@ -1950,35 +1637,27 @@ function bindKaraoke() {
     setKaraokeAudioVolume(event.target.value);
   });
   $('#closeKaraokeLyrics')?.addEventListener('click', closeKaraokeLyrics);
-  $('#exitKaraokeMode')?.addEventListener('click', async () => {
-    if (karaokeJudgeSession) await finishKaraokeJudge();
-    state.karaokeLyricsModal.karaokeActive = false;
-    if (karaokeVocalGraph) setKaraokeVocalMix(false);
-    $('#karaokeJudgeButton').textContent = '🎙️ Bắt đầu hát karaoke';
-    $('#karaokeJudgeCaption').hidden = true;
-    renderKaraokeLyricsModal();
+  $('#karaokeMoreButton')?.addEventListener('click', () => setKaraokeMorePanel($('#karaokeMorePanel').hidden));
+  $('#karaokePrevTrack')?.addEventListener('click', () => skipKaraokeTrack(-1));
+  $('#karaokeNextTrack')?.addEventListener('click', () => skipKaraokeTrack(1));
+  document.querySelectorAll('[data-karaoke-room-open]').forEach((button) => {
+    button.addEventListener('click', () => karaokeRoom.open());
   });
-  $('#closeKaraokeScorePopup')?.addEventListener('click', closeKaraokeScorePopup);
-  $('#doneKaraokeScorePopup')?.addEventListener('click', closeKaraokeScorePopup);
-  $('#karaokeScorePopup')?.addEventListener('click', (event) => {
-    if (event.target.id === 'karaokeScorePopup') closeKaraokeScorePopup();
-  });
+  $('#karaokeRoomFromPlayer')?.addEventListener('click', () => karaokeRoom.open(state.karaokeLyricsModal.songId || ''));
   $('#karaokeLyricsFollow')?.addEventListener('click', () => {
     karaokeLyricsFollowPaused = false;
     $('#karaokeLyricsFollow').hidden = true;
     state.karaokeAudio.activeLineIndex = -1;
     updateKaraokeSyncedLyrics();
   });
-  $('#karaokeLyricsBody')?.addEventListener('scroll', () => {
-    if (Date.now() < karaokeLyricsProgrammaticScrollUntil) return;
-    karaokeLyricsFollowPaused = true;
-    $('#karaokeLyricsFollow').hidden = false;
-  }, { passive: true });
-  const pauseLyricsFollow = () => {
+  const pauseLyricsFollow = (event) => {
+    // Chạm vào một câu là để nghe câu đó, không phải để rời chế độ theo lời; chỉ bài đang chạy lời mới cần nút này.
+    if (event.type === 'pointerdown' && event.target.closest?.('[data-lyrics-line]')) return;
+    if (state.karaokeLyricsModal.sync?.state !== 'ready') return;
     karaokeLyricsFollowPaused = true;
     $('#karaokeLyricsFollow').hidden = false;
   };
-  ['wheel', 'touchstart', 'pointerdown'].forEach((eventName) => {
+  ['wheel', 'touchmove', 'pointerdown'].forEach((eventName) => {
     $('#karaokeLyricsBody')?.addEventListener(eventName, pauseLyricsFollow, { passive: true });
   });
   const lyricsModal = $('#karaokeLyricsModal');
@@ -1991,7 +1670,10 @@ function bindKaraoke() {
     if (line) {
       const lineTime = Number(line.dataset.lyricTime);
       if (Number.isFinite(lineTime) && audio && state.karaokeAudio.songId === state.karaokeLyricsModal.songId && Number.isFinite(audio.duration)) {
+        karaokeLyricsFollowPaused = false;
+        $('#karaokeLyricsFollow').hidden = true;
         audio.currentTime = Math.min(lineTime, audio.duration);
+        if (audio.paused) audio.play().catch(() => {});
         updateKaraokeSyncedLyrics();
         renderKaraokeAudioControls();
       }
@@ -2013,9 +1695,8 @@ function bindKaraoke() {
     }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || $('#karaokeLyricsModal')?.hidden) return;
-    if (!$('#karaokeScorePopup')?.hidden) closeKaraokeScorePopup();
-    else closeKaraokeLyrics();
+    if (event.key !== 'Escape' || $('#karaokeLyricsModal')?.hidden || karaokeRoom.isOpen()) return;
+    closeKaraokeLyrics();
   });
   $('#editKaraokeLyrics')?.addEventListener('click', () => {
     state.karaokeLyricsModal.editing = true;

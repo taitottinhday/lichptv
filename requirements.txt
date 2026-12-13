@@ -1,2 +1,7 @@
 # Dependencies for the local karaoke alignment pipeline (not the Node web app).
 whisperx>=3.8.6,<4
+# Canh lời theo giọng hát (scripts/vocal_align.py). PyTorch bản CUDA cài riêng, xem README.
+demucs>=4.1,<5
+transformers>=4.40,<5
+faster-whisper>=1.1
+torchaudio>=2.8,<2.9

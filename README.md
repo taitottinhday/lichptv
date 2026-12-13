@@ -51,26 +51,56 @@ App có chuông nhắc chấm công kiểu báo thức: **07:30** nhắc chấm 
 
 ## Lời karaoke chạy theo nhạc
 
-Khi mở lời một bài, dòng đang hát sẽ sáng và tự cuộn theo nhạc; dòng đã hát chuyển màu hồng nhạt. Tua, tạm dừng hay phát lại thì dòng sáng đi theo vị trí phát. Lời tĩnh vẫn nằm ở `public/lyrics/<songId>.txt`; mốc thời gian nằm riêng ở `public/lyrics-sync/<songId>.json`.
+Màn hình nghe nhạc: trình phát (tên bài, thanh tua, nút phát, bài trước/sau) nằm trên, lời chạy bên dưới. Dòng đang hát sáng lên và tự cuộn theo nhạc; bấm vào một dòng để nghe từ dòng đó. Nút ⋯ chứa các tùy chọn (cỡ chữ, lưu offline, sửa lời, canh giờ, toàn màn hình). Trình nghe luôn phát bản gốc; muốn hát thì bấm **🎤 Karaoke** để sang phòng karaoke. Lời tĩnh nằm ở `public/lyrics/<songId>.txt`; mốc thời gian nằm riêng ở `public/lyrics-sync/<songId>.json`.
 
-Mốc thời gian **không lấy từ LRC trên web**, vì LRC của Zing/LRCLIB thường canh theo một bản thu khác (đã đo lệch tới gần 9 giây dù độ dài bài gần giống). Thay vào đó mốc được canh trực tiếp trên **đúng file audio mà app phát**: nhận dạng giọng hát bằng faster-whisper (mốc từng từ), rồi ghép tuần tự vào lời bằng so khớp không dấu, bỏ các điểm neo lệch thứ tự và nội suy phần còn lại. Các câu ảo giác của Whisper ở đoạn nhạc dạo (ví dụ “Hãy subscribe cho kênh…”, bị dồn về một mốc duy nhất) được loại bỏ trước khi ghép. Khoảng 7% dòng không có từ nào khớp nên được nội suy giữa hai mốc thật (đánh dấu `estimated`, kém chính xác hơn). Bài nào độ phủ thấp (hát rap quá nhanh, giọng bị nhạc đè, lời không khớp bản thu) bị đánh dấu *unsynced/partial* và **không được dùng**: app giữ lời tĩnh thay vì hiển thị sai.
+Mốc thời gian **không lấy từ LRC trên web**, vì LRC thường canh theo một bản thu khác (đã đo lệch tới gần 9 giây dù độ dài bài gần giống). Mốc được canh trực tiếp trên **đúng file audio mà bản deploy phát (trên R2)**:
 
-App tự kiểm tra trước khi chạy theo nhạc: dữ liệu phải ở trạng thái `verified`, độ dài audio đang phát lệch dữ liệu không quá `max(3 giây, 1%)`, và ít nhất 80% dòng lời đang hiển thị khớp với dòng đã canh. Không đạt thì hiện *“Bản nhạc này khác bản đã canh lời nên lời hiển thị tĩnh.”* thay vì chạy lệch.
+1. Tách giọng hát khỏi nhạc bằng demucs (`htdemucs`).
+2. Ép từng ký tự của lời vào giọng hát bằng mô hình CTC (`nguyenvulebinh/wav2vec2-base-vi-vlsp2020` cho tiếng Việt, `MMS_FA` của torchaudio cho tiếng Anh). Mỗi dòng có mốc và điểm tin cậy.
+3. Đối chiếu với một nguồn độc lập (faster-whisper nghe giọng đã tách). Bài chỉ được đánh dấu `verified` khi hai nguồn ủng hộ nhau; lời sai bài sẽ bị loại. Dòng không chắc được đánh dấu `estimated`.
 
-Tạo hoặc cập nhật dữ liệu (cần Python với `pip install -r requirements.txt`; có GPU NVIDIA thì thêm `--device cuda`, khoảng 30 giây/bài; CPU khoảng 1–2 phút/bài):
+App tự kiểm tra trước khi chạy theo nhạc: dữ liệu phải ở trạng thái `verified`, độ dài audio đang phát lệch dữ liệu không quá `max(3 giây, 1%)`, và ít nhất 80% dòng lời đang hiển thị khớp với dòng đã canh. Không đạt thì hiện lời tĩnh thay vì chạy lệch.
+
+Cần: ffmpeg, Node, Python 3.11, nên có GPU NVIDIA (GTX 1650 4 GB: khoảng 30 giây/bài).
 
 ```bash
-# 1. Tải đúng audio app đang phát (bản local hoặc từ R2) về thư mục tạm
-node --env-file=.env scripts/fetch-alignment-audio.mjs <thư-mục-audio> [songId ...]
-# 2. Canh lời (kết quả ASR được cache ở .align-cache/ nên chạy lại rất nhanh)
-python scripts/align_lyrics.py --audio-dir <thư-mục-audio> [--songs songId ...] [--device cuda] [--force]
-# 3. Đóng gói lại để dist có thư mục lyrics-sync
+# Môi trường riêng cho PyTorch bản CUDA (Linux/macOS dùng .venv-align/bin/ thay cho Scripts/)
+python -m venv --system-site-packages .venv-align
+.venv-align/Scripts/pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu126
+.venv-align/Scripts/pip install -r requirements.txt
+
+# 1. Tải đúng audio bản deploy đang phát (R2) vào .align-audio/
+node --env-file=.env scripts/fetch-alignment-audio.mjs .align-audio [songId ...]
+# 2. Tách giọng và canh lời (kết quả nằm ở .align-vocals/, .align-ctc/, .align-cache/; chạy lại chỉ làm phần thiếu)
+.venv-align/Scripts/python scripts/vocal_align.py [--songs songId ...] [--candidates <thư-mục-lời-chưa-có-trong-app>]
+# 3. Chấm và ghi vào app (bỏ --apply để chỉ xem thống kê)
+python scripts/publish_sync.py --apply
+# 4. Đóng gói lại
 npm run build
-# Tùy chọn: đối chiếu với LRCLIB để đo độ lệch (chỉ để kiểm tra, không lưu gì)
-python scripts/check_sync_vs_lrclib.py
 ```
 
-Khi thay file audio của một bài, hãy chạy lại bước 1–3 cho bài đó (thêm `--force`), vì mốc cũ chỉ đúng với bản audio cũ. Kiểm thử: `node --test` và `python -m unittest discover -s tests -p "test_*.py"`.
+Khi thay file audio của một bài trên R2: xóa `.align-audio/<songId>.mp3`, `.align-vocals/<songId>.flac`, `.instrumentals/<songId>.mp3`, `.align-ctc/<songId>.json`, `.align-cache/<songId>.json` rồi chạy lại 4 bước cho bài đó.
+
+Lưu ý: mp3 trong thư mục project (kể cả `reports/karaoke-local-audio-overrides.json`) có thể khác bản đã đưa lên R2. Khi chạy app trên máy, bài nào dùng file override khác độ dài với bản R2 sẽ hiện lời tĩnh; bản deploy vẫn chạy theo nhạc.
+
+### Phòng karaoke
+
+Màn hình riêng, mở bằng nút **Vào phòng karaoke** (hoặc **🎤 Karaoke** trong trình nghe). Chỉ phát **nhạc beat** (đã tách bỏ giọng ca sĩ bằng demucs) và lời chạy kiểu quán karaoke: hai dòng xen kẽ, chữ tô dần theo từng từ, đếm ngược trước khi vào câu, thẻ nhạc dạo, chấm điểm vui bằng mic, tự chuyển bài. Bài trong *danh sách mình sẽ hát* được xếp lên đầu. Phòng chỉ liệt kê bài **có cả beat lẫn lời chạy đã đạt** (`verified`).
+
+- Nút **＋** trong danh sách xếp bài vào hàng chờ "hát sau"; hết bài (hoặc bấm ⏭) thì hát theo hàng chờ trước.
+- Nút **Chữ lệch?** chỉnh chữ sớm/trễ từng 0,1 giây (tối đa 2 giây) và nhớ theo máy, để bù loa hoặc tai nghe Bluetooth làm tiếng tới trễ.
+- Beat sinh ra cùng lúc canh lời: `.instrumentals/<songId>.mp3` (128 kbps, cùng độ dài với bản gốc nên lời khớp). Chạy trên máy thì server phát thẳng file này.
+- Đưa beat lên R2 cho bản deploy (chỉ bài bản gốc đã có trên R2; không ghi đè; ghi `public/instrumental-manifest.json`):
+
+```bash
+node scripts/upload-audio-to-r2.mjs --instrumentals           # chạy thử
+node scripts/upload-audio-to-r2.mjs --instrumentals --upload  # tải lên rồi commit manifest
+```
+
+- Chất lượng tách giọng tùy bản phối: thỉnh thoảng còn nghe loáng thoáng giọng bè hoặc tiếng vang. Phòng karaoke cần mạng (beat không lưu offline).
+- Mã nguồn: `karaoke-room.js` (màn hình), `karaoke-stage.js` (câu nào hiện ở đâu, đếm ngược, tô chữ), `karaoke-judge.js` (chấm điểm); server: `/api/karaoke/tracks` và `?variant=karaoke` của `/api/audio/*`.
+
+`scripts/align_lyrics.py` là cách canh cũ (chỉ dùng Whisper), giữ lại để tham khảo. `scripts/check_sync_vs_lrclib.py` đối chiếu độ lệch với LRCLIB (chỉ để kiểm tra, không lưu gì). Kiểm thử: `node --test` và `python -m unittest discover -s tests -p "test_*.py"`.
 
 ### Thêm bài mới từ danh sách `missing_songs.csv`
 
@@ -86,7 +116,7 @@ node scripts/upload-audio-to-r2.mjs
 node scripts/upload-audio-to-r2.mjs --upload
 # 3. Lời: lấy từ LRCLIB cho bài khớp tên + nghệ sĩ + thời lượng (không ghi đè lời đã có)
 python scripts/fetch_lrclib_lyrics.py --apply
-# 4. Canh lời theo đúng audio (xem phần trên), rồi npm run build
+# 4. Canh lời theo đúng audio trên R2 (xem phần trên), đưa beat lên R2 (xem Phòng karaoke), rồi npm run build
 ```
 
 Lưu ý: lời lấy từ LRCLIB có thể không đúng với bản thu đang phát (ví dụ audio là bản tiếng Anh nhưng lời tiếng Việt). Bài như vậy sẽ không đạt `verified` ở bước canh lời và app giữ lời tĩnh. Bài không có lời trên LRCLIB thì chưa có lời; thêm tay vào `public/lyrics/<songId>.txt` rồi canh lại nếu cần. Audio thay thế tải từ YouTube không phải lúc nào cũng là đúng bản thu gốc của Zing (độ dài có thể lệch), nên hãy nghe thử trước khi phát hành.

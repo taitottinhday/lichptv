@@ -40,9 +40,29 @@ export function validateSyncPayload(payload) {
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) return null;
     if (start < previousStart - 1e-6) return null; // mốc phải tăng dần
     previousStart = start;
-    lines.push({ i: index, text: line.text, start, end, estimated: line.estimated === true });
+    const words = decodeWordTimes(line.w, line.text, start, end);
+    lines.push({ i: index, text: line.text, start, end, estimated: line.estimated === true, ...(words ? { words } : {}) });
   }
   return { audioDuration: Number(payload.audioDuration), lines };
+}
+
+/**
+ * Mốc từng chữ (tùy chọn, cho phòng karaoke): `w` là [bắt đầu, kết thúc, ...] tính bằng 1/100 giây so với đầu dòng,
+ * mỗi chữ (tách theo khoảng trắng) một cặp. Sai cấu trúc thì bỏ, dòng vẫn dùng được.
+ */
+export function decodeWordTimes(values, text, start, end) {
+  const count = String(text ?? '').trim().split(/\s+/).length;
+  if (!Array.isArray(values) || values.length !== count * 2) return null;
+  const words = [];
+  let previous = 0;
+  for (let index = 0; index < values.length; index += 2) {
+    const from = Number(values[index]);
+    const to = Number(values[index + 1]);
+    if (!Number.isFinite(from) || !Number.isFinite(to) || from < previous || to < from) return null;
+    previous = to;
+    words.push([Math.min(end, start + from / 100), Math.min(end, start + to / 100)]);
+  }
+  return words;
 }
 
 /**

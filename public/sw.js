@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-cua-vy-v11';
+const CACHE_NAME = 'lich-cua-vy-v12';
 const OFFLINE_ASSET_EXTENSIONS = new Set(['.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest']);
 
 self.addEventListener('install', (event) => {
@@ -58,6 +58,27 @@ async function handleStaticAsset(request) {
   return response;
 }
 
+// Lời và mốc thời gian có thể được canh lại giữa hai lần deploy: lấy bản mới trên mạng trước,
+// mất mạng (hoặc mạng quá yếu) thì dùng bản đã lưu.
+async function handleLyricsAsset(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetchWithTimeout(request);
+    // Không có file thì server trả trang mặc định (HTML): xóa bản cũ để không dùng mốc đã bị gỡ.
+    if (/text\/html/i.test(response.headers.get('content-type') || '')) {
+      await cache.delete(request, { ignoreSearch: true });
+      return response;
+    }
+    if (response.ok) {
+      await cache.put(request, response.clone());
+      return response;
+    }
+  } catch {
+    // Mất mạng: dùng bản đã lưu.
+  }
+  return (await cache.match(request, { ignoreSearch: true })) || Response.error();
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -66,6 +87,11 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(handleNavigation(request));
+    return;
+  }
+
+  if (url.pathname.startsWith('/lyrics-sync/') || url.pathname.startsWith('/lyrics/')) {
+    event.respondWith(handleLyricsAsset(request));
     return;
   }
 

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Lấy đúng file audio mà app đang phát (bản local override hoặc bản trên R2 riêng tư)
- * để canh thời gian lời. Chỉ đọc, không ghi gì lên R2.
+ * Lấy đúng file audio mà BẢN ĐÃ DEPLOY đang phát để canh thời gian lời: bản trên R2 riêng tư.
+ * File mp3 trong project (kể cả bản override) chỉ dùng cho bài không có trên R2 (localOnly), vì
+ * bản trên máy có thể là bản thu khác với bản trên R2. Chỉ đọc, không ghi gì lên R2.
  *
  *   node --env-file=.env scripts/fetch-alignment-audio.mjs <thư-mục-đích> [songId ...]
  *
- * File được lưu thành <thư-mục-đích>/<songId>.mp3. Bài đã tải đủ dung lượng sẽ được bỏ qua.
+ * File được lưu thành <thư-mục-đích>/<songId>.mp3. Bản đã có đúng dung lượng sẽ được bỏ qua.
  */
 import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, extname, resolve } from 'node:path';
@@ -25,41 +26,55 @@ const manifest = JSON.parse(await readFile(resolve(root, 'public/audio-manifest.
 let overrides = { entries: {} };
 try { overrides = JSON.parse(await readFile(resolve(root, 'reports/karaoke-local-audio-overrides.json'), 'utf8')); }
 catch (error) { if (error.code !== 'ENOENT') throw error; }
+
+// Bài chỉ có trong file override (không có trên R2) thì lấy bản trong project.
+const entries = { ...manifest.entries };
 for (const [songId, entry] of Object.entries(overrides.entries || {})) {
-  manifest.entries[songId] = { ...manifest.entries[songId], ...entry };
+  if (!entries[songId]) entries[songId] = entry;
 }
 
-const wanted = onlyIds.length ? onlyIds : Object.keys(manifest.entries);
+const wanted = onlyIds.length ? onlyIds : Object.keys(entries);
 const index = {};
 let copied = 0; let downloaded = 0; let skipped = 0; const failed = [];
+const sizeOf = (path) => stat(path).then((info) => (info.isFile() ? info.size : 0), () => 0);
 
-async function download(songId, entry, target) {
+async function remoteSize(entry) {
+  const response = await fetch(signR2Url('GET', entry.objectKey), { headers: { Range: 'bytes=0-0' } });
+  await response.body?.cancel();
+  if (response.status === 404) return 0;
+  if (response.status !== 206 && response.status !== 200) throw new Error(`R2 trả về HTTP ${response.status}`);
+  return Number(response.headers.get('content-range')?.split('/')[1] || response.headers.get('content-length') || 0);
+}
+
+async function download(entry, target) {
   const response = await fetch(signR2Url('GET', entry.objectKey));
   if (!response.ok) throw new Error(`R2 trả về HTTP ${response.status}`);
   await writeFile(target, Buffer.from(await response.arrayBuffer()));
 }
 
+function localSource(entry) {
+  const name = entry?.sourceFile;
+  return typeof name === 'string' && basename(name) === name && extname(name).toLowerCase() === '.mp3'
+    ? resolve(root, name) : null;
+}
+
 for (const songId of wanted) {
-  const entry = manifest.entries[songId];
+  const entry = entries[songId];
   if (!entry) { failed.push(`${songId}: không có trong manifest`); continue; }
   const target = resolve(outDir, `${songId}.mp3`);
   try {
-    const existing = await stat(target).catch(() => null);
-    if (existing && existing.size > 16_000) { skipped += 1; index[songId] = { file: target, expectedDuration: entry.durationSeconds || null }; continue; }
-    let usedLocal = false;
-    if (entry.localPlayback === true && typeof entry.sourceFile === 'string'
-      && basename(entry.sourceFile) === entry.sourceFile && extname(entry.sourceFile).toLowerCase() === '.mp3') {
-      const localPath = resolve(root, entry.sourceFile);
-      if (await stat(localPath).then((info) => info.isFile() && info.size > 16_000, () => false)) {
-        await copyFile(localPath, target);
-        copied += 1; usedLocal = true;
-      }
-    }
-    if (!usedLocal) {
-      if (entry.localOnly === true) throw new Error('bản local-only chưa có file trong project');
-      if (!r2Configured) throw new Error('thiếu biến R2 trong .env');
-      await download(songId, entry, target);
-      downloaded += 1;
+    const existing = await sizeOf(target);
+    const published = manifest.entries[songId] && entry.localOnly !== true && r2Configured
+      ? await remoteSize(entry) : 0;
+    if (published) {
+      if (existing === published) skipped += 1;
+      else { await download(entry, target); downloaded += 1; }
+    } else {
+      const path = localSource(overrides.entries?.[songId] || entry);
+      const size = path ? await sizeOf(path) : 0;
+      if (size <= 16_000) throw new Error('không có trên R2 và không có file trong project (hoặc thiếu biến R2 trong .env)');
+      if (existing === size) skipped += 1;
+      else { await copyFile(path, target); copied += 1; }
     }
     index[songId] = { file: target, expectedDuration: entry.durationSeconds || null };
   } catch (error) {

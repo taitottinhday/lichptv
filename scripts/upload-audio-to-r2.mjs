@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { open, readFile, stat } from 'node:fs/promises';
+import { open, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, basename } from 'node:path';
 
 const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const manifestPath = resolve(projectRoot, 'public/audio-manifest.json');
+const instrumentalManifestPath = resolve(projectRoot, 'public/instrumental-manifest.json');
 
 async function loadLocalEnvironment() {
   let contents;
@@ -29,7 +30,9 @@ async function loadLocalEnvironment() {
 await loadLocalEnvironment();
 const { r2Configured, signR2Url } = await import('../r2-storage.mjs');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-const entries = Object.values(manifest.entries || {});
+// --instrumentals: đưa nhạc beat (.instrumentals/) cho phòng karaoke. Chỉ những bài bản gốc đã có trên R2 (bài chỉ
+// có trên máy thì không tự ý đưa lên) và đã có lời chạy theo nhạc, rồi ghi public/instrumental-manifest.json.
+const instrumentalMode = process.argv.includes('--instrumentals');
 const uploadRequested = process.argv.includes('--upload');
 const limitArgument = process.argv.find((argument) => argument.startsWith('--limit='));
 const uploadLimit = limitArgument ? Number(limitArgument.slice('--limit='.length)) : Infinity;
@@ -42,18 +45,35 @@ if (!(uploadLimit > 0) || !(concurrency > 0)) throw new Error('Limit and concurr
 if (!r2Configured) throw new Error('R2 credentials are missing. Configure them in a private .env or server environment.');
 if (manifest.schemaVersion !== 1 || manifest.storage !== 'cloudflare-r2-private') throw new Error('Unsupported or non-private audio manifest.');
 
+async function instrumentalEntries() {
+  const index = JSON.parse(await readFile(resolve(projectRoot, 'public/lyrics-sync/index.json'), 'utf8')).songs || {};
+  const list = [];
+  for (const [songId, original] of Object.entries(manifest.entries || {})) {
+    if (original.localOnly === true || index[songId]?.status !== 'verified') continue;
+    const sourceFile = `.instrumentals/${songId}.mp3`;
+    if (!await stat(resolve(projectRoot, sourceFile)).then(() => true, () => false)) continue;
+    list.push({ songId, objectKey: `instrumental/${songId}.mp3`, mimeType: 'audio/mpeg', sourceFile, durationSeconds: index[songId].audioDuration });
+  }
+  return list;
+}
+
+const entries = instrumentalMode ? await instrumentalEntries() : Object.values(manifest.entries || {});
 const songFilteredEntries = selectedSongIds?.length ? entries.filter((entry) => selectedSongIds.includes(entry.songId)) : entries;
 const missingSongIds = (selectedSongIds || []).filter((songId) => !songFilteredEntries.some((entry) => entry.songId === songId));
 if (missingSongIds.length) throw new Error(`songId is not in the audio manifest: ${missingSongIds.join(', ')}`);
 const selectedEntries = songFilteredEntries.slice(0, uploadLimit);
 const files = [];
 for (const entry of selectedEntries) {
-  if (!entry.songId || manifest.entries[entry.songId] !== entry
-    || entry.objectKey !== `audio/${entry.songId}.mp3` || entry.mimeType !== 'audio/mpeg') {
-    throw new Error(`Invalid manifest entry for ${entry.songId || 'unknown song'}.`);
-  }
-  if (typeof entry.sourceFile !== 'string' || basename(entry.sourceFile) !== entry.sourceFile) {
-    throw new Error(`Missing safe source filename for ${entry.songId}.`);
+  if (!instrumentalMode) {
+    if (!entry.songId || manifest.entries[entry.songId] !== entry
+      || entry.objectKey !== `audio/${entry.songId}.mp3` || entry.mimeType !== 'audio/mpeg') {
+      throw new Error(`Invalid manifest entry for ${entry.songId || 'unknown song'}.`);
+    }
+    if (typeof entry.sourceFile !== 'string' || basename(entry.sourceFile) !== entry.sourceFile) {
+      throw new Error(`Missing safe source filename for ${entry.songId}.`);
+    }
+  } else if (!/^[a-z0-9-]+$/.test(entry.songId)) {
+    throw new Error(`Unsafe songId ${entry.songId}.`);
   }
   const sourcePath = resolve(projectRoot, entry.sourceFile);
   const fileInfo = await stat(sourcePath);
@@ -66,8 +86,13 @@ for (const entry of selectedEntries) {
   if (!fileInfo.isFile() || fileInfo.size < 16_000 || !isMp3) {
     throw new Error(`Source is missing, empty, or not an MP3 for ${entry.songId}.`);
   }
+  // Beat nén 128 kbps cố định (16.000 byte mỗi giây): cỡ tệp phải khớp độ dài bản thu mà lời đã canh.
+  if (instrumentalMode && !(Math.abs(fileInfo.size / 16_000 - entry.durationSeconds) <= 2)) {
+    throw new Error(`Instrumental of ${entry.songId} is ${(fileInfo.size / 16_000).toFixed(1)}s but its lyrics were timed on ${entry.durationSeconds}s.`);
+  }
   files.push({ entry, sourcePath, size: fileInfo.size });
 }
+const verifiedOnR2 = [];
 
 async function md5File(sourcePath) {
   const hash = createHash('md5');
@@ -105,7 +130,7 @@ async function withRetry(operation, label) {
 }
 
 const summary = { mapped: files.length, bytes: files.reduce((sum, file) => sum + file.size, 0), presentAndVerified: 0, presentUnverified: 0, missingOnR2: 0, uploadedAndVerified: 0, conflicts: [], errors: [] };
-console.log(`${uploadRequested ? 'Upload mode' : 'Dry run'}: ${files.length} private MP3 objects (${(summary.bytes / 1024 ** 3).toFixed(2)} GiB); R2 object checks use one-byte range requests.`);
+console.log(`${uploadRequested ? 'Upload mode' : 'Dry run'}: ${files.length} private ${instrumentalMode ? 'instrumental' : 'MP3'} objects (${(summary.bytes / 1024 ** 3).toFixed(2)} GiB); R2 object checks use one-byte range requests.`);
 
 let nextIndex = 0;
 const worker = async () => {
@@ -115,7 +140,10 @@ const worker = async () => {
       const localMd5 = await md5File(file.sourcePath);
       const existing = await withRetry(() => getObjectState(file), `Check ${file.entry.songId}`);
       if (existing.exists) {
-        if (existing.size === file.size && existing.etag === localMd5) summary.presentAndVerified += 1;
+        if (existing.size === file.size && existing.etag === localMd5) {
+          summary.presentAndVerified += 1;
+          verifiedOnR2.push({ ...file, md5: localMd5 });
+        }
         else {
           summary.presentUnverified += 1;
           summary.conflicts.push({ songId: file.entry.songId, localBytes: file.size, r2Bytes: existing.size, checksumMatches: existing.etag === localMd5 });
@@ -152,6 +180,7 @@ const worker = async () => {
         throw new Error('Uploaded object failed size/checksum verification.');
       }
       summary.uploadedAndVerified += 1;
+      verifiedOnR2.push({ ...file, md5: localMd5 });
       console.log(`Verified ${summary.uploadedAndVerified} new object(s), latest: ${file.entry.songId}.`);
     } catch (error) {
       summary.errors.push({ songId: file.entry.songId, message: error.message });
@@ -160,5 +189,17 @@ const worker = async () => {
 };
 
 await Promise.all(Array.from({ length: Math.min(concurrency, files.length) }, worker));
+
+// Manifest beat chỉ ghi những object đã kiểm chứng đúng nội dung trên R2; giữ nguyên các bài đã có từ trước.
+if (instrumentalMode && uploadRequested && verifiedOnR2.length) {
+  const previous = await readFile(instrumentalManifestPath, 'utf8').then((text) => JSON.parse(text).entries || {}, () => ({}));
+  for (const file of verifiedOnR2) {
+    previous[file.entry.songId] = { objectKey: file.entry.objectKey, bytes: file.size, md5: file.md5, durationSeconds: file.entry.durationSeconds };
+  }
+  const sorted = Object.fromEntries(Object.entries(previous).sort(([a], [b]) => a.localeCompare(b)));
+  await writeFile(`${instrumentalManifestPath}.tmp`, `${JSON.stringify({ schemaVersion: 1, storage: 'cloudflare-r2-private', entries: sorted }, null, 1)}\n`, 'utf8');
+  await rename(`${instrumentalManifestPath}.tmp`, instrumentalManifestPath);
+  console.log(`Đã ghi public/instrumental-manifest.json (${Object.keys(sorted).length} bài).`);
+}
 console.log(JSON.stringify(summary, null, 2));
 if (summary.conflicts.length || summary.errors.length) process.exitCode = 1;

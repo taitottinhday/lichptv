@@ -22,3 +22,6 @@ __pycache__/
 /*.mp3
 /downloads_missing_replaced/
 *.bak
+/.align-vocals/
+/.align-ctc/
+/.instrumentals/

@@ -187,7 +187,8 @@
             </div>
             <span class="karaoke-count" id="karaokeCount">0 bài đã chọn</span>
           </div>
-          <p class="karaoke-intro">Bấm vào tên bài để xem lời. Khi có mạng, mở bài và chạm “Lưu để nghe offline” để tải nhạc về máy; lời có sẵn trong app sẽ được lưu để xem khi mất sóng.</p>
+          <p class="karaoke-intro">Bấm vào tên bài để nghe và xem lời. Muốn hát thì vào phòng karaoke: chỉ có nhạc beat, lời chạy theo nhạc. Khi có mạng, mở bài và chạm “Lưu để nghe offline” để tải nhạc về máy; lời có sẵn trong app sẽ được lưu để xem khi mất sóng.</p>
+          <button class="kr-enter" type="button" data-karaoke-room-open><span aria-hidden="true">🎤</span> <strong>Vào phòng karaoke</strong><small>Nhạc beat không lời ca sĩ · chữ chạy theo nhạc</small></button>
           <div class="karaoke-toolbar">
             <label class="karaoke-search-wrap" for="karaokeSearch">
               <span aria-hidden="true">⌕</span>
@@ -365,6 +366,7 @@
             </div>
           </div>
           <p class="admin-lyrics-sync-intro">Tìm tên bài rồi chạm vào bài hát để mở lời. Lời có sẵn trên website sẽ dùng được ở cả hai luồng.</p>
+          <button class="kr-enter" type="button" data-karaoke-room-open><span aria-hidden="true">🎤</span> <strong>Vào phòng karaoke</strong><small>Nhạc beat không lời ca sĩ · chữ chạy theo nhạc</small></button>
           <label class="karaoke-search-wrap admin-karaoke-search" for="adminKaraokeSearch">
             <span aria-hidden="true">⌕</span>
             <input id="adminKaraokeSearch" type="search" autocomplete="off" placeholder="Tìm tên bài hát…" aria-label="Tìm bài hát karaoke ở luồng của anh" />
@@ -493,49 +495,48 @@
     </section>
 
     <div class="karaoke-lyrics-modal" id="karaokeLyricsModal" hidden>
-      <div class="karaoke-lyrics-card" role="dialog" aria-modal="true" aria-labelledby="karaokeLyricsTitle">
-        <div class="karaoke-lyrics-topbar">
+      <div class="karaoke-lyrics-card karaoke-player" role="dialog" aria-modal="true" aria-labelledby="karaokeLyricsTitle">
+        <header class="player-head">
           <div class="karaoke-cover-wrap" aria-hidden="true"><img class="karaoke-cover-art" id="karaokeCoverArt" alt="" hidden /></div>
           <div class="karaoke-lyrics-heading">
-            <p class="section-kicker">SONG · GÓC HÁT CỦA ANH & VY</p>
             <h3 id="karaokeLyricsTitle">Lời bài hát</h3>
             <span id="karaokeLyricsArtist">Chưa có thông tin ca sĩ / nhạc sĩ</span>
-            <small id="karaokeLyricsCategory">Karaoke</small>
-            <small class="karaoke-album-meta" id="karaokeAlbumMeta"></small>
           </div>
-          <button class="karaoke-lyrics-close" id="closeKaraokeLyrics" type="button" aria-label="Đóng lời bài hát">×</button>
-        </div>
-        <div class="karaoke-track-toolbar" role="toolbar" aria-label="Điều khiển bài hát">
-          <button class="karaoke-audio-play" id="karaokeAudioPlay" type="button" aria-label="Phát nhạc" title="Phát hoặc tạm dừng" disabled>▶</button>
-          <button class="karaoke-judge-button" id="karaokeJudgeButton" type="button" title="Bắt đầu chế độ hát karaoke">🎙️ Bắt đầu hát karaoke</button>
-          <button class="lyrics-tool-button karaoke-exit-mode" id="exitKaraokeMode" type="button" hidden>Thoát karaoke</button>
-          <span class="karaoke-judge-timer" id="karaokeJudgeTimer" aria-live="polite"></span>
-          <span class="karaoke-toolbar-spacer"></span>
-          <button class="lyrics-tool-button" id="editKaraokeLyrics" type="button" title="Thêm hoặc chỉnh sửa lời">✎ <span>Sửa lời</span></button>
-          <button class="lyrics-tool-button" id="toggleLyricsStudy" type="button" aria-pressed="false" title="Bật chế độ học thuộc">🧠 <span>Học lời</span></button>
-          <button class="lyrics-tool-button" id="toggleLyricsAlign" type="button" title="Đổi căn lề">☷ <span>Căn giữa</span></button>
-          <button class="lyrics-tool-button" id="toggleLyricsFullscreen" type="button" aria-pressed="false" title="Bật toàn màn hình">⛶ <span>Toàn màn hình</span></button>
-        </div>
-        <p class="karaoke-judge-caption" id="karaokeJudgeCaption" hidden>Nhấn bắt đầu để mở nhạc nền đã giảm giọng ca sĩ và chạy lời theo nhạc.</p>
-        <section class="karaoke-audio-panel" id="karaokeAudioPanel" aria-label="Trình phát nhạc karaoke" hidden>
-          <audio id="karaokeAudioElement" preload="none" playsinline aria-hidden="true"></audio>
-          <div class="karaoke-audio-topline">
-            <strong>Phát nhạc nền</strong>
-            <span class="karaoke-audio-status" id="karaokeAudioStatus" role="status" aria-live="polite">Đang kiểm tra audio…</span>
+          <button class="player-icon-button" id="karaokeMoreButton" type="button" aria-label="Tùy chọn khác" aria-expanded="false" aria-controls="karaokeMorePanel">⋯</button>
+          <button class="player-icon-button karaoke-lyrics-close" id="closeKaraokeLyrics" type="button" aria-label="Đóng lời bài hát">×</button>
+        </header>
+
+        <section class="player-deck" id="karaokeAudioPanel" aria-label="Trình phát nhạc" hidden>
+          <audio id="karaokeAudioElement" data-music preload="none" playsinline aria-hidden="true"></audio>
+          <div class="karaoke-audio-timeline">
+            <input id="karaokeAudioSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Tua nhạc" disabled />
+            <div class="karaoke-audio-times"><span id="karaokeAudioCurrentTime">0:00</span><span class="karaoke-audio-status" id="karaokeAudioStatus" role="status" aria-live="polite">Đang kiểm tra audio…</span><span id="karaokeAudioDuration">0:00</span></div>
           </div>
-          <small class="karaoke-vocal-status" id="karaokeVocalStatus" role="status" aria-live="polite">Beat karaoke đã giảm giọng ca sĩ</small>
-          <div class="karaoke-audio-controls">
-            <div class="karaoke-audio-timeline">
-              <input id="karaokeAudioSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Tua nhạc" disabled />
-              <div class="karaoke-audio-times"><span id="karaokeAudioCurrentTime">0:00</span><span id="karaokeAudioDuration">0:00</span></div>
-            </div>
-            <label class="karaoke-audio-volume" for="karaokeAudioVolume"><span aria-hidden="true">◖))</span><input id="karaokeAudioVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Âm lượng" /></label>
+          <div class="player-transport" role="toolbar" aria-label="Điều khiển bài hát">
+            <button class="player-side-button" id="karaokeRoomFromPlayer" type="button" title="Hát bài này trong phòng karaoke">🎤 Karaoke</button>
+            <button class="player-skip-button" id="karaokePrevTrack" type="button" aria-label="Bài trước">⏮</button>
+            <button class="karaoke-audio-play" id="karaokeAudioPlay" type="button" aria-label="Phát nhạc" title="Phát hoặc tạm dừng" disabled>▶</button>
+            <button class="player-skip-button" id="karaokeNextTrack" type="button" aria-label="Bài tiếp theo">⏭</button>
+            <span class="player-side-slot" aria-hidden="true"></span>
           </div>
-          <button class="lyrics-tool-button" id="saveKaraokeAudioOffline" type="button" disabled>⬇ Lưu để nghe offline</button>
-          <small class="karaoke-vocal-status">Hãy lưu từng bài khi có mạng để nghe lại lúc offline.</small>
         </section>
+
+        <div class="player-more" id="karaokeMorePanel" hidden>
+          <small class="player-meta"><span id="karaokeLyricsCategory">Karaoke</span> <span class="karaoke-album-meta" id="karaokeAlbumMeta"></span></small>
+          <div class="player-more-row">
+            <button class="lyrics-tool-button" id="editKaraokeLyrics" type="button" title="Thêm hoặc chỉnh sửa lời">✎ Sửa lời</button>
+            <button class="lyrics-tool-button" id="toggleLyricsStudy" type="button" aria-pressed="false" title="Bật chế độ học thuộc">🧠 Học lời</button>
+            <button class="lyrics-tool-button" id="toggleLyricsAlign" type="button" title="Đổi căn lề">Căn giữa</button>
+            <button class="lyrics-tool-button" id="toggleLyricsFullscreen" type="button" aria-pressed="false" title="Bật toàn màn hình">⛶ Toàn màn hình</button>
+            <button class="lyrics-tool-button" id="decreaseLyricsFont" type="button" aria-label="Thu nhỏ chữ">A−</button>
+            <span class="lyrics-font-size" id="lyricsFontSizeValue" aria-live="polite">26px</span>
+            <button class="lyrics-tool-button" id="increaseLyricsFont" type="button" aria-label="Phóng to chữ">A+</button>
+            <button class="lyrics-tool-button" id="saveKaraokeAudioOffline" type="button" disabled>⬇ Lưu để nghe offline</button>
+          </div>
+          <label class="karaoke-audio-volume" for="karaokeAudioVolume"><span>Âm lượng</span><input id="karaokeAudioVolume" type="range" min="0" max="1" step="0.01" value="0.8" /></label>
+        </div>
+
         <div class="karaoke-lyrics-body" id="karaokeLyricsBody" hidden>
-          <div class="karaoke-lyrics-title-row"><h4>Lời bài hát</h4><span id="lyricsFontSizeValue" aria-live="polite">20px</span><button class="karaoke-lyrics-follow" id="karaokeLyricsFollow" type="button" hidden>Theo lời bài hát</button></div>
           <div class="karaoke-lyrics-status" id="karaokeLyricsStatus" role="status" aria-live="polite">Đang tìm lời bài hát…</div>
           <a class="button button-light karaoke-lyrics-source-link" id="openKaraokeLyricsSource" href="#" target="_blank" rel="noopener noreferrer" hidden>Mở nguồn lời bài hát ↗</a>
           <div class="karaoke-lyrics-empty" id="karaokeLyricsEmpty" hidden>
@@ -544,7 +545,7 @@
             <p id="karaokeLyricsEmptyMessage">Em có thể mở nguồn lời hợp pháp hoặc thêm nội dung mà mình có quyền sử dụng để lưu và xem offline.</p>
             <button class="button button-primary" id="addKaraokeLyrics" type="button">＋ Thêm lời bài hát</button>
           </div>
-          <div class="karaoke-lyrics-text" id="karaokeLyricsText" tabindex="0" aria-live="polite"></div>
+          <div class="karaoke-lyrics-text" id="karaokeLyricsText" tabindex="0" aria-live="off"></div>
           <div class="karaoke-study-tools" id="karaokeStudyTools">
             <span>Học thuộc từng dòng:</span>
             <button class="lyrics-mini-button" id="hideAllLyrics" type="button">Ẩn tất cả</button>
@@ -560,17 +561,77 @@
             </div>
           </form>
         </div>
-        <div class="karaoke-score-popup-backdrop" id="karaokeScorePopup" hidden>
-          <section class="karaoke-score-popup" role="dialog" aria-modal="true" aria-labelledby="karaokeScorePopupTitle">
-            <button class="karaoke-score-popup-close" id="closeKaraokeScorePopup" type="button" aria-label="Đóng kết quả">×</button>
-            <div class="karaoke-fireworks" aria-hidden="true"><i>✦</i><i>✧</i><i>✹</i><i>✦</i><i>✧</i></div>
-            <span class="karaoke-score-popup-kicker">MÀN TRÌNH DIỄN HOÀN TẤT</span>
-            <h3 id="karaokeScorePopupTitle">Chúc mừng ca sĩ! 🎉</h3>
-            <div class="karaoke-score-result"><strong id="karaokeFinalScore">0</strong><span>điểm</span></div>
-            <p id="karaokeScoreComment"></p>
-            <button class="karaoke-score-popup-done" id="doneKaraokeScorePopup" type="button">Hát tiếp 🎤</button>
-          </section>
+        <button class="karaoke-lyrics-follow" id="karaokeLyricsFollow" type="button" hidden>↕ Theo lời đang hát</button>
+      </div>
+    </div>
+
+    <!-- Phòng karaoke: tách riêng khỏi trình nghe nhạc, chỉ phát beat và lời chạy theo nhạc. -->
+    <div class="karaoke-room" id="karaokeRoom" role="dialog" aria-modal="true" aria-labelledby="karaokeRoomTitle" hidden>
+      <audio id="karaokeRoomAudio" data-music preload="none" playsinline aria-hidden="true"></audio>
+      <header class="kr-head">
+        <button class="kr-button" id="krExit" type="button">← Thoát</button>
+        <div class="kr-heading">
+          <strong id="karaokeRoomTitle">🎤 Phòng karaoke</strong>
+          <span id="krSongMeta">Chọn một bài để hát</span>
         </div>
+        <button class="kr-button" id="krToggleSongs" type="button" aria-expanded="true" aria-controls="krPicker">✕ Đóng danh sách</button>
+      </header>
+
+      <div class="kr-main">
+        <section class="kr-stage" id="krStage" aria-label="Lời bài hát">
+          <div class="kr-card" id="krCard">
+            <span class="kr-card-kicker" id="krCardKicker">🎤 PHÒNG KARAOKE</span>
+            <strong id="krCardTitle">Chọn một bài để hát</strong>
+            <span id="krCardArtist"></span>
+          </div>
+          <div class="kr-lines">
+            <div class="kr-countdown" id="krCountdown" aria-hidden="true"></div>
+            <p class="kr-line kr-line-top" id="krLineTop"></p>
+            <p class="kr-line kr-line-bottom" id="krLineBottom"></p>
+          </div>
+        </section>
+        <section class="kr-picker" id="krPicker" aria-label="Chọn bài để hát">
+          <label class="kr-search"><span aria-hidden="true">⌕</span><input id="krSearch" type="search" autocomplete="off" placeholder="Tìm tên bài hoặc ca sĩ…" aria-label="Tìm bài trong phòng karaoke" /></label>
+          <p class="kr-picker-status" id="krPickerStatus" role="status" aria-live="polite">Đang tải danh sách bài…</p>
+          <div class="kr-song-list" id="krSongList"></div>
+        </section>
+      </div>
+
+      <footer class="kr-controls">
+        <div class="kr-progress">
+          <span id="krElapsed">0:00</span>
+          <input id="krSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Tua bài hát" disabled />
+          <span id="krDuration">0:00</span>
+        </div>
+        <p class="kr-status" id="krStatus" role="status" aria-live="polite"></p>
+        <div class="kr-sync" id="krSync" hidden>
+          <p>Loa, tai nghe Bluetooth thường làm tiếng tới trễ. Nếu chữ chạy trước nhạc, bấm “Chữ chậm lại”.</p>
+          <div role="group" aria-label="Chỉnh chữ sớm hay trễ">
+            <button class="kr-button" id="krSyncSlower" type="button">Chữ chậm lại</button>
+            <button class="kr-button kr-sync-value" id="krSyncReset" type="button" title="Đặt lại về chuẩn" disabled><span id="krSyncValue" aria-live="polite">Chuẩn</span></button>
+            <button class="kr-button" id="krSyncFaster" type="button">Chữ nhanh lên</button>
+          </div>
+        </div>
+        <div class="kr-transport" role="toolbar" aria-label="Điều khiển phòng karaoke">
+          <button class="kr-button kr-judge" id="krJudge" type="button" disabled>🎙️ Chấm điểm</button>
+          <button class="kr-button kr-sync-toggle" id="krSyncToggle" type="button" aria-expanded="false" aria-controls="krSync">⏱ Chữ lệch?</button>
+          <button class="kr-button kr-round" id="krRestart" type="button" aria-label="Hát lại từ đầu" disabled>↺</button>
+          <button class="kr-play" id="krPlay" type="button" aria-label="Phát" disabled>▶</button>
+          <button class="kr-button kr-round" id="krNext" type="button" aria-label="Bài tiếp theo" disabled>⏭</button>
+          <label class="kr-volume"><span aria-hidden="true">🔊</span><input id="krVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Âm lượng nhạc beat" /></label>
+        </div>
+      </footer>
+
+      <div class="karaoke-score-popup-backdrop" id="karaokeScorePopup" hidden>
+        <section class="karaoke-score-popup" role="dialog" aria-modal="true" aria-labelledby="karaokeScorePopupTitle">
+          <button class="karaoke-score-popup-close" id="closeKaraokeScorePopup" type="button" aria-label="Đóng kết quả">×</button>
+          <div class="karaoke-fireworks" aria-hidden="true"><i>✦</i><i>✧</i><i>✹</i><i>✦</i><i>✧</i></div>
+          <span class="karaoke-score-popup-kicker">MÀN TRÌNH DIỄN HOÀN TẤT</span>
+          <h3 id="karaokeScorePopupTitle">Chúc mừng ca sĩ! 🎉</h3>
+          <div class="karaoke-score-result"><strong id="karaokeFinalScore">0</strong><span>điểm</span></div>
+          <p id="karaokeScoreComment"></p>
+          <button class="karaoke-score-popup-done" id="doneKaraokeScorePopup" type="button">Hát tiếp 🎤</button>
+        </section>
       </div>
     </div>
 
