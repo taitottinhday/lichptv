@@ -1457,7 +1457,7 @@ app.post('/api/attendance/test', async (request, response) => {
   const last = attendanceTestAt.get(role) || 0;
   if (Date.now() - last < 5000) return response.status(429).json({ error: 'Đợi vài giây rồi thử báo thức lại nhé.' });
   attendanceTestAt.set(role, Date.now());
-  const slot = request.body?.slot === 'checkout' ? 'checkout' : 'checkin';
+  const slot = Object.hasOwn(ATTENDANCE_SLOTS, request.body?.slot) ? request.body.slot : 'checkin';
   try {
     return response.json(await attendance.sendTest(role, slot));
   } catch (error) {
@@ -1660,7 +1660,7 @@ app.get('/api/audio/url/:songId', async (request, response) => {
     const manifest = await readAudioManifestWithLocalOverrides();
     const entry = manifest?.schemaVersion === 1 ? manifest.entries?.[song.songId] : null;
     if (!entry) {
-      return response.status(404).json({ code: 'AUDIO_NOT_FOUND', error: 'Chưa có audio được ghép với bài này trong manifest.' });
+      return response.status(404).json({ code: 'AUDIO_NOT_FOUND', error: 'Bài này chưa có nhạc, anh đang tìm bản chuẩn. Em vẫn xem lời được nhé.' });
     }
     const expectedPrefix = `audio/${song.songId}.`;
     if (entry.songId && entry.songId !== song.songId || typeof entry.objectKey !== 'string'

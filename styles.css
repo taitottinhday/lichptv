@@ -1162,6 +1162,9 @@ body.studio-open { overflow: hidden; }
 .attendance-times input { -webkit-appearance: none; appearance: none; display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 46px; padding: 0 6px; line-height: 44px; border: 1px solid #f3cfe2; border-radius: 14px; background: #fff; color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; text-align: center; }
 .attendance-times input::-webkit-date-and-time-value { text-align: center; }
 .attendance-times button { grid-column: 1 / -1; min-height: 46px; }
+.attendance-times .attendance-time-wide { grid-column: 1 / -1; }
+.attendance-time-wide small { color: #b58aa3; font-weight: 600; }
+.attendance-history li { grid-template-columns: 1fr 56px 56px 56px; }
 .attendance-pick { display: grid; gap: 2px; padding: 12px 16px; border: 0; border-radius: 18px; background: linear-gradient(135deg, #ffe0ef, #e8e0ff); color: #7b2d5b; font-weight: 800; text-align: left; }
 .attendance-pick small { color: #9a6a8a; font-weight: 600; }
 .attendance-real { margin-top: 14px; padding: 12px 14px; border: 1px solid #f3cfe2; border-radius: 18px; background: #fff; font-size: 12px; line-height: 1.65; }

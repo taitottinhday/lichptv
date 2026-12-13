@@ -3,6 +3,7 @@ import { KARAOKE_CATEGORIES, UNIQUE_KARAOKE_SONGS } from './karaoke-data.js';
 import { parseSyncedKaraokeLyrics } from './karaoke-timing.js';
 import { getScheduleCode } from './schedule-data.js';
 import { createAttendanceController } from './attendance-ui.js';
+import { ATTENDANCE_SLOT_IDS } from './attendance-core.js';
 import { audioDurationMatches, mapSyncToDisplay, syncPosition, validateSyncPayload } from './lyric-sync.js';
 import { createLyricPainter, lineWordsHtml, seekTimeForLine } from './lyric-view.js';
 import { OFFSET_STEP_SECONDS, clampOffset, offsetLabel } from './karaoke-stage.js';
@@ -642,7 +643,9 @@ async function prepareKaraokeAudio(songId) {
   } catch (error) {
     if (error.name === 'AbortError' || state.karaokeAudio.requestId !== requestId) return;
     audioState.status = error.code === 'AUDIO_NOT_FOUND' ? 'missing' : 'error';
-    audioState.message = error.message || 'Không tải được audio.';
+    audioState.message = error.code === 'AUDIO_NOT_FOUND'
+      ? 'Bài này chưa có nhạc, anh đang tìm bản chuẩn. Em vẫn xem lời được nhé.'
+      : error.message || 'Không tải được audio.';
   }
   renderKaraokeAudioControls();
 }
@@ -3738,7 +3741,7 @@ function declineIncomingCall(role, outcome = 'declined') {
 function handleIncomingNotificationTarget() {
   const params = new URLSearchParams(window.location.search);
   const attendanceSlot = params.get('attendance');
-  if (attendanceSlot === 'checkin' || attendanceSlot === 'checkout') {
+  if (ATTENDANCE_SLOT_IDS.includes(attendanceSlot)) {
     if (!state.authenticatedRole) return false;
     window.history.replaceState({}, document.title, window.location.pathname);
     attendance.openFromNotification(attendanceSlot);

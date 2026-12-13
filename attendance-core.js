@@ -10,7 +10,7 @@
 export const ATTENDANCE_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const ICT_OFFSET_MS = 7 * 60 * 60 * 1000; // Việt Nam không dùng giờ mùa hè.
 
-export const ATTENDANCE_SLOT_IDS = ['checkin', 'checkout'];
+export const ATTENDANCE_SLOT_IDS = ['checkin', 'checkout', 'evening'];
 
 export const ATTENDANCE_SLOTS = {
   checkin: {
@@ -32,6 +32,17 @@ export const ATTENDANCE_SLOTS = {
     settingKey: 'checkoutEnabled',
     // Ca D tan lúc 20:00 nên không nhắc check out lúc 16:30.
     shiftCodes: ['HC', 'eAD']
+  },
+  evening: {
+    id: 'evening',
+    // Chấm công được đến hết ngày; chưa có giờ mặc định: người dùng tự đặt, chưa đặt thì chưa nhắc.
+    time: '',
+    minuteOfDay: null,
+    label: 'Chấm công buổi tối',
+    emoji: '🌙',
+    settingKey: 'eveningEnabled',
+    // Mọi ngày đi làm (kể cả ca đêm); ngày nghỉ (18, 9) thì không nhắc.
+    shiftCodes: ['HC', 'D', 'N', 'eAD']
   }
 };
 
@@ -49,8 +60,10 @@ export const DEFAULT_ATTENDANCE_SETTINGS = {
   checkoutEnabled: true,
   skipDaysOff: true,
   urgent: true,
+  eveningEnabled: true,
   checkinTime: ATTENDANCE_SLOTS.checkin.time,
   checkoutTime: ATTENDANCE_SLOTS.checkout.time,
+  eveningTime: '', // trống = chưa đặt giờ, chưa nhắc
   // App Bark trên iPhone: reo đoạn nhạc 30 giây mỗi lần nhắc, kể cả khi gạt im lặng.
   barkKey: '',
   barkVolume: 7,
@@ -61,11 +74,14 @@ export const DEFAULT_ATTENDANCE_SETTINGS = {
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const isValidTime = (value) => typeof value === 'string' && TIME_PATTERN.test(value);
 
-/** Giờ của mốc theo thiết lập riêng; chưa đặt thì dùng giờ mặc định. */
+/** Giờ của mốc theo thiết lập riêng; chưa đặt thì dùng giờ mặc định ('' nếu mốc không có giờ mặc định). */
 export function slotTime(slotId, settings) {
   const custom = settings?.[`${slotId}Time`];
-  return isValidTime(custom) ? custom : ATTENDANCE_SLOTS[slotId]?.time;
+  return isValidTime(custom) ? custom : (ATTENDANCE_SLOTS[slotId]?.time ?? '');
 }
+
+/** Mốc đã có giờ để nhắc chưa (mốc buổi tối để trống cho đến khi người dùng tự đặt). */
+export const slotHasTime = (slotId, settings) => isValidTime(slotTime(slotId, settings));
 
 const KNOWN_SHIFT_CODES = new Set(['HC', 'D', 'N', '18', '9', 'eAD']);
 const TERMINAL_STATUSES = new Set(['done', 'missed']);
@@ -90,6 +106,8 @@ export function normalizeAttendanceSettings(input, role = 'vy') {
   }
   for (const slotId of ATTENDANCE_SLOT_IDS) {
     if (isValidTime(input?.[`${slotId}Time`])) result[`${slotId}Time`] = input[`${slotId}Time`];
+    // Mốc không có giờ mặc định thì xóa giờ được (để trống = thôi nhắc mốc đó).
+    else if (input?.[`${slotId}Time`] === '' && !ATTENDANCE_SLOTS[slotId].time) result[`${slotId}Time`] = '';
     const changedAt = input?.[`${slotId}TimeChangedAtMs`];
     if (Number.isFinite(changedAt)) result[`${slotId}TimeChangedAtMs`] = changedAt;
   }
@@ -110,14 +128,19 @@ export function attendanceDateKey(nowMs) {
 
 /** Thời điểm (ms UTC) của mốc `slotId` vào ngày `dateKey` theo giờ Việt Nam. */
 export function slotStartMs(dateKey, slotId, settings) {
-  if (!ATTENDANCE_SLOTS[slotId] || !isValidDateKey(dateKey)) return Number.NaN;
+  if (!ATTENDANCE_SLOTS[slotId] || !isValidDateKey(dateKey) || !slotHasTime(slotId, settings)) return Number.NaN;
   const [year, month, day] = dateKey.split('-').map(Number);
   const [hours, minutes] = slotTime(slotId, settings).split(':').map(Number);
   return Date.UTC(year, month - 1, day) - ICT_OFFSET_MS + (hours * 60 + minutes) * 60000;
 }
 
+/** Hết khung nhắc: sau windowMinutes, nhưng không quá nửa đêm (chấm công chỉ tính trong ngày). */
 export function slotDeadlineMs(dateKey, slotId, settings) {
-  return slotStartMs(dateKey, slotId, settings) + ATTENDANCE_RING.windowMinutes * 60000;
+  const start = slotStartMs(dateKey, slotId, settings);
+  if (!Number.isFinite(start)) return Number.NaN;
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const endOfDay = Date.UTC(year, month - 1, day + 1) - ICT_OFFSET_MS;
+  return Math.min(start + ATTENDANCE_RING.windowMinutes * 60000, endOfDay);
 }
 
 /** Vừa đổi giờ hôm nay sang một mốc đã qua hẳn: không tính là bỏ lỡ, giờ mới áp dụng từ ngày sau. */
@@ -156,6 +179,7 @@ export function decideAttendanceStep({ nowMs, dateKey, slotId, settings, schedul
   if (TERMINAL_STATUSES.has(current.status)) return none('finished');
   const merged = normalizeAttendanceSettings(settings);
   if (!merged.enabled || !merged[ATTENDANCE_SLOTS[slotId].settingKey]) return none('disabled');
+  if (!slotHasTime(slotId, merged)) return none('no-time');
   if (!slotAppliesToDay(slotId, scheduleCode, merged)) return none('not-applicable');
 
   if (changedTooLate(dateKey, slotId, merged, current)) return none('applies-later');
@@ -196,6 +220,7 @@ export function describeAttendanceState({ nowMs, dateKey, slotId, settings, sche
   if (current.status === 'done') return 'done';
   if (current.status === 'missed') return 'missed';
   if (!merged.enabled || !merged[ATTENDANCE_SLOTS[slotId].settingKey]) return 'off';
+  if (!slotHasTime(slotId, merged)) return 'unset';
   if (!slotAppliesToDay(slotId, scheduleCode, merged)) return 'skipped';
   if (changedTooLate(dateKey, slotId, merged, current)) return 'later';
   if (nowMs < slotStartMs(dateKey, slotId, merged)) return 'upcoming';
@@ -214,6 +239,11 @@ const RING_BODIES = {
     'Sắp tan ca rồi! Nhớ check out trước khi về nha Vy ơi ⏰',
     'Chưa check out nè Vy ơi! Check out ngay kẻo quên nha 🥺',
     'Vy ơi, check out đi em! Chuông sẽ còn kêu đến khi em bấm tắt đó 🔔'
+  ],
+  evening: [
+    'Vy ơi, đến giờ chấm công buổi tối rồi! Chấm xong bấm “Đã chấm công” để tắt chuông nha 🌙',
+    'Chưa thấy chấm công buổi tối nè Vy ơi! Chấm trước khi hết ngày nha 🥺',
+    'Vy ơi, chấm công buổi tối đi em! Chuông sẽ còn kêu đến khi em bấm tắt đó 🔔'
   ]
 };
 
@@ -226,7 +256,7 @@ export function buildAttendancePayload({ slotId, dateKey, ring = 1, ackToken = '
   const prefix = test ? '🔔 [Thử] ' : '⏰ ';
   return {
     type: 'attendance',
-    title: `${prefix}${slot.label} · ${isValidTime(time) ? time : slot.time}`,
+    title: `${prefix}${slot.label}${isValidTime(time) ? ` · ${time}` : slot.time ? ` · ${slot.time}` : ''}`,
     body: ring > 1 ? `${body} (nhắc lần ${ring})` : body,
     tag: test ? `attendance-test-${slotId}` : `attendance-${dateKey}-${slotId}`,
     url: `/?attendance=${slotId}`,

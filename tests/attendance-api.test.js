@@ -71,11 +71,12 @@ test('mọi API điểm danh đều từ chối người chưa đăng nhập', a
   }
 });
 
-test('Vy xem được tổng quan: hai mốc 07:30 và 16:30, lịch sử 7 ngày, bật sẵn', async () => {
+test('Vy xem được tổng quan: mốc 07:30, 16:30 và buổi tối chưa đặt giờ, lịch sử 7 ngày, bật sẵn', async () => {
   const { response, data } = await request('/api/attendance', { token: vyToken });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(data.slots.map((slot) => slot.time), ['07:30', '16:30']);
+  assert.deepEqual(data.slots.map((slot) => slot.time), ['07:30', '16:30', '']);
+  assert.equal(data.slots[2].display, 'unset');
   assert.equal(data.history.length, 7);
   assert.equal(data.settings.enabled, true);
   assert.equal(data.pushSubscribed, false, 'chưa đăng ký thiết bị nào');
@@ -101,6 +102,22 @@ test('lưu thiết lập: chỉ nhận boolean, từ chối thân yêu cầu sai
   const adminView = await request('/api/attendance', { token: adminToken });
   assert.equal(adminView.data.settings.checkoutEnabled, true);
   await request('/api/attendance/settings', { method: 'PUT', token: vyToken, body: JSON.stringify({ checkoutEnabled: true }) });
+});
+
+test('mốc buổi tối: đặt giờ, xóa giờ, giờ sai bị bỏ qua; chấm công buổi tối được ghi nhận', async () => {
+  const set = await request('/api/attendance/settings', { method: 'PUT', token: vyToken, body: JSON.stringify({ eveningTime: '21:30' }) });
+  assert.equal(set.response.status, 200);
+  assert.equal(set.data.settings.eveningTime, '21:30');
+  const view = await request('/api/attendance', { token: vyToken });
+  assert.equal(view.data.slots[2].time, '21:30');
+  assert.notEqual(view.data.slots[2].display, 'unset');
+  const bad = await request('/api/attendance/settings', { method: 'PUT', token: vyToken, body: JSON.stringify({ eveningTime: '24:10' }) });
+  assert.equal(bad.data.settings.eveningTime, '21:30');
+  const cleared = await request('/api/attendance/settings', { method: 'PUT', token: vyToken, body: JSON.stringify({ eveningTime: '' }) });
+  assert.equal(cleared.data.settings.eveningTime, '');
+  const done = await request('/api/attendance/ack', { method: 'POST', token: vyToken, body: JSON.stringify({ slot: 'evening', action: 'done' }) });
+  assert.equal(done.response.status, 200);
+  assert.equal((await request('/api/attendance', { token: vyToken })).data.history[0].evening, 'done');
 });
 
 test('bấm Đã chấm công bằng phiên đăng nhập: ghi nhận, lặp lại vẫn ổn, báo lại sau khi xong bị từ chối', async () => {

@@ -14,6 +14,7 @@ import {
   defaultAttendanceSettings,
   describeAttendanceState,
   isValidDateKey,
+  isValidTime,
   newAttendanceState,
   normalizeAttendanceSettings,
   shiftDateKey,
@@ -158,7 +159,7 @@ export const ATTENDANCE_SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS attendance_events (
     role TEXT NOT NULL CHECK (role IN ('vy', 'admin')),
     date_key TEXT NOT NULL,
-    slot TEXT NOT NULL CHECK (slot IN ('checkin', 'checkout')),
+    slot TEXT NOT NULL CHECK (slot IN ('checkin', 'checkout', 'evening')),
     status TEXT NOT NULL,
     rings INTEGER NOT NULL DEFAULT 0,
     last_ring_at TIMESTAMPTZ,
@@ -167,6 +168,9 @@ export const ATTENDANCE_SCHEMA_SQL = `
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (role, date_key, slot)
   );
+  -- Bảng tạo trước khi có mốc buổi tối chỉ nhận checkin/checkout: thay ràng buộc (cùng tên Postgres tự đặt).
+  ALTER TABLE attendance_events DROP CONSTRAINT IF EXISTS attendance_events_slot_check;
+  ALTER TABLE attendance_events ADD CONSTRAINT attendance_events_slot_check CHECK (slot IN ('checkin', 'checkout', 'evening'));
   CREATE TABLE IF NOT EXISTS attendance_ringtones (
     role TEXT PRIMARY KEY CHECK (role IN ('vy', 'admin')),
     hash TEXT NOT NULL,
@@ -273,7 +277,7 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
     const history = [];
     for (let offset = 0; offset < HISTORY_DAYS; offset += 1) {
       const day = shiftDateKey(dateKey, -offset);
-      history.push({ dateKey: day, checkin: describe(day, 'checkin'), checkout: describe(day, 'checkout') });
+      history.push({ dateKey: day, ...Object.fromEntries(ATTENDANCE_SLOT_IDS.map((slot) => [slot, describe(day, slot)])) });
     }
     return {
       ok: true,
@@ -328,7 +332,12 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
       return serialized(async () => {
         const current = await settingsFor(role);
         const clean = { ...patch };
-        for (const slot of ATTENDANCE_SLOT_IDS) delete clean[`${slot}TimeChangedAtMs`];
+        for (const slot of ATTENDANCE_SLOT_IDS) {
+          delete clean[`${slot}TimeChangedAtMs`];
+          // Giờ sai thì bỏ qua, giữ giờ đang đặt (không rơi về mặc định, không xóa trắng giờ buổi tối).
+          const value = clean[`${slot}Time`];
+          if (value !== undefined && !isValidTime(value) && !(value === '' && !ATTENDANCE_SLOTS[slot].time)) delete clean[`${slot}Time`];
+        }
         const next = normalizeAttendanceSettings({ ...current, ...clean }, role);
         const nowMs = now();
         const today = attendanceDateKey(nowMs);

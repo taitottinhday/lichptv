@@ -75,8 +75,16 @@ const DISPLAY_LABELS = {
   upcoming: ['⏳', 'Sắp tới', 'is-upcoming'],
   skipped: ['🌙', 'Hôm nay không áp dụng', 'is-off'],
   off: ['⏸', 'Đang tắt', 'is-off'],
-  later: ['🗓', 'Giờ mới áp dụng từ lần sau', 'is-off']
+  later: ['🗓', 'Giờ mới áp dụng từ lần sau', 'is-off'],
+  unset: ['🕰', 'Chưa đặt giờ: chọn giờ ở ô bên dưới', 'is-off']
 };
+
+const ALARM_NOTES = {
+  checkin: 'Đã đến giờ chấm công vào ca. Chấm công xong thì bấm nút bên dưới để tắt chuông.',
+  checkout: 'Sắp tan ca rồi. Nhớ check out xong thì bấm nút bên dưới để tắt chuông.',
+  evening: 'Đến giờ chấm công buổi tối rồi. Chấm công xong thì bấm nút bên dưới để tắt chuông.'
+};
+const TIME_LABELS = { checkin: 'Vào ca', checkout: 'Ra ca', evening: 'Buổi tối' };
 
 /** Bộ phát chuông bằng WebAudio: giai điệu có sẵn, hoặc đoạn nhạc người dùng tự cắt (dùng được offline). */
 export function createAlarmSound({ loadRingtone } = {}) {
@@ -268,13 +276,12 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     const slot = ATTENDANCE_SLOTS[alarm.slot];
     node.querySelector('[data-alarm-emoji]').textContent = slot.emoji;
     node.querySelector('[data-alarm-title]').textContent = alarm.test ? `[Thử] ${slot.label}` : slot.label;
-    node.querySelector('[data-alarm-slot-time]').textContent = `Mốc ${slotTime(alarm.slot, overview?.settings)}`;
+    const time = slotTime(alarm.slot, overview?.settings);
+    node.querySelector('[data-alarm-slot-time]').textContent = time ? `Mốc ${time}` : '';
     node.querySelector('[data-alarm-clock]').textContent = formatClock();
     node.querySelector('[data-alarm-note]').textContent = alarm.test
       ? 'Đây là báo thức thử. Bấm “Tắt báo thức” để dừng.'
-      : alarm.slot === 'checkin'
-        ? 'Đã đến giờ chấm công vào ca. Chấm công xong thì bấm nút bên dưới để tắt chuông.'
-        : 'Sắp tan ca rồi. Nhớ check out xong thì bấm nút bên dưới để tắt chuông.';
+      : ALARM_NOTES[alarm.slot] || ALARM_NOTES.checkin;
     node.querySelector('[data-alarm-done]').textContent = alarm.test ? '🔕 Tắt báo thức' : '✅ Đã chấm công · Tắt chuông';
     node.querySelector('[data-alarm-snooze]').hidden = alarm.test;
   }
@@ -378,7 +385,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   }
 
   async function testAlarm() {
-    const slot = overview?.slots?.find((item) => item.display !== 'done')?.slot || 'checkin';
+    const slot = overview?.slots?.find((item) => item.display !== 'done' && item.time)?.slot || 'checkin';
     // Đã nối Bark thì để Bark reo cho rõ, không bật thêm chuông trong app.
     if (!overview?.settings.barkKey) await showAlarm({ slot, dateKey: overview?.dateKey || '', test: true });
     try {
@@ -402,14 +409,14 @@ export function createAttendanceController({ headers, toast, enablePush, rington
         <div class="attendance-slot-main">
           <span class="attendance-slot-emoji" aria-hidden="true">${item.emoji}</span>
           <div>
-            <strong>${escapeHtml(item.label)} · <em>${escapeHtml(item.time)}</em></strong>
+            <strong>${escapeHtml(item.label)} · <em>${escapeHtml(item.time || '--:--')}</em></strong>
             <span class="attendance-slot-status">${icon} ${escapeHtml(label)}${item.display === 'done' ? escapeHtml(ackedAt) : ''}</span>
           </div>
         </div>
         <div class="attendance-slot-actions">
           ${canMark ? `<button class="button button-light" type="button" data-attendance-done="${item.slot}">Đã chấm</button>` : ''}
           <label class="attendance-switch">
-            <input type="checkbox" data-attendance-toggle="${key}" ${overview.settings[key] ? 'checked' : ''} aria-label="Bật nhắc ${escapeHtml(item.label)} lúc ${escapeHtml(item.time)}">
+            <input type="checkbox" data-attendance-toggle="${key}" ${overview.settings[key] ? 'checked' : ''} aria-label="Bật nhắc ${escapeHtml(item.label)}${item.time ? ` lúc ${escapeHtml(item.time)}` : ''}">
             <span aria-hidden="true"></span>
           </label>
         </div>
@@ -417,8 +424,9 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   }
 
   function historyRow(day) {
-    const mark = (display) => (DISPLAY_LABELS[display] || DISPLAY_LABELS.off)[0];
-    return `<li><span>${escapeHtml(formatDayLabel(day.dateKey))}</span><span title="Vào ca">${mark(day.checkin)}</span><span title="Ra ca">${mark(day.checkout)}</span></li>`;
+    const mark = (display) => (display === 'unset' ? '–' : (DISPLAY_LABELS[display] || DISPLAY_LABELS.off)[0]);
+    return `<li><span>${escapeHtml(formatDayLabel(day.dateKey))}</span>${ATTENDANCE_SLOT_IDS
+      .map((slot) => `<span title="${TIME_LABELS[slot]}">${mark(day[slot])}</span>`).join('')}</li>`;
   }
 
   function render() {
@@ -454,11 +462,13 @@ export function createAttendanceController({ headers, toast, enablePush, rington
         <strong>🕰 Giờ chấm công của em</strong>
         <label>Vào ca <input type="time" data-attendance-time="checkin" value="${escapeHtml(timeOf('checkin'))}"></label>
         <label>Ra ca <input type="time" data-attendance-time="checkout" value="${escapeHtml(timeOf('checkout'))}"></label>
+        <label class="attendance-time-wide">Buổi tối <small>(được chấm đến hết ngày · để trống nếu chưa cần)</small>
+          <input type="time" data-attendance-time="evening" value="${escapeHtml(timeOf('evening'))}"></label>
         <button class="button button-primary" type="button" data-attendance-save-times>Lưu giờ mới</button>
       </div>
       <div class="attendance-options">
         <label class="attendance-check"><input type="checkbox" data-attendance-toggle="urgent" ${overview.settings.urgent ? 'checked' : ''}> Nhắc dồn dập mỗi ${overview.burstSeconds || 30} giây (khó bỏ lỡ hơn)</label>
-        <label class="attendance-check"><input type="checkbox" data-attendance-toggle="skipDaysOff" ${overview.settings.skipDaysOff ? 'checked' : ''}> Bỏ qua ngày nghỉ và ca đêm; ca D không nhắc check out</label>
+        <label class="attendance-check"><input type="checkbox" data-attendance-toggle="skipDaysOff" ${overview.settings.skipDaysOff ? 'checked' : ''}> Bỏ qua ngày nghỉ; ca đêm không nhắc vào ca, ca D không nhắc check out</label>
         <label class="attendance-tone">Nhạc chuông khi mở app
           <select data-attendance-tone aria-label="Chọn nhạc chuông">
             ${tones.map(([id, label]) => `<option value="${id}" ${id === tone ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('')}
@@ -478,13 +488,13 @@ export function createAttendanceController({ headers, toast, enablePush, rington
         <ol>
           <li>Chọn đoạn nhạc ở nút phía trên, rồi bấm <b>Lưu file chuông</b> → <b>Lưu vào Tệp</b>.</li>
           <li>Mở app <b>Tệp</b>, chạm giữ file vừa lưu → <b>Chia sẻ</b> → <b>Dùng làm nhạc chuông</b>.</li>
-          <li>Mở <b>Đồng hồ</b> → <b>Báo thức</b> → thêm ${escapeHtml(timeOf('checkin'))} và ${escapeHtml(timeOf('checkout'))}, lặp các ngày đi làm, chọn âm thanh vừa thêm.</li>
+          <li>Mở <b>Đồng hồ</b> → <b>Báo thức</b> → thêm ${ATTENDANCE_SLOT_IDS.map(timeOf).filter(Boolean).map(escapeHtml).join(', ')}, lặp các ngày đi làm, chọn âm thanh vừa thêm.</li>
         </ol>
         ${ringtone ? `<button class="button button-primary" type="button" data-attendance-share ${clip ? '' : 'disabled'}>📲 Lưu file chuông</button>` : ''}
       </details>
       <details class="attendance-history">
         <summary>7 ngày gần đây</summary>
-        <ul><li class="attendance-history-head"><span>Ngày</span><span>Vào ca</span><span>Ra ca</span></li>${overview.history.map(historyRow).join('')}</ul>
+        <ul><li class="attendance-history-head"><span>Ngày</span><span>Vào ca</span><span>Ra ca</span><span>Tối</span></li>${overview.history.map(historyRow).join('')}</ul>
       </details>`;
     mounts().forEach((mount) => {
       // Giữ các mục đang mở sau khi vẽ lại (lớp đầu tiên là tên mục, lớp sau có thể đổi như is-on).
@@ -589,15 +599,17 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     const mount = button.closest('[data-attendance-mount]');
     const patch = {};
     for (const slot of ATTENDANCE_SLOT_IDS) {
-      const value = mount?.querySelector(`[data-attendance-time="${slot}"]`)?.value;
-      if (!isValidTime(value)) { toast('Em chọn đủ giờ vào ca và ra ca nhé.'); return; }
+      const value = mount?.querySelector(`[data-attendance-time="${slot}"]`)?.value || '';
+      // Mốc có giờ mặc định (vào ca, ra ca) bắt buộc có giờ; buổi tối để trống được.
+      if (!isValidTime(value) && (ATTENDANCE_SLOTS[slot].time || value)) { toast('Em chọn đủ giờ vào ca và ra ca nhé.'); return; }
       patch[`${slot}Time`] = value;
     }
     draftTimes = {};
     button.blur();
     await changeSettings(patch);
-    if (overview?.settings.checkinTime === patch.checkinTime && overview.settings.checkoutTime === patch.checkoutTime) {
-      toast(`Đã đổi giờ: vào ca ${patch.checkinTime}, ra ca ${patch.checkoutTime} 💗`);
+    if (ATTENDANCE_SLOT_IDS.every((slot) => (overview?.settings[`${slot}Time`] || '') === patch[`${slot}Time`])) {
+      const parts = ATTENDANCE_SLOT_IDS.filter((slot) => patch[`${slot}Time`]).map((slot) => `${TIME_LABELS[slot].toLowerCase()} ${patch[`${slot}Time`]}`);
+      toast(`Đã đổi giờ: ${parts.join(', ')} 💗`);
     }
   }
 
@@ -732,7 +744,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
 /** File lịch (.ics) dự phòng: nhắc ngay trong ứng dụng Lịch của điện thoại, kể cả khi app và mạng đều không dùng được. */
 export function buildFallbackCalendar(now = new Date(), settings) {
   const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
-  const events = ATTENDANCE_SLOT_IDS.map((id) => {
+  const events = ATTENDANCE_SLOT_IDS.filter((id) => slotTime(id, settings)).map((id) => {
     const slot = ATTENDANCE_SLOTS[id];
     const [hours, minutes] = slotTime(id, settings).split(':');
     const endMinutes = Math.min(23 * 60 + 59, Number(hours) * 60 + Number(minutes) + 5);

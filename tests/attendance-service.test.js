@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { slotStartMs } from '../attendance-core.js';
-import { createAckTokenSigner, createAttendanceService, createMemoryAttendanceStore } from '../attendance-service.js';
+import { slotAppliesToDay, slotDeadlineMs, slotStartMs } from '../attendance-core.js';
+import { ATTENDANCE_SCHEMA_SQL, createAckTokenSigner, createAttendanceService, createMemoryAttendanceStore } from '../attendance-service.js';
 import { getScheduleCode } from '../schedule-data.js';
 
 const DAY = '2026-12-14'; // Thứ Hai, lịch lặp lại: ca hành chính (HC)
@@ -241,7 +241,7 @@ test('Vy tự đổi giờ: áp dụng ngay, mốc đã bỏ lỡ được tính
   await h.service.updateSettings('vy', { checkinTime: '08:15', checkoutTime: '17:05' });
   await h.service.tick();
   const overview = await h.service.overview('vy');
-  assert.deepEqual(overview.slots.map((slot) => slot.time), ['08:15', '17:05']);
+  assert.deepEqual(overview.slots.map((slot) => slot.time), ['08:15', '17:05', '']);
   assert.equal(overview.ringingSlot, 'checkin');
   assert.equal(h.pushes.at(-1).payload.title.endsWith('08:15'), true);
   assert.ok(h.tokens.verify(h.pushes.at(-1).payload.ackToken, at(17, 30)), 'token còn dùng được với giờ muộn');
@@ -303,4 +303,57 @@ test('Bark hỏng không làm hỏng lần nhắc bằng thông báo thường',
   await service.tick();
   assert.deepEqual(pushes, [1]);
   assert.equal((await service.sendTest('vy')).bark, false);
+});
+
+test('mốc buổi tối: chưa đặt giờ thì không nhắc; đặt giờ thì nhắc và ghi vào lịch sử', async () => {
+  const h = harness({ startMs: at(20, 0) });
+  await runMinutes(h, at(20, 0), at(23, 59));
+  assert.equal(h.pushes.filter((push) => push.payload.slot === 'evening').length, 0, 'chưa đặt giờ: không reo');
+  let overview = await h.service.overview('vy');
+  assert.equal(overview.slots[2].slot, 'evening');
+  assert.equal(overview.slots[2].display, 'unset');
+  assert.equal(overview.history[0].evening, 'unset');
+
+  const next = at(21, 0, '2026-12-15');
+  h.setClock(next - 3600000);
+  await h.service.updateSettings('vy', { eveningTime: '21:00' });
+  await runMinutes(h, next - 60000, next + 60000);
+  const rings = h.pushes.filter((push) => push.payload.slot === 'evening');
+  assert.equal(rings.length, 1);
+  assert.equal(rings[0].payload.title, '⏰ Chấm công buổi tối · 21:00');
+  assert.match(rings[0].payload.body, /buổi tối/);
+  const claims = h.tokens.verify(rings[0].payload.ackToken, h.clock);
+  assert.equal((await h.service.ack({ ...claims, action: 'done' })).ok, true);
+  overview = await h.service.overview('vy');
+  assert.equal(overview.slots[2].display, 'done');
+  assert.equal(overview.history[0].evening, 'done');
+});
+
+test('mốc buổi tối: chấm được đến hết ngày nên khung nhắc dừng lúc nửa đêm; xóa giờ thì thôi nhắc', async () => {
+  const h = harness({ startMs: at(22, 0) });
+  await h.service.updateSettings('vy', { eveningTime: '23:40' });
+  assert.equal(slotDeadlineMs(DAY, 'evening', { eveningTime: '23:40' }), midnight('2026-12-15'), 'không kéo sang ngày hôm sau');
+  assert.equal(slotDeadlineMs(DAY, 'checkout', {}) - slotStartMs(DAY, 'checkout', {}), 45 * 60000, 'mốc khác giữ khung 45 phút');
+  await runMinutes(h, at(23, 39), at(23, 59));
+  assert.ok(h.pushes.some((push) => push.payload.slot === 'evening'));
+  await h.service.updateSettings('vy', { eveningTime: '' });
+  assert.equal((await h.service.overview('vy')).settings.eveningTime, '');
+  // Mốc có giờ mặc định không xóa trắng được.
+  await h.service.updateSettings('vy', { checkinTime: '' });
+  assert.equal((await h.service.overview('vy')).settings.checkinTime, '07:30');
+  const count = h.pushes.length;
+  await runMinutes(h, at(23, 40, '2026-12-15'), at(23, 45, '2026-12-15'));
+  assert.equal(h.pushes.length, count, 'đã xóa giờ: hôm sau không reo');
+});
+
+test('mốc buổi tối không áp dụng ngày nghỉ, vẫn áp dụng ca đêm', () => {
+  assert.equal(slotAppliesToDay('evening', '18'), false);
+  assert.equal(slotAppliesToDay('evening', '9'), false);
+  assert.equal(slotAppliesToDay('evening', 'N'), true);
+  assert.equal(slotAppliesToDay('evening', 'D'), true);
+});
+
+test('lược đồ Postgres: bảng cũ được đổi ràng buộc để nhận mốc buổi tối', () => {
+  assert.match(ATTENDANCE_SCHEMA_SQL, /DROP CONSTRAINT IF EXISTS attendance_events_slot_check;/);
+  assert.match(ATTENDANCE_SCHEMA_SQL, /ADD CONSTRAINT attendance_events_slot_check CHECK \(slot IN \('checkin', 'checkout', 'evening'\)\)/);
 });
