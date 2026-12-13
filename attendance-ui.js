@@ -3,6 +3,8 @@
  * và vòng kiểm tra trạng thái với máy chủ. Máy chủ là nguồn sự thật: chuông chỉ dừng khi máy chủ ghi nhận đã chấm công.
  */
 import { ATTENDANCE_SLOTS, ATTENDANCE_SLOT_IDS, isValidTime, slotTime } from './attendance-core.js';
+import { BARK_APP_URL } from './bark.js';
+import { clipToCaf } from './caf.js';
 
 const TONE_STORAGE_KEY = 'lich-cua-vy-attendance-tone-v1';
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';
@@ -203,6 +205,8 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   const sound = createAlarmSound({ loadRingtone: ringtone?.load });
   let clip = null; // đoạn nhạc đã chọn làm chuông
   let draftTimes = {}; // giờ đang gõ dở, chưa bấm Lưu
+  let draftBark = ''; // đường dẫn Bark đang dán dở
+  let barkBusy = false;
   let role = null;
   let overview = null;
   let pollTimer = 0;
@@ -371,10 +375,13 @@ export function createAttendanceController({ headers, toast, enablePush, rington
 
   async function testAlarm() {
     const slot = overview?.slots?.find((item) => item.display !== 'done')?.slot || 'checkin';
-    await showAlarm({ slot, dateKey: overview?.dateKey || '', test: true });
+    // Đã nối Bark thì để Bark reo cho rõ, không bật thêm chuông trong app.
+    if (!overview?.settings.barkKey) await showAlarm({ slot, dateKey: overview?.dateKey || '', test: true });
     try {
       const result = await api('/api/attendance/test', { method: 'POST', body: JSON.stringify({ slot }) });
-      toast(result.sent > 0 ? 'Đã gửi thử thông báo nền tới điện thoại 🔔' : 'Chưa có thiết bị nào nhận thông báo nền. Bấm “Bật thông báo nền” nhé.');
+      if (result.bark === true) toast('Đã gửi chuông thử sang Bark 📳 Khóa màn hình lại để nghe giống lúc thật nha.');
+      else if (result.bark === false) toast('Bark chưa nhận được chuông thử. Em kiểm tra lại đường dẫn Bark và quyền thông báo của Bark nha.');
+      else toast(result.sent > 0 ? 'Đã gửi thử thông báo nền tới điện thoại 🔔' : 'Chưa có thiết bị nào nhận thông báo nền. Bấm “Bật thông báo nền” nhé.');
     } catch (error) {
       if (error.status !== 429) toast(error.message || 'Chưa gửi được thông báo thử.');
     }
@@ -414,7 +421,8 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     if (!overview) return;
     // Đang mở bộ chọn giờ hay danh sách chuông thì đừng vẽ lại, iPhone sẽ đóng nó ngay.
     const active = document.activeElement;
-    if (active?.matches?.('[data-attendance-time], [data-attendance-tone]') && mounts().some((mount) => mount.contains(active))) return;
+    if (active?.matches?.('[data-attendance-time], [data-attendance-tone], [data-attendance-bark-key], [data-attendance-bark-volume]')
+      && mounts().some((mount) => mount.contains(active))) return;
     const notificationBlocked = 'Notification' in window && Notification.permission === 'denied';
     const pushOk = overview.pushSubscribed && !notificationBlocked;
     const tone = readSavedTone();
@@ -459,8 +467,9 @@ export function createAttendanceController({ headers, toast, enablePush, rington
         <button class="button button-dark" type="button" data-attendance-test>🔔 Thử báo thức</button>
         <button class="button button-light" type="button" data-attendance-ics>📅 Tải báo thức dự phòng</button>
       </div>
+      ${barkPanel()}
       <details class="attendance-real">
-        <summary>⏰ Muốn điện thoại reo liên tục như báo thức?</summary>
+        <summary>⏰ Hoặc đặt báo thức trong app Đồng hồ</summary>
         <p>iPhone không cho web đã đóng tự reo liên tục. Báo thức của ứng dụng <b>Đồng hồ</b> thì reo đến khi tắt, và dùng được đoạn nhạc em chọn (iOS 26 trở lên):</p>
         <ol>
           <li>Chọn đoạn nhạc ở nút phía trên, rồi bấm <b>Lưu file chuông</b> → <b>Lưu vào Tệp</b>.</li>
@@ -474,11 +483,90 @@ export function createAttendanceController({ headers, toast, enablePush, rington
         <ul><li class="attendance-history-head"><span>Ngày</span><span>Vào ca</span><span>Ra ca</span></li>${overview.history.map(historyRow).join('')}</ul>
       </details>`;
     mounts().forEach((mount) => {
-      const open = [...mount.querySelectorAll('details[open]')].map((node) => node.className);
+      // Giữ các mục đang mở sau khi vẽ lại (lớp đầu tiên là tên mục, lớp sau có thể đổi như is-on).
+      const open = [...mount.querySelectorAll('details[open]')].map((node) => node.classList[0]);
       mount.innerHTML = html;
       open.forEach((name) => mount.querySelector(`details.${name}`)?.setAttribute('open', ''));
       mount.hidden = false;
     });
+  }
+
+  function barkPanel() {
+    const settings = overview.settings;
+    const cadence = settings.urgent
+      ? `cứ ${overview.burstSeconds || 30} giây nhắc lại một lần trong ${overview.burstMinutes || 10} phút đầu`
+      : `cứ ${overview.ringRepeatMinutes} phút nhắc lại một lần`;
+    if (!settings.barkKey) {
+      return `
+      <details class="attendance-bark">
+        <summary>📳 Đến giờ tự reo nhạc và rung như báo thức</summary>
+        <p>Thông báo của web trên iPhone chỉ “ting” một tiếng rồi thôi. Cài thêm app miễn phí <b>Bark</b> thì mỗi lần nhắc, điện thoại <b>reo đoạn nhạc em chọn suốt 30 giây và rung</b>, kể cả khi đang khóa màn hình hay gạt im lặng.</p>
+        <ol>
+          <li>Tải <a href="${BARK_APP_URL}" target="_blank" rel="noopener">Bark trên App Store</a>, mở lên và bấm <b>Cho phép</b> thông báo.</li>
+          <li>Để reo cả khi gạt im lặng: <b>Cài đặt</b> → <b>Thông báo</b> → <b>Bark</b> → bật <b>Cảnh báo quan trọng</b> (Critical Alerts).</li>
+          <li>Trong Bark, chép đường dẫn thử bắt đầu bằng <code>https://api.day.app/</code>.</li>
+          <li>Dán vào ô dưới rồi bấm <b>Kết nối</b>.</li>
+        </ol>
+        <div class="attendance-bark-form">
+          <input type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://api.day.app/…" aria-label="Đường dẫn chép từ app Bark" data-attendance-bark-key value="${escapeHtml(draftBark)}">
+          <button class="button button-primary" type="button" data-attendance-bark-save>Kết nối</button>
+        </div>
+      </details>`;
+    }
+    const tone = settings.barkSound ? `🎶 ${escapeHtml(settings.barkSoundTitle || 'đoạn nhạc em chọn')}` : '🔔 tiếng báo thức của Bark';
+    const canUse = clip && (!settings.barkSound || settings.barkSoundTitle !== clip.title);
+    return `
+      <details class="attendance-bark is-on">
+        <summary>📳 Reo nhạc như báo thức <em>Đã bật</em></summary>
+        <p>Mỗi lần nhắc, điện thoại reo <b>30 giây</b> và ${cadence}, đến khi em bấm vào thông báo → <b>Đã chấm công</b>.</p>
+        <p class="attendance-bark-tone">Nhạc chuông: <b>${tone}</b></p>
+        ${canUse ? `<button class="attendance-pick" type="button" data-attendance-bark-upload ${barkBusy ? 'disabled' : ''}>${barkBusy ? '⏳ Đang gửi nhạc sang Bark…' : `🎶 Dùng đoạn “${escapeHtml(clip.title)}” cho Bark`}</button>` : ''}
+        ${clip ? '' : '<p class="attendance-bark-tip">Chọn đoạn nhạc ở nút 🎀 phía trên để Bark reo bài em thích.</p>'}
+        <label class="attendance-bark-volume">🔊 Âm lượng khi gạt im lặng
+          <input type="range" min="1" max="10" step="1" value="${Number(settings.barkVolume) || 7}" data-attendance-bark-volume aria-label="Âm lượng chuông Bark">
+        </label>
+        <div class="attendance-bark-actions">
+          <button class="button button-dark" type="button" data-attendance-test>🔔 Thử chuông</button>
+          <button class="button button-light" type="button" data-attendance-bark-remove>Gỡ Bark</button>
+        </div>
+      </details>`;
+  }
+
+  async function connectBark(button) {
+    const value = button.closest('[data-attendance-mount]')?.querySelector('[data-attendance-bark-key]')?.value || '';
+    if (!value.trim()) { toast('Em dán đường dẫn chép từ app Bark vào ô trước nha.'); return; }
+    button.disabled = true;
+    try {
+      await api('/api/attendance/settings', { method: 'PUT', body: JSON.stringify({ barkKey: value }) });
+      draftBark = '';
+      await refresh();
+      toast('Đã nối Bark ✅ Bấm “Thử chuông” để nghe thử nha.');
+      if (clip && !overview?.settings.barkSound) await uploadBarkTone();
+    } catch (error) {
+      toast(error.message || 'Chưa nối được Bark.');
+      button.disabled = false;
+    }
+  }
+
+  /** Đổi đoạn nhạc đang chọn sang .caf rồi gửi lên máy chủ để Bark tải về làm tiếng chuông. */
+  async function uploadBarkTone() {
+    if (!clip?.blob || barkBusy) return;
+    barkBusy = true;
+    render();
+    try {
+      const caf = await clipToCaf(clip.blob);
+      const response = await fetch(`/api/attendance/ringtone?title=${encodeURIComponent(clip.title || '')}`, {
+        method: 'PUT', cache: 'no-store', headers: headers(role, { 'Content-Type': 'audio/x-caf' }), body: caf
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      toast(`Bark sẽ reo đoạn “${clip.title}” 🎶`);
+    } catch (error) {
+      toast(error.message || 'Chưa gửi được nhạc chuông sang Bark.');
+    } finally {
+      barkBusy = false;
+      await refresh();
+    }
   }
 
   async function saveTimes(button) {
@@ -503,6 +591,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
       saveTone('custom');
       render();
       toast('Đã đặt đoạn nhạc làm chuông 🎶 Bấm “Thử báo thức” để nghe nhé.');
+      if (overview?.settings.barkKey) uploadBarkTone();
     });
   }
 
@@ -520,6 +609,12 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     if (target.closest('[data-attendance-pick]')) return pickRingtone();
     if (target.closest('[data-attendance-share]') && clip) return ringtone.share(clip);
     if (target.closest('[data-attendance-ics]')) return downloadFallbackCalendar(overview?.settings);
+    const connect = target.closest('[data-attendance-bark-save]');
+    if (connect) return connectBark(connect);
+    if (target.closest('[data-attendance-bark-upload]')) return uploadBarkTone();
+    if (target.closest('[data-attendance-bark-remove]')) {
+      return changeSettings({ barkKey: '' }).then(() => toast('Đã gỡ Bark. Vẫn nhắc bằng thông báo thường nha.'));
+    }
     return undefined;
   }
 
@@ -528,6 +623,10 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
     if (target.dataset.attendanceToggle) changeSettings({ [target.dataset.attendanceToggle]: target.checked });
     if (target.dataset.attendanceTone !== undefined) { saveTone(target.value); toast('Đã đổi nhạc chuông trong app 🎵'); }
+    if (target.dataset.attendanceBarkVolume !== undefined) {
+      target.blur();
+      changeSettings({ barkVolume: Number(target.value) }).then(() => toast(`Âm lượng chuông Bark: ${target.value}/10 🔊`));
+    }
   }
 
   function handleAlarmClick(event) {
@@ -563,6 +662,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   function handleInput(event) {
     const target = event.target;
     if (target instanceof HTMLInputElement && target.dataset.attendanceTime) draftTimes[target.dataset.attendanceTime] = target.value;
+    if (target instanceof HTMLInputElement && target.dataset.attendanceBarkKey !== undefined) draftBark = target.value;
   }
 
   let wired = false;
@@ -598,6 +698,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     role = null;
     overview = null;
     draftTimes = {};
+    draftBark = '';
   }
 
   /** Mở từ thông báo (?attendance=checkin): lấy trạng thái mới nhất và hiện báo thức nếu đang kêu. */

@@ -2,7 +2,7 @@
  * Dịch vụ nhắc điểm danh phía server. Mọi phụ thuộc bên ngoài (kho lưu trữ, gửi push, đọc lịch, đồng hồ)
  * được truyền vào để có thể kiểm thử bằng đồng hồ giả và kho trong bộ nhớ.
  */
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import {
   ATTENDANCE_RING,
   ATTENDANCE_SLOTS,
@@ -60,8 +60,11 @@ export function createAckTokenSigner(secret) {
 export function createMemoryAttendanceStore() {
   const settings = new Map();
   const states = new Map();
+  const ringtones = new Map();
   const key = (role, dateKey, slot) => `${role}|${dateKey}|${slot}`;
   return {
+    async saveRingtone(role, hash, data) { ringtones.set(role, { hash, data: Buffer.from(data) }); },
+    async getRingtone(hash) { return [...ringtones.values()].find((item) => item.hash === hash)?.data || null; },
     async getSettings(role) { return settings.get(role) || null; },
     async saveSettings(role, value) { settings.set(role, { ...value }); },
     async getState(role, dateKey, slot) { const found = states.get(key(role, dateKey, slot)); return found ? { ...found } : null; },
@@ -90,6 +93,19 @@ export function createPostgresAttendanceStore(pool, ready = Promise.resolve()) {
     ackedAtMs: toMs(row.acked_at)
   });
   return {
+    async saveRingtone(role, hash, data) {
+      await ready;
+      await pool.query(
+        `INSERT INTO attendance_ringtones (role, hash, data, updated_at) VALUES ($1, $2, $3, NOW())
+         ON CONFLICT (role) DO UPDATE SET hash = EXCLUDED.hash, data = EXCLUDED.data, updated_at = NOW()`,
+        [role, hash, Buffer.from(data)]
+      );
+    },
+    async getRingtone(hash) {
+      await ready;
+      const result = await pool.query('SELECT data FROM attendance_ringtones WHERE hash = $1 LIMIT 1', [hash]);
+      return result.rows[0]?.data || null;
+    },
     async getSettings(role) {
       await ready;
       const result = await pool.query('SELECT settings FROM attendance_settings WHERE role = $1', [role]);
@@ -151,6 +167,17 @@ export const ATTENDANCE_SCHEMA_SQL = `
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (role, date_key, slot)
   );
+  CREATE TABLE IF NOT EXISTS attendance_ringtones (
+    role TEXT PRIMARY KEY CHECK (role IN ('vy', 'admin')),
+    hash TEXT NOT NULL,
+    data BYTEA NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+  -- Thiết lập có khóa Bark (ai có khóa là gửi được thông báo tới máy). Trên Supabase, bảng không bật RLS
+  -- đọc được qua API công khai; server là chủ bảng nên không bị chặn.
+  ALTER TABLE attendance_settings ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE attendance_events ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE attendance_ringtones ENABLE ROW LEVEL SECURITY;
 `;
 
 /**
@@ -161,10 +188,11 @@ export const ATTENDANCE_SCHEMA_SQL = `
  * @param {() => Promise<Record<string, string>>} deps.readSchedule            trả về lịch { 'YYYY-MM-DD': mã ca }
  * @param {(schedule: object, dateKey: string) => string | null} deps.getScheduleCode
  * @param {{ create: Function }} deps.tokens
+ * @param {{ ring: Function, clear: Function }} [deps.bark]   chuông qua app Bark (tùy chọn)
  * @param {() => number} [deps.now]
  * @param {{ warn: Function, error: Function }} [deps.logger]
  */
-export function createAttendanceService({ store, sendPush, countSubscriptions, readSchedule, getScheduleCode, tokens, now = Date.now, logger = console }) {
+export function createAttendanceService({ store, sendPush, countSubscriptions, readSchedule, getScheduleCode, tokens, bark, now = Date.now, logger = console }) {
   // Một tiến trình duy nhất: xếp hàng các thao tác để cron và nút bấm không ghi đè lên nhau.
   let queue = Promise.resolve();
   const serialized = (task) => {
@@ -206,14 +234,16 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
         await store.saveState(role, dateKey, slot, decision.state);
         if (decision.action === 'miss') { summary.missed += 1; continue; }
         summary.rang += 1;
+        const payload = buildAttendancePayload({
+          slotId: slot, dateKey, ring: decision.state.rings, time: slotTime(slot, settings),
+          ackToken: tokens.create({ role, dateKey, slot })
+        });
         try {
-          await sendPush(role, buildAttendancePayload({
-            slotId: slot, dateKey, ring: decision.state.rings, time: slotTime(slot, settings),
-            ackToken: tokens.create({ role, dateKey, slot })
-          }));
+          await sendPush(role, payload);
         } catch (error) {
           logger.error('Không gửi được thông báo điểm danh:', error.message);
         }
+        await ringBark(settings, payload);
       }
     }
     return summary;
@@ -261,6 +291,16 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
     };
   }
 
+  async function ringBark(settings, payload) {
+    if (!bark || !settings.barkKey) return false;
+    try {
+      return await bark.ring(settings, payload);
+    } catch (error) {
+      logger.error('Không gửi được chuông Bark:', error.message);
+      return false;
+    }
+  }
+
   async function ackLocked({ role, slot, dateKey, action }) {
     const nowMs = now();
     if (!ATTENDANCE_ROLES.includes(role) || !ATTENDANCE_SLOTS[slot]) return { ok: false, code: 'INVALID_SLOT' };
@@ -272,6 +312,11 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
     const next = applyAttendanceAck(stored, action, nowMs);
     if (!next) return { ok: false, code: stored ? 'ALREADY_FINISHED' : 'INVALID_ACTION' };
     await store.saveState(role, dateKey, slot, next);
+    if (bark) {
+      // Tắt rồi thì gỡ luôn thông báo Bark còn nằm trên màn hình khóa; không chờ.
+      settingsFor(role).then((settings) => bark.clear(settings, `attendance-${dateKey}-${slot}`))
+        .catch((error) => logger.warn('Không gỡ được thông báo Bark:', error.message));
+    }
     return { ok: true, status: next.status, ackedAtMs: next.ackedAtMs, snoozedUntilMs: next.snoozedUntilMs };
   }
 
@@ -303,10 +348,22 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
     async sendTest(role, slot = 'checkin') {
       if (!ATTENDANCE_SLOTS[slot]) return { ok: false, code: 'INVALID_SLOT' };
       const dateKey = attendanceDateKey(now());
-      const time = slotTime(slot, await settingsFor(role));
-      const sent = await sendPush(role, buildAttendancePayload({ slotId: slot, dateKey, ring: 1, test: true, time }));
-      return { ok: true, sent };
-    }
+      const settings = await settingsFor(role);
+      const payload = buildAttendancePayload({ slotId: slot, dateKey, ring: 1, test: true, time: slotTime(slot, settings) });
+      const [sent, barkSent] = await Promise.all([
+        sendPush(role, payload).catch((error) => { logger.error('Không gửi được thông báo thử:', error.message); return 0; }),
+        settings.barkKey ? ringBark(settings, payload) : Promise.resolve(null)
+      ]);
+      // bark: null = chưa nối Bark, false = gửi hỏng (khóa sai, Bark lỗi), true = đã gửi.
+      return { ok: true, sent, bark: barkSent };
+    },
+    /** Lưu file .caf làm chuông Bark và trỏ thiết lập tới nó. */
+    async saveRingtone(role, data, title = '') {
+      const hash = createHash('sha256').update(data).digest('hex');
+      await store.saveRingtone(role, hash, data);
+      return this.updateSettings(role, { barkSound: hash, barkSoundTitle: String(title).slice(0, 80) });
+    },
+    getRingtone: (hash) => (/^[a-f0-9]{64}$/.test(hash) ? store.getRingtone(hash) : Promise.resolve(null))
   };
 }
 

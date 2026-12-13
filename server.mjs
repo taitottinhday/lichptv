@@ -14,7 +14,9 @@ import { defaultSchedule, getScheduleCode } from './schedule-data.js';
 import { AVATAR_IMAGE_URL } from './avatar-config.js';
 import { UNIQUE_KARAOKE_SONGS } from './karaoke-data.js';
 import { parseSyncedKaraokeLyrics, syncedLyricsMatchReference } from './karaoke-timing.js';
-import { attendanceDateKey, isValidDateKey } from './attendance-core.js';
+import { ATTENDANCE_RING, ATTENDANCE_SLOTS, attendanceDateKey, isValidDateKey, slotTime } from './attendance-core.js';
+import { BARK_SERVER, MAX_RINGTONE_BYTES, createBarkSender, looksLikeCaf, parseBarkKey } from './bark.js';
+import { attendanceTapPage } from './attendance-tap.js';
 import {
   ATTENDANCE_SCHEMA_SQL,
   createAckTokenSigner,
@@ -37,6 +39,9 @@ const app = express();
 const port = Number(process.env.PORT || 4173);
 const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.RAILWAY_ENVIRONMENT);
 const distRoot = resolve(fileURLToPath(new URL('./dist', import.meta.url)));
+// Địa chỉ công khai của app: Bark cần đường dẫn đầy đủ để tải nhạc chuông và mở trang bấm tắt chuông.
+const publicOrigin = (process.env.PUBLIC_APP_URL?.trim()
+  || (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : `http://localhost:${port}`)).replace(/\/+$/, '');
 const projectRoot = resolve(fileURLToPath(new URL('./', import.meta.url)));
 const publicRoot = resolve(fileURLToPath(new URL('./public/', import.meta.url)));
 const audioManifestPath = resolve(fileURLToPath(new URL('./public/audio-manifest.json', import.meta.url)));
@@ -1195,7 +1200,8 @@ const attendance = createAttendanceService({
   countSubscriptions: async (role) => (await allSubscriptions(role)).length,
   readSchedule: async () => (await readSharedSchedule()).schedule,
   getScheduleCode,
-  tokens: attendanceAckTokens
+  tokens: attendanceAckTokens,
+  bark: createBarkSender({ origin: publicOrigin, server: process.env.BARK_SERVER?.trim() || BARK_SERVER })
 });
 const attendanceTestAt = new Map();
 
@@ -1365,8 +1371,15 @@ app.get('/api/attendance', async (request, response) => {
 app.put('/api/attendance/settings', async (request, response) => {
   const role = requireSession(request, response);
   if (!role) return;
-  const body = request.body;
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return response.status(400).json({ error: 'Thiết lập không hợp lệ.' });
+  if (!request.body || typeof request.body !== 'object' || Array.isArray(request.body)) return response.status(400).json({ error: 'Thiết lập không hợp lệ.' });
+  // Nhạc chuông Bark chỉ đổi qua đường tải file bên dưới.
+  const { barkSound, barkSoundTitle, ...body } = request.body;
+  if ('barkKey' in body) {
+    body.barkKey = parseBarkKey(body.barkKey);
+    if (body.barkKey === null) {
+      return response.status(400).json({ code: 'BARK_KEY_INVALID', error: 'Chưa đọc được đường dẫn Bark. Em chép lại đường dẫn bắt đầu bằng https://api.day.app/ trong app Bark nha.' });
+    }
+  }
   try {
     return response.json({ ok: true, settings: await attendance.updateSettings(role, body) });
   } catch (error) {
@@ -1399,6 +1412,45 @@ app.post('/api/attendance/ack', async (request, response) => {
   }
 });
 
+// Đoạn nhạc chuông cho Bark: trình duyệt đã đổi sẵn sang .caf (iPhone không phát MP3 làm tiếng thông báo).
+app.put('/api/attendance/ringtone', express.raw({ type: () => true, limit: MAX_RINGTONE_BYTES }), sessionRoute(async (role, request, response) => {
+  const data = Buffer.isBuffer(request.body) ? request.body : Buffer.alloc(0);
+  if (!looksLikeCaf(data)) return response.status(400).json({ error: 'File nhạc chuông không hợp lệ.' });
+  const title = String(request.query.title || '').slice(0, 80);
+  response.json({ ok: true, settings: await attendance.saveRingtone(role, data, title) });
+}, 'Chưa lưu được nhạc chuông.'));
+
+app.delete('/api/attendance/ringtone', sessionRoute(async (role, _request, response) => {
+  response.json({ ok: true, settings: await attendance.updateSettings(role, { barkSound: '' }) });
+}, 'Chưa đổi được nhạc chuông.'));
+
+// Bark trên điện thoại tự tải file này (không có phiên đăng nhập); tên file là mã sha256 nên không đoán được.
+app.get('/api/attendance/ringtone/:file', async (request, response) => {
+  const hash = /^([a-f0-9]{64})\.caf$/.exec(request.params.file)?.[1];
+  try {
+    const data = hash ? await attendance.getRingtone(hash) : null;
+    if (!data) return response.status(404).type('text/plain').send('Không có nhạc chuông này.');
+    return response.set({ 'Content-Type': 'audio/x-caf', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Robots-Tag': 'noindex' }).send(data);
+  } catch (error) {
+    console.error('Không đọc được nhạc chuông:', error.code || error.message);
+    return response.status(503).type('text/plain').send('Chưa đọc được nhạc chuông.');
+  }
+});
+
+// Bấm vào thông báo Bark thì tới đây (mở bằng Safari, không cần đăng nhập).
+app.get('/api/attendance/tap', async (request, response) => {
+  response.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' });
+  const snoozeMinutes = ATTENDANCE_RING.snoozeMinutes;
+  if (request.query.test === '1') return response.type('html').send(attendanceTapPage({ mode: 'test', snoozeMinutes }));
+  const token = typeof request.query.t === 'string' ? request.query.t : '';
+  const claims = attendanceAckTokens.verify(token);
+  if (!claims) return response.type('html').send(attendanceTapPage({ mode: 'expired' }));
+  const slot = ATTENDANCE_SLOTS[claims.slot];
+  let time = '';
+  try { time = slotTime(claims.slot, (await attendance.overview(claims.role)).settings); } catch { /* Không có giờ vẫn bấm được. */ }
+  return response.type('html').send(attendanceTapPage({ mode: 'ready', label: slot.label, emoji: slot.emoji, time, token, snoozeMinutes }));
+});
+
 app.post('/api/attendance/test', async (request, response) => {
   const role = requireSession(request, response);
   if (!role) return;
@@ -1428,7 +1480,8 @@ app.get('/api/health', (_request, response) => response.json({
   lyricsCacheAllowed,
   lyricsStorage: pool ? 'postgres.song_lyrics' : 'memory-only',
   lyricsPublicLookupEnabled,
-  lyricsLinkFallback: true
+  lyricsLinkFallback: true,
+  publicOrigin
 }));
 
 async function localProjectAudioForEntry(entry) {

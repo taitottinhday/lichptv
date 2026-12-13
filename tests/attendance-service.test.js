@@ -260,3 +260,47 @@ test('đổi sang giờ đã qua hẳn thì không tính bỏ lỡ; đã chấm 
   await h.service.updateSettings('vy', { checkoutTime: '18:00' });
   assert.equal((await h.service.overview('vy')).slots[1].display, 'done');
 });
+
+test('đã nối Bark: mỗi lần nhắc reo sang Bark, chấm công xong thì gỡ thông báo Bark', async () => {
+  const h = harness();
+  const bark = [];
+  const service = createAttendanceService({
+    store: h.store,
+    tokens: h.tokens,
+    now: () => h.clock,
+    sendPush: async () => 1,
+    countSubscriptions: async () => 1,
+    readSchedule: async () => ({}),
+    getScheduleCode,
+    bark: {
+      ring: async (settings, payload) => { bark.push({ kind: 'ring', key: settings.barkKey, ring: payload.ring, token: payload.ackToken }); return true; },
+      clear: async (settings, id) => { bark.push({ kind: 'clear', key: settings.barkKey, id }); return true; }
+    },
+    logger: { warn() {}, error() {} }
+  });
+  await service.updateSettings('vy', { barkKey: 'F5u42Bd3HyW8KxkUqo2gRA' });
+  for (let ms = at(7, 30); ms <= at(7, 33); ms += 60000) { h.setClock(ms); await service.tick(); }
+  assert.deepEqual(bark.map((item) => [item.kind, item.ring]), [['ring', 1], ['ring', 2]]);
+  assert.ok(bark.every((item) => item.key === 'F5u42Bd3HyW8KxkUqo2gRA' && item.token.length > 20));
+  const claims = h.tokens.verify(bark[0].token, h.clock);
+  assert.equal((await service.ack({ ...claims, action: 'done' })).ok, true);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.deepEqual(bark.at(-1), { kind: 'clear', key: 'F5u42Bd3HyW8KxkUqo2gRA', id: `attendance-${DAY}-checkin` });
+});
+
+test('Bark hỏng không làm hỏng lần nhắc bằng thông báo thường', async () => {
+  const h = harness();
+  const pushes = [];
+  const service = createAttendanceService({
+    store: h.store, tokens: h.tokens, now: () => h.clock,
+    sendPush: async (role, payload) => { pushes.push(payload.ring); return 1; },
+    countSubscriptions: async () => 1, readSchedule: async () => ({}), getScheduleCode,
+    bark: { ring: async () => { throw new Error('Bark HTTP 400'); }, clear: async () => true },
+    logger: { warn() {}, error() {} }
+  });
+  await service.updateSettings('vy', { barkKey: 'F5u42Bd3HyW8KxkUqo2gRA' });
+  h.setClock(at(7, 30));
+  await service.tick();
+  assert.deepEqual(pushes, [1]);
+  assert.equal((await service.sendTest('vy')).bark, false);
+});

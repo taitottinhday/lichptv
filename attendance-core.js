@@ -50,7 +50,12 @@ export const DEFAULT_ATTENDANCE_SETTINGS = {
   skipDaysOff: true,
   urgent: true,
   checkinTime: ATTENDANCE_SLOTS.checkin.time,
-  checkoutTime: ATTENDANCE_SLOTS.checkout.time
+  checkoutTime: ATTENDANCE_SLOTS.checkout.time,
+  // App Bark trên iPhone: reo đoạn nhạc 30 giây mỗi lần nhắc, kể cả khi gạt im lặng.
+  barkKey: '',
+  barkVolume: 7,
+  barkSound: '', // mã sha256 của file .caf đã tải lên
+  barkSoundTitle: ''
 };
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -75,6 +80,13 @@ export function normalizeAttendanceSettings(input, role = 'vy') {
   const result = { ...base };
   for (const key of Object.keys(base)) {
     if (typeof base[key] === 'boolean' && typeof input?.[key] === 'boolean') result[key] = input[key];
+  }
+  if (typeof input?.barkKey === 'string' && /^([A-Za-z0-9_-]{8,64})?$/.test(input.barkKey)) result.barkKey = input.barkKey;
+  const volume = Number(input?.barkVolume);
+  if (Number.isInteger(volume) && volume >= 1 && volume <= 10) result.barkVolume = volume;
+  if (typeof input?.barkSound === 'string' && /^([a-f0-9]{64})?$/.test(input.barkSound)) {
+    result.barkSound = input.barkSound;
+    result.barkSoundTitle = input.barkSound && typeof input.barkSoundTitle === 'string' ? input.barkSoundTitle.slice(0, 80) : '';
   }
   for (const slotId of ATTENDANCE_SLOT_IDS) {
     if (isValidTime(input?.[`${slotId}Time`])) result[`${slotId}Time`] = input[`${slotId}Time`];
