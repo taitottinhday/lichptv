@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createReverseGeocoder, formatNominatimAddress } from '../geocode.js';
-import { createLocationService, createMemoryLocationStore, distanceMeters } from '../location-service.js';
+import { LOCATION_SCHEMA_SQL, createLocationService, createMemoryLocationStore, distanceMeters } from '../location-service.js';
 import { createCallState } from '../call-state.js';
 
 test('địa chỉ: số nhà, ngõ, phố, phường, quận, thành phố theo đúng thứ tự, không lặp', () => {
@@ -147,4 +147,10 @@ test('người gọi báo "không ai nghe" sau khi máy kia vừa bấm nhận n
   calls.answer('vy');
   assert.equal(calls.end('admin', { outcome: 'missed', callId: call.id }).status, 'missed');
   assert.deepEqual(events, ['missed']);
+});
+
+test('bảng vị trí bật Row Level Security để API công khai của database không đọc được', () => {
+  for (const table of ['live_locations', 'saved_places']) {
+    assert.match(LOCATION_SCHEMA_SQL, new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`));
+  }
 });

@@ -22,6 +22,9 @@ export const LOCATION_SCHEMA_SQL = `
     created_by TEXT NOT NULL CHECK (created_by IN ('vy', 'admin')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
+  -- Trên Supabase, bảng không bật RLS đọc được qua API công khai. Server là chủ bảng nên không bị chặn.
+  ALTER TABLE live_locations ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE saved_places ENABLE ROW LEVEL SECURITY;
 `;
 
 export const MAX_PLACES = 60;
