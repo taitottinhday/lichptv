@@ -90,6 +90,11 @@ class JudgeTests(unittest.TestCase):
         result = judge([ctc(0, 10.0, 0.1), ctc(1, 14.0, 0.1)], [whisper(0, 10.0, estimated=True), whisper(1, 14.0, estimated=True)])
         self.assertEqual(result["status"], "unsynced")
 
+    def test_no_line_runs_past_the_end_of_the_recording(self):
+        result = judge([ctc(0, 10.0, 0.8), ctc(1, 14.0, 0.8) | {"end": 17.0}], [whisper(0, 10.0), whisper(1, 14.0)], 15.508)
+        self.assertLessEqual(result["lines"][-1]["end"], 15.51)
+        self.assertLess(result["lines"][-1]["start"], result["lines"][-1]["end"])
+
 
 class WordTimingTests(unittest.TestCase):
     def line(self, i, start, score):

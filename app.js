@@ -4,7 +4,15 @@ import { parseSyncedKaraokeLyrics } from './karaoke-timing.js';
 import { getScheduleCode } from './schedule-data.js';
 import { createAttendanceController } from './attendance-ui.js';
 import { audioDurationMatches, mapSyncToDisplay, syncPosition, validateSyncPayload } from './lyric-sync.js';
+import { createLyricPainter, lineWordsHtml, seekTimeForLine } from './lyric-view.js';
+import { OFFSET_STEP_SECONDS, clampOffset, offsetLabel } from './karaoke-stage.js';
 import { createKaraokeRoom } from './karaoke-room.js';
+import { createFilterEngine, FILTER_BY_ID } from './face-filters.js';
+import { createFilterTray } from './filter-tray.js';
+import { captureCanvasStream, createSourceVideo, openOtherCamera, playVideo, releaseSourceVideo } from './camera-source.js';
+import { createCameraStudio, createPhotoReview } from './camera-studio.js';
+import { createLocationCard } from './location-card.js';
+import { createNotifyPanel } from './notify-panel.js';
 
 const ADMIN_TOKEN_KEY = 'lich-cua-vy-admin-token-v1';
 const VY_TOKEN_KEY = 'lich-cua-vy-audio-session-v1';
@@ -21,8 +29,6 @@ const KARAOKE_LYRICS_STORAGE_KEY = 'lich-cua-vy-karaoke-lyrics-v2';
 const KARAOKE_LYRICS_UI_STORAGE_KEY = 'lich-cua-vy-karaoke-lyrics-ui-v1';
 const CHAT_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const LOVE_START_DATE = new Date(2022, 10, 3, 0, 0, 0);
-const FACE_LANDMARKER_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-const FACE_LANDMARKER_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm';
 
 const FOOD_MENU = [
   { category: 'Nước uống', emoji: '🥤', items: ['Trà sữa truyền thống', 'Trà sữa cốm', 'Trà sữa khoai môn', 'Trà sữa matcha', 'Trà sữa socola', 'Trà sữa ô long', 'Trà đào cam sả', 'Trà vải', 'Trà dâu', 'Trà chanh', 'Nước sen dừa', 'Nước dừa tắc', 'Nước cam', 'Nước ép dưa hấu', 'Nước ép táo', 'Sữa tươi trân châu đường đen', 'Cacao đá', 'Matcha latte', 'Cà phê sữa', 'Nước suối'] },
@@ -181,8 +187,15 @@ let livekitRoom;
 let activeCallRole;
 let activeCallType = 'video';
 let pendingIncomingCall = null;
-let faceLandmarkerPromise;
 let activeFilterPipeline;
+let pipelineStart = null;
+let pipelineGeneration = 0;
+let callJoinInProgress = false;
+const callFilterTrays = new Map();
+const dismissedCallIds = new Set();
+let callDeclinedAt = 0;
+const CALL_RING_TIMEOUT_MS = 45000;
+const CALL_REMOTE_LEAVE_GRACE_MS = 8000;
 let incomingAlertTimer;
 let incomingAudioContext;
 let incomingAlertRole;
@@ -190,24 +203,6 @@ let karaokeNextTrackTimer = 0;
 let karaokeLyricsFollowPaused = false;
 let karaokeLyricsRafId = 0;
 const callUiStates = new Map();
-
-const CALL_BACKGROUND_PRESETS = [
-  { id: 'none', label: 'Gốc', emoji: '◌', background: 'transparent' },
-  { id: 'sunset', label: 'Hoàng hôn', emoji: '🌅', background: 'linear-gradient(145deg, #ff9a9e, #fad0c4 52%, #fbc2eb)' },
-  { id: 'ocean', label: 'Đại dương', emoji: '🌊', background: 'linear-gradient(145deg, #0f4c75, #3282b8 52%, #bbe1fa)' },
-  { id: 'aurora', label: 'Cực quang', emoji: '🌌', background: 'linear-gradient(145deg, #141e30, #243b55 48%, #7f53ac)' },
-  { id: 'hearts', label: 'Tim hồng', emoji: '💗', background: 'radial-gradient(circle at 20% 20%, #ffb6d9 0 4%, transparent 5%), radial-gradient(circle at 80% 35%, #ffd0e6 0 5%, transparent 6%), linear-gradient(145deg, #7f1d5a, #e83e8c)' },
-  { id: 'lavender', label: 'Lavender', emoji: '🪻', background: 'linear-gradient(145deg, #654ea3, #eaafc8)' }
-];
-
-const CALL_COLOR_PRESETS = [
-  { id: 'none', label: 'Gốc', emoji: '◌', filter: 'none' },
-  { id: 'dreamy', label: 'Dreamy', emoji: '✨', filter: 'saturate(1.15) brightness(1.08) contrast(.94)' },
-  { id: 'warm', label: 'Ấm áp', emoji: '☀️', filter: 'sepia(.18) saturate(1.22) brightness(1.04)' },
-  { id: 'cool', label: 'Băng tuyết', emoji: '❄️', filter: 'hue-rotate(155deg) saturate(.86) brightness(1.08)' },
-  { id: 'pink', label: 'Hồng xinh', emoji: '🌸', filter: 'hue-rotate(315deg) saturate(1.32) brightness(1.05)' },
-  { id: 'mono', label: 'Đen trắng', emoji: '◐', filter: 'grayscale(1) contrast(1.08)' }
-];
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -530,6 +525,7 @@ function setKaraokeAudioVolume(value) {
 
 function resetKaraokeAudio(message = '', status = 'idle') {
   stopKaraokeLyricsFrameLoop();
+  karaokeLyricPainter.clear();
   const previous = state.karaokeAudio;
   previous.requestId += 1;
   previous.controller?.abort();
@@ -629,6 +625,50 @@ async function prepareKaraokeAudio(songId) {
   renderKaraokeAudioControls();
 }
 
+async function downloadKaraokeAudio(songId) {
+  const response = await requestKaraokeAudioUrl(songId);
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload.songId !== songId || typeof payload.audioUrl !== 'string') {
+    throw new Error(payload.error || 'Chưa tải được audio để lưu offline.');
+  }
+  const audioUrl = new URL(payload.audioUrl, window.location.origin);
+  if (audioUrl.origin !== window.location.origin || audioUrl.protocol !== window.location.protocol) {
+    throw new Error('Đường dẫn audio không an toàn; đã dừng tải.');
+  }
+  const audioResponse = await fetch(audioUrl.href, { cache: 'no-store' });
+  if (!audioResponse.ok) throw new Error('Không tải được file nhạc. Hãy thử lại khi mạng ổn định.');
+  const blob = await audioResponse.blob();
+  if (!blob.size || !blob.type.startsWith('audio/')) throw new Error('File tải về không phải audio hợp lệ.');
+  return {
+    songId,
+    blob,
+    title: UNIQUE_KARAOKE_SONGS.find((song) => song.songId === songId)?.title || songId,
+    mimeType: blob.type,
+    durationSeconds: Number(payload.durationSeconds) || null,
+    savedAt: new Date().toISOString()
+  };
+}
+
+/**
+ * Bản lưu offline có thể là bản cũ (file trên máy chủ đã thay, đoạn dạo khác) nên lời không khớp: tải lại bản mới.
+ * Ghi đè chỉ khi tải xong, không tải được thì bản cũ vẫn còn.
+ */
+async function refreshStaleOfflineAudio(songId) {
+  if (!state.karaokeAudio.entry?.offline || !navigator.onLine || staleOfflineRefreshed.has(songId)) return;
+  staleOfflineRefreshed.add(songId);
+  try {
+    await putOfflineAudio(await downloadKaraokeAudio(songId));
+    if (state.karaokeLyricsModal.songId !== songId) return;
+    const audio = $('#karaokeAudioElement');
+    const wasPlaying = Boolean(audio && !audio.paused);
+    prepareKaraokeAudio(songId);
+    state.karaokeAudio.playWhenReady = wasPlaying;
+    showToast('Bản nhạc đã lưu là bản cũ, đã tải lại bản mới.');
+  } catch (error) {
+    console.warn('Chưa cập nhật được bản nhạc offline:', error);
+  }
+}
+
 async function saveCurrentKaraokeAudioOffline() {
   const audioState = state.karaokeAudio;
   const songId = audioState.songId;
@@ -644,27 +684,7 @@ async function saveCurrentKaraokeAudioOffline() {
       showToast('Đã xóa bản nhạc offline khỏi thiết bị.');
       return;
     }
-    const response = await requestKaraokeAudioUrl(songId);
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || payload.songId !== songId || typeof payload.audioUrl !== 'string') {
-      throw new Error(payload.error || 'Chưa tải được audio để lưu offline.');
-    }
-    const audioUrl = new URL(payload.audioUrl, window.location.origin);
-    if (audioUrl.origin !== window.location.origin || audioUrl.protocol !== window.location.protocol) {
-      throw new Error('Đường dẫn audio không an toàn; đã dừng tải.');
-    }
-    const audioResponse = await fetch(audioUrl.href, { cache: 'no-store' });
-    if (!audioResponse.ok) throw new Error('Không tải được file nhạc. Hãy thử lại khi mạng ổn định.');
-    const blob = await audioResponse.blob();
-    if (!blob.size || !blob.type.startsWith('audio/')) throw new Error('File tải về không phải audio hợp lệ.');
-    await putOfflineAudio({
-      songId,
-      blob,
-      title: currentKaraokeLyricsSong()?.title || songId,
-      mimeType: blob.type,
-      durationSeconds: Number(payload.durationSeconds) || null,
-      savedAt: new Date().toISOString()
-    });
+    await putOfflineAudio(await downloadKaraokeAudio(songId));
     if (state.karaokeAudio.songId === songId) audioState.offlineSaved = true;
     state.offlineAudioSongIds.add(songId);
     renderKaraoke();
@@ -684,6 +704,26 @@ const karaokeSyncPayloads = new Map(); // songId -> payload đã kiểm tra | nu
 const karaokeSyncRequests = new Map();
 let karaokeSyncRows = new Map(); // chỉ số dòng hiển thị -> phần tử hàng
 let karaokeSyncAppliedDone = -1;
+const karaokeLyricPainter = createLyricPainter();
+const LYRIC_OFFSET_STORAGE_KEY = 'lichptv-karaoke-offset'; // dùng chung với phòng karaoke
+let karaokeLyricOffset = 0; // giây; dương là chữ chạy trễ lại
+const staleOfflineRefreshed = new Set();
+
+function readKaraokeLyricOffset() {
+  try { return clampOffset(window.localStorage.getItem(LYRIC_OFFSET_STORAGE_KEY)); } catch { return 0; }
+}
+
+function renderKaraokeLyricOffset() {
+  const label = $('#karaokeLyricOffsetLabel');
+  if (label) label.textContent = offsetLabel(karaokeLyricOffset);
+}
+
+function setKaraokeLyricOffset(value) {
+  karaokeLyricOffset = clampOffset(value);
+  try { window.localStorage.setItem(LYRIC_OFFSET_STORAGE_KEY, String(karaokeLyricOffset)); } catch { /* Chỉ giữ trong lần này. */ }
+  renderKaraokeLyricOffset();
+  updateKaraokeSyncedLyrics();
+}
 
 function ensureKaraokeSyncPayload(songId) {
   if (!songId || karaokeSyncPayloads.has(songId) || karaokeSyncRequests.has(songId)) return;
@@ -729,7 +769,10 @@ function computeKaraokeSync() {
   if (!payload) return setState('none');
   const audioReady = state.karaokeAudio.songId === session.songId && audio && Number.isFinite(audio.duration) && audio.duration > 0;
   if (!audioReady) return setState('loading');
-  if (!audioDurationMatches(payload.audioDuration, audio.duration)) return setState('audio-mismatch');
+  if (!audioDurationMatches(payload.audioDuration, audio.duration)) {
+    refreshStaleOfflineAudio(session.songId);
+    return setState('audio-mismatch');
+  }
   const lines = mapSyncToDisplay(payload.lines, karaokeStaticLyricsLines(session));
   return lines ? setState('ready', lines) : setState('text-mismatch');
 }
@@ -760,11 +803,22 @@ function updateKaraokeSyncedLyrics({ refreshRows = false } = {}) {
   const usable = sync?.state === 'ready' && audio && audioState.songId === session.songId
     && audio.currentSrc && audioState.status !== 'error';
   if (!usable) {
+    karaokeLyricPainter.clear();
     if (audioState.activeLineIndex !== -1 || karaokeSyncAppliedDone !== -1 || refreshRows) clearKaraokeSyncHighlight();
     return;
   }
-  const { current, done } = syncPosition(sync.lines, audio.currentTime);
-  if (!refreshRows && current === audioState.activeLineIndex && done === karaokeSyncAppliedDone) return;
+  const time = audio.currentTime - karaokeLyricOffset; // chỗ người nghe đang thực sự nghe thấy
+  const { current, done } = syncPosition(sync.lines, time);
+  if (refreshRows || current !== audioState.activeLineIndex || done !== karaokeSyncAppliedDone) {
+    applyKaraokeLineClasses(sync, current, done);
+  }
+  // Chữ sáng dần và ba chấm đoạn dạo phải vẽ lại mỗi khung hình.
+  const gap = karaokeLyricPainter.paint({ lines: sync.lines, rows: karaokeSyncRows, time, current });
+  if (gap && !karaokeLyricsFollowPaused) scrollKaraokeLineIntoView(gap);
+}
+
+function applyKaraokeLineClasses(sync, current, done) {
+  const audioState = state.karaokeAudio;
   clearKaraokeSyncHighlight();
   sync.lines.forEach((line, position) => {
     const row = karaokeSyncRows.get(line.index);
@@ -977,7 +1031,8 @@ function renderKaraokeLyricsLines() {
   if (!view) return;
   const lines = karaokeStaticLyricsLines(session);
   const languageMarkers = new Map();
-  if (session.songId === 'hanh-phuc-moi' && lines.length) {
+  // Nhãn tiếng Hàn chỉ đúng với bản lời cũ mở đầu bằng phiên âm; lời tiếng Việt thì không gắn.
+  if (session.songId === 'hanh-phuc-moi' && /^\s*sigan-i\b/i.test(lines[0] || '')) {
     languageMarkers.set(0, 'Tiếng Hàn · phiên âm Latin');
     const vietnameseStart = lines.findIndex((line, index) => index > 0 && /^nhưng giờ đây\b/i.test(line.trim()));
     if (vietnameseStart > 0) languageMarkers.set(vietnameseStart, 'Tiếng Việt');
@@ -994,7 +1049,7 @@ function renderKaraokeLyricsLines() {
     }
     const hidden = session.studyMode && session.hiddenLines.has(index);
     const important = session.importantLines.has(index);
-    const lineContent = escapeHtml(line);
+    const lineContent = lineWordsHtml(line, escapeHtml);
     return `
       ${languageMarker}<div class="lyrics-line-row${important ? ' is-important' : ''}">
         <button class="lyrics-line${hidden ? ' is-hidden' : ''}" type="button" data-lyrics-line="${index}" aria-label="${hidden ? 'Hiện dòng lời bài hát' : escapeHtml(line)}">
@@ -1073,7 +1128,7 @@ function renderKaraokeLyricsModal() {
     fullscreenToggle.setAttribute('aria-pressed', String(session.fullscreen));
   }
 
-  const hasLanguageNote = session.songId === 'hanh-phuc-moi' && hasLyrics && !session.editing;
+  const hasLanguageNote = session.songId === 'hanh-phuc-moi' && hasLyrics && !session.editing && /^\s*sigan-i\b/i.test(session.text);
   if (session.loading) status.textContent = 'Đang tải lời bài hát…';
   else if (session.error) status.textContent = 'Không đọc được file lời bài hát';
   else if (!hasLyrics) status.textContent = 'Bài hát này chưa có lời';
@@ -1176,6 +1231,26 @@ function karaokeQueueForSong(songId) {
   return songs.map((song) => song.songId);
 }
 
+/**
+ * File lời đi kèm app là bản được canh theo nhạc. Bản nhớ trên máy (hoặc từ máy chủ) có thể là lời cũ hay sai bài,
+ * nên mỗi lần mở đều đối chiếu lại; lời do người dùng tự sửa thì giữ nguyên. Mất mạng thì dùng bản đang có.
+ */
+async function refreshLyricsFromAppFile(song, requestId) {
+  const session = state.karaokeLyricsModal;
+  if (['user-input', 'user-lrc'].includes(session.source)) return; // lời người dùng tự dán thì giữ nguyên
+  try {
+    const response = await fetch(`${KARAOKE_LYRICS_DIR}${encodeURIComponent(song.songId)}.txt`, { cache: 'no-store' });
+    if (!response.ok || /text\/html/i.test(response.headers.get('content-type') || '')) return;
+    const text = await response.text();
+    if (!text.trim() || session.requestId !== requestId || session.editing) return;
+    if (karaokeStaticLyricsText({ text }) === karaokeStaticLyricsText(session)) return;
+    Object.assign(session, { text, syncedLyrics: '', wordSyncLines: [], source: 'public-file', sourceName: '' });
+    state.karaokeLyrics[song.songId] = { text, source: 'public-file', updatedAt: new Date().toISOString() };
+    saveKaraokeLyrics();
+    renderKaraokeLyricsModal();
+  } catch { /* Giữ lời đang hiển thị. */ }
+}
+
 async function openKaraokeLyrics(songId, { continueQueue = false, play = false } = {}) {
   const modal = $('#karaokeLyricsModal');
   const song = UNIQUE_KARAOKE_SONGS.find((item) => item.songId === songId);
@@ -1190,6 +1265,8 @@ async function openKaraokeLyrics(songId, { continueQueue = false, play = false }
   const session = state.karaokeLyricsModal;
   karaokeLyricsFollowPaused = false;
   $('#karaokeLyricsFollow')?.setAttribute('hidden', '');
+  karaokeLyricOffset = readKaraokeLyricOffset(); // có thể vừa chỉnh trong phòng karaoke
+  renderKaraokeLyricOffset();
   const stored = karaokeLyricsForSong(song);
   const savedUi = lyricsUiForSong(song.songId);
   const requestId = `${song.songId}:${Date.now()}`;
@@ -1224,6 +1301,7 @@ async function openKaraokeLyrics(songId, { continueQueue = false, play = false }
     .then((metadata) => { if (metadata?.ok && session.requestId === requestId) { session.metadata = metadata; renderKaraokeLyricsModal(); } })
     .catch(() => {});
   if (stored?.text) {
+    await refreshLyricsFromAppFile(song, requestId);
     return;
   }
   const serverLyrics = await fetchStoredKaraokeLyrics(song);
@@ -1239,6 +1317,7 @@ async function openKaraokeLyrics(songId, { continueQueue = false, play = false }
     session.loading = false;
     session.error = false;
     renderKaraokeLyricsModal();
+    await refreshLyricsFromAppFile(song, requestId);
     return;
   }
   try {
@@ -1644,6 +1723,9 @@ function bindKaraoke() {
     button.addEventListener('click', () => karaokeRoom.open());
   });
   $('#karaokeRoomFromPlayer')?.addEventListener('click', () => karaokeRoom.open(state.karaokeLyricsModal.songId || ''));
+  $('#karaokeLyricEarlier')?.addEventListener('click', () => setKaraokeLyricOffset(karaokeLyricOffset - OFFSET_STEP_SECONDS));
+  $('#karaokeLyricLater')?.addEventListener('click', () => setKaraokeLyricOffset(karaokeLyricOffset + OFFSET_STEP_SECONDS));
+  $('#karaokeLyricOffsetReset')?.addEventListener('click', () => setKaraokeLyricOffset(0));
   $('#karaokeLyricsFollow')?.addEventListener('click', () => {
     karaokeLyricsFollowPaused = false;
     $('#karaokeLyricsFollow').hidden = true;
@@ -1672,7 +1754,7 @@ function bindKaraoke() {
       if (Number.isFinite(lineTime) && audio && state.karaokeAudio.songId === state.karaokeLyricsModal.songId && Number.isFinite(audio.duration)) {
         karaokeLyricsFollowPaused = false;
         $('#karaokeLyricsFollow').hidden = true;
-        audio.currentTime = Math.min(lineTime, audio.duration);
+        audio.currentTime = Math.min(seekTimeForLine(lineTime, karaokeLyricOffset), audio.duration);
         if (audio.paused) audio.play().catch(() => {});
         updateKaraokeSyncedLyrics();
         renderKaraokeAudioControls();
@@ -1928,9 +2010,11 @@ function renderChatMessages(messages, selector, viewerRole) {
 }
 
 function handleAdminSessionExpired() {
+  closeLiveFeatures();
   localStorage.removeItem(ADMIN_TOKEN_KEY);
   state.authenticatedRole = null;
   stopChatPolling();
+  startCoupleWidgets(null);
   $('#adminScreen').hidden = true;
   $('#appShell').hidden = true;
   $('#loginScreen').hidden = false;
@@ -1945,6 +2029,7 @@ async function loadChatMessages(viewerRole = 'vy', silent = false) {
   const token = sessionToken(viewerRole);
   if (!token) return;
   state.chatLoading = true;
+  const requestedAt = Date.now();
   const status = viewerRole === 'admin' ? $('#adminChatStatus') : $('#chatStatus');
   try {
     const headers = sessionHeaders(viewerRole);
@@ -1956,6 +2041,7 @@ async function loadChatMessages(viewerRole = 'vy', silent = false) {
     }
     if (!response.ok) throw new Error(data.error || 'Chưa tải được tin nhắn.');
     renderChatMessages(data.messages || [], viewerRole === 'admin' ? '#adminChatMessages' : '#chatMessages', viewerRole);
+    if ('call' in data) handleRemoteCallState(viewerRole, data.call, requestedAt);
     if (status && !silent) status.textContent = '';
   } catch (error) {
     if (status && !silent) status.textContent = error.message;
@@ -1993,6 +2079,7 @@ async function sendChatMessage(senderRole = 'vy') {
     if (imageInput) imageInput.value = '';
     clearChatImagePreview(senderRole);
     status.textContent = senderRole === 'admin' ? 'Đã gửi cho Vy 💌' : 'Đã gửi cho anh 💌';
+    if (data.notified === 0) status.textContent += ` (máy ${partnerName(senderRole)} chưa bật thông báo)`;
     await loadChatMessages(senderRole);
   } catch (error) {
     status.textContent = error.message;
@@ -2095,7 +2182,6 @@ function callElements(role) {
     filters: $(admin ? '#adminCallFilters' : '#callFilters'),
     filterToggle: $(admin ? '#toggleAdminCallFilters' : '#toggleCallFilters'),
     shortcuts: $(admin ? '#adminCallShortcuts' : '#callShortcuts'),
-    toolSheet: $(admin ? '#adminCallToolSheet' : '#callToolSheet'),
     waiting: $(admin ? '#adminCallWaiting' : '#callWaiting'),
     waitingTitle: $(admin ? '#adminCallWaitingTitle' : '#callWaitingTitle'),
     waitingStatus: $(admin ? '#adminCallWaitingStatus' : '#callWaitingStatus'),
@@ -2126,6 +2212,7 @@ function ensureCallExperience(role) {
     waiting.id = admin ? 'adminCallWaiting' : 'callWaiting';
     waiting.className = 'call-waiting-hero';
     waiting.innerHTML = `<div class="call-waiting-avatar"><img src="${AVATAR_IMAGE_URL}" alt="" /></div><h3 id="${admin ? 'adminCallWaitingTitle' : 'callWaitingTitle'}">${admin ? 'Vy' : 'Anh'}</h3><p id="${admin ? 'adminCallWaitingStatus' : 'callWaitingStatus'}">Đang gọi…</p>`;
+    useAvatarFallback(waiting.querySelector('img'));
     elements.section.insertBefore(waiting, elements.incoming);
   }
   if (!elements.timer) {
@@ -2158,13 +2245,13 @@ function ensureCallExperience(role) {
     ].map(([id, icon, label]) => `<button type="button" class="call-shortcut" data-call-tool="${id}"><span>${icon}</span>${label}</button>`).join('');
     elements.stage.insertBefore(shortcuts, elements.stage.querySelector('.call-controls'));
   }
-  if (!elements.toolSheet) {
-    const sheet = document.createElement('div');
-    sheet.id = admin ? 'adminCallToolSheet' : 'callToolSheet';
-    sheet.className = 'call-tool-sheet';
-    sheet.hidden = true;
-    sheet.innerHTML = '<div class="call-sheet-grabber" aria-hidden="true"></div><div class="call-sheet-header"><strong data-call-sheet-title>Chọn công cụ</strong><button type="button" class="call-sheet-close" data-call-sheet-close aria-label="Đóng bảng công cụ">×</button></div><div class="call-sheet-items" data-call-sheet-items></div>';
-    elements.stage.appendChild(sheet);
+  if (elements.filters && !callFilterTrays.has(role)) {
+    const tray = createFilterTray(elements.filters, {
+      onSelect: ({ type, id }) => applyCallEffect(role, type, id),
+      onClose: () => toggleCallFilters(role, false)
+    });
+    tray.render();
+    callFilterTrays.set(role, tray);
   }
   if (!elements.miniChat) {
     const miniChat = document.createElement('div');
@@ -2179,6 +2266,7 @@ function ensureCallExperience(role) {
   if (incomingAvatar && !incomingAvatar.dataset.enhanced) {
     incomingAvatar.dataset.enhanced = 'true';
     incomingAvatar.innerHTML = `<img src="${AVATAR_IMAGE_URL}" alt="" />`;
+    useAvatarFallback(incomingAvatar.querySelector('img'));
   }
   const incomingActions = refreshed.incoming?.querySelector('.call-incoming-actions');
   if (incomingActions && !incomingActions.querySelector('[data-call-message]')) {
@@ -2197,16 +2285,11 @@ function ensureCallExperience(role) {
     remindButton.dataset.callRemind = role;
     remindButton.textContent = 'Nhắc tôi sau';
     incomingActions.appendChild(remindButton);
-    remindButton.addEventListener('click', () => {
-      stopIncomingCallAlert();
-      sendCallHistoryMessage(role, 'missed').catch(() => {});
-      closeCallOverlay(role);
-    });
+    remindButton.addEventListener('click', () => declineIncomingCall(role, 'busy'));
   }
   if (!refreshed.shortcuts.dataset.bound) {
     refreshed.shortcuts.dataset.bound = 'true';
     refreshed.shortcuts.querySelectorAll('[data-call-tool]').forEach((button) => button.addEventListener('click', () => setCallTool(role, button.dataset.callTool)));
-    refreshed.toolSheet.querySelector('[data-call-sheet-close]')?.addEventListener('click', () => closeCallToolSheet(role));
     refreshed.lobby.querySelector('[data-call-lobby-cancel]')?.addEventListener('click', () => closeCallOverlay(role));
     refreshed.lobby.querySelector('[data-call-lobby-video]')?.addEventListener('click', () => joinLiveKitCall(role, true, 'video'));
     refreshed.lobby.querySelector('[data-call-lobby-voice]')?.addEventListener('click', () => joinLiveKitCall(role, true, 'voice'));
@@ -2268,6 +2351,14 @@ function ensureExtraCallButtons(role) {
   const speaker = create(role === 'admin' ? 'adminCallSpeaker' : 'callSpeaker', 'callSpeaker', 'Bật hoặc tắt loa', '🔊');
   const layout = create(role === 'admin' ? 'adminCallLayout' : 'callLayout', 'callLayout', 'Đổi bố cục video', '▦', speaker);
   const chat = create(role === 'admin' ? 'adminCallMiniChatToggle' : 'callMiniChatToggle', 'callMiniChatToggle', 'Mở chat mini', '💬', layout);
+  const react = create(role === 'admin' ? 'adminCallReact' : 'callReact', 'callReact', 'Thả cảm xúc', '💗', chat);
+  // Thanh cảm xúc nằm trong hàng nút (cuộn ngang) sẽ bị cắt, nên đưa ra nổi phía trên.
+  const tray = controls.querySelector('.call-reaction-tray');
+  if (tray) {
+    tray.hidden = true;
+    elements.stage.appendChild(tray);
+  }
+  if (!react.dataset.bound) { react.dataset.bound = 'true'; react.addEventListener('click', () => toggleCallReactions(role)); }
   if (!speaker.dataset.bound) { speaker.dataset.bound = 'true'; speaker.addEventListener('click', () => toggleCallSpeaker(role)); }
   if (!layout.dataset.bound) { layout.dataset.bound = 'true'; layout.addEventListener('click', () => toggleCallLayout(role)); }
   if (!chat.dataset.bound) { chat.dataset.bound = 'true'; chat.addEventListener('click', () => toggleMiniCallChat(role)); }
@@ -2348,6 +2439,10 @@ function bindCallSurfaceInteractions(role) {
     }
     if (getCallUiState(role).status === 'connected') showCallControls(role, getCallUiState(role).controlsHidden);
   });
+  // Đang bấm/kéo hàng nút thì tính giờ tự ẩn lại từ đầu, không biến mất ngay dưới ngón tay.
+  elements.stage.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('.call-controls, .call-shortcuts, .call-reaction-tray')) showCallControls(role, true);
+  });
   elements.videos.addEventListener('pointerdown', (event) => {
     const tile = event.target.closest('.call-tile.is-local-preview');
     if (!tile || !elements.videos.classList.contains('has-remote')) return;
@@ -2383,102 +2478,69 @@ function bindCallSurfaceInteractions(role) {
 
 function closeCallPanels(role) {
   const elements = callElements(role);
-  const panels = [elements.filters, elements.toolSheet, elements.miniChat];
-  const wasOpen = panels.some((panel) => panel && !panel.hidden);
-  if (elements.filters) {
-    elements.filters.hidden = true;
-    elements.filters.style.display = 'none';
-    elements.filters.classList.remove('is-open');
-  }
-  if (elements.toolSheet) elements.toolSheet.hidden = true;
+  const reactions = elements.stage?.querySelector('.call-reaction-tray');
+  const wasOpen = [elements.filters, elements.miniChat, reactions].some((panel) => panel && !panel.hidden);
+  toggleCallFilters(role, false);
+  toggleCallReactions(role, false);
   if (elements.miniChat) elements.miniChat.hidden = true;
-  elements.shortcuts?.querySelectorAll('[data-call-tool]').forEach((button) => button.classList.remove('active'));
-  elements.filterToggle?.setAttribute('aria-expanded', 'false');
   return wasOpen;
 }
 
-function closeCallToolSheet(role) {
-  const elements = ensureCallExperience(role);
-  if (!elements.toolSheet) return;
-  elements.toolSheet.hidden = true;
-  elements.shortcuts?.querySelectorAll('[data-call-tool]').forEach((button) => button.classList.remove('active'));
+function toggleCallReactions(role, forceOpen = null) {
+  const { stage } = callElements(role);
+  const tray = stage?.querySelector('.call-reaction-tray');
+  if (!tray) return;
+  const open = forceOpen === null ? tray.hidden : forceOpen;
+  tray.hidden = !open;
+  stage.querySelector('[data-call-react]')?.setAttribute('aria-expanded', String(open));
 }
 
-function renderCallToolSheet(role, type) {
-  const elements = ensureCallExperience(role);
-  if (!elements.toolSheet) return;
-  const presets = type === 'background' ? CALL_BACKGROUND_PRESETS : CALL_COLOR_PRESETS;
-  const title = type === 'background' ? 'Chọn phông nền' : 'Bộ lọc màu';
-  const active = activeFilterPipeline?.role === role
-    ? (type === 'background' ? (activeFilterPipeline.backgroundPreset || 'none') : (activeFilterPipeline.colorFilter || 'none'))
-    : 'none';
-  elements.toolSheet.querySelector('[data-call-sheet-title]').textContent = title;
-  elements.toolSheet.querySelector('[data-call-sheet-items]').innerHTML = presets.map((preset) => `<button type="button" class="call-sheet-item${preset.id === active ? ' active' : ''}" data-call-sheet-type="${type}" data-call-sheet-value="${preset.id}"><span class="call-sheet-preview" style="${type === 'background' ? `background:${preset.background}` : ''}">${preset.emoji}</span><b>${preset.label}</b></button>`).join('');
-  elements.toolSheet.querySelectorAll('[data-call-sheet-value]').forEach((button) => button.addEventListener('click', () => {
-    if (type === 'background') applyCallBackground(role, button.dataset.callSheetValue);
-    else applyCallColor(role, button.dataset.callSheetValue);
-    renderCallToolSheet(role, type);
-  }));
-  elements.toolSheet.hidden = false;
+function openFilterTray(role, tab) {
+  callFilterTrays.get(role)?.openTab(tab);
+  toggleCallFilters(role, true);
 }
 
 function setCallTool(role, tool) {
   const elements = ensureCallExperience(role);
   elements.shortcuts?.querySelectorAll('[data-call-tool]').forEach((button) => button.classList.toggle('active', button.dataset.callTool === tool));
-  if (tool === 'effects') {
-    closeCallToolSheet(role);
-    toggleCallFilters(role, true);
-    elements.shortcuts?.querySelector('[data-call-tool="effects"]')?.classList.add('active');
-    return;
-  }
-  if (tool === 'background' || tool === 'color') {
-    elements.filters.hidden = true;
-    elements.filters.style.display = 'none';
-    renderCallToolSheet(role, tool);
-    return;
-  }
-  closeCallToolSheet(role);
+  if (tool === 'effects') return openFilterTray(role, 'pet');
+  if (tool === 'background' || tool === 'color') return openFilterTray(role, tool === 'color' ? 'look' : 'background');
   const pipeline = activeFilterPipeline?.role === role ? activeFilterPipeline : null;
-  if (tool === 'blur') {
-    if (!pipeline) return setCallStatus(role, 'Camera chưa sẵn sàng để làm mờ nha.');
-    setCallVideoSource(role, true).catch(() => {});
-    pipeline.backgroundMode = pipeline.backgroundMode === 'blur' ? 'none' : 'blur';
-    elements.stage.classList.toggle('is-ios-effect-fallback', pipeline.backgroundMode === 'blur' && !isCanvasCallTrackReliable());
-    elements.stage.classList.toggle('is-background-blurred', pipeline.backgroundMode === 'blur');
-    setCallStatus(role, pipeline.backgroundMode === 'blur' ? 'Đã bật làm mờ phông nền.' : 'Đã tắt làm mờ phông nền.');
-  } else if (tool === 'edit') {
-    if (!pipeline) return setCallStatus(role, 'Camera chưa sẵn sàng để chỉnh sửa nha.');
-    setCallVideoSource(role, true).catch(() => {});
-    pipeline.editEnabled = !pipeline.editEnabled;
-    elements.stage.classList.toggle('is-ios-effect-fallback', pipeline.editEnabled && !isCanvasCallTrackReliable());
-    elements.stage.classList.toggle('is-edited', pipeline.editEnabled);
-    setCallStatus(role, pipeline.editEnabled ? 'Đã bật chỉnh sửa hình ảnh.' : 'Đã tắt chỉnh sửa hình ảnh.');
+  if (!pipeline) return setCallStatus(role, 'Camera chưa sẵn sàng nha.');
+  if (tool === 'blur') applyCallEffect(role, 'background', pipeline.engine.background === 'blur' ? 'none' : 'blur');
+  else if (tool === 'edit') applyCallEffect(role, 'look', pipeline.engine.look === 'smooth' ? 'none' : 'smooth');
+}
+
+async function applyCallEffect(role, type, id) {
+  const pipeline = activeFilterPipeline?.role === role ? activeFilterPipeline : null;
+  if (!pipeline) return setCallStatus(role, 'Camera chưa sẵn sàng nha.');
+  callFilterTrays.get(role)?.setActive({ [type]: id });
+  const { engine } = pipeline;
+  try {
+    if (type === 'look') engine.setLook(id);
+    else {
+      const loading = type === 'filter' ? engine.setFilter(id) : engine.setBackground(id);
+      if (!engine.ready) setCallStatus(role, 'Đang tải bộ nhận diện khuôn mặt…');
+      await loading;
+    }
+    if (activeFilterPipeline !== pipeline) return;
+    if (id !== 'none' && !pipeline.sendsFilters) setCallStatus(role, 'Máy này chưa gửi được filter sang người kia, chỉ mình thấy thôi nha.');
+    else if (type === 'filter') refreshCallFilterHint(role);
+    else setCallStatus(role, id === 'none' ? 'Đã tắt hiệu ứng.' : 'Đã bật hiệu ứng ✨');
+  } catch (error) {
+    console.warn('Không tải được filter:', error.message);
+    setCallStatus(role, 'Chưa tải được filter, kiểm tra mạng rồi chọn lại nha.');
   }
 }
 
-function applyCallBackground(role, presetId) {
-  const preset = CALL_BACKGROUND_PRESETS.find((item) => item.id === presetId) || CALL_BACKGROUND_PRESETS[0];
+function refreshCallFilterHint(role) {
+  // Đang nối máy hoặc đổ chuông thì giữ dòng trạng thái cuộc gọi, không đè bằng gợi ý filter.
+  if (callJoinInProgress || (livekitRoom && !livekitRoom.remoteParticipants.size)) return;
   const pipeline = activeFilterPipeline?.role === role ? activeFilterPipeline : null;
-  if (!pipeline) return setCallStatus(role, 'Camera chưa sẵn sàng để đổi phông nền nha.');
-  setCallVideoSource(role, true).catch(() => {});
-  pipeline.backgroundPreset = preset.id;
-  pipeline.backgroundMode = preset.id === 'none' ? 'none' : 'replace';
-  const elements = callElements(role);
-  elements.stage.dataset.background = preset.id;
-  elements.stage.classList.toggle('is-ios-effect-fallback', preset.id !== 'none' && !isCanvasCallTrackReliable());
-  setCallStatus(role, preset.id === 'none' ? 'Đã dùng phông nền gốc.' : `Đã chọn phông nền ${preset.label}.`);
-}
-
-function applyCallColor(role, presetId) {
-  const preset = CALL_COLOR_PRESETS.find((item) => item.id === presetId) || CALL_COLOR_PRESETS[0];
-  const pipeline = activeFilterPipeline?.role === role ? activeFilterPipeline : null;
-  if (!pipeline) return setCallStatus(role, 'Camera chưa sẵn sàng để đổi màu nha.');
-  setCallVideoSource(role, true).catch(() => {});
-  pipeline.colorFilter = preset.id;
-  const elements = callElements(role);
-  elements.stage.dataset.color = preset.id;
-  elements.stage.classList.toggle('is-ios-effect-fallback', preset.id !== 'none' && !isCanvasCallTrackReliable());
-  setCallStatus(role, preset.id === 'none' ? 'Đã dùng màu gốc.' : `Đã chọn bộ lọc màu ${preset.label}.`);
+  if (!pipeline?.engine.ready || pipeline.engine.filter === 'none') return;
+  const filter = FILTER_BY_ID.get(pipeline.engine.filter);
+  if (!pipeline.engine.faceCount) setCallStatus(role, 'Đưa khuôn mặt vào khung hình nha 🙂');
+  else setCallStatus(role, filter?.hint || `Đang dùng filter ${filter?.label} ✨`);
 }
 
 function updateCallLobbyPermissions(role) {
@@ -2488,14 +2550,19 @@ function updateCallLobbyPermissions(role) {
   const micTrack = pipeline?.sourceStream?.getAudioTracks?.()[0];
   const cameraLabel = elements.lobby?.querySelector('[data-call-permission="camera"]');
   const micLabel = elements.lobby?.querySelector('[data-call-permission="microphone"]');
-  if (cameraLabel) cameraLabel.textContent = cameraTrack ? (cameraTrack.enabled ? 'Camera đã sẵn sàng' : 'Camera đang tắt') : 'Camera chưa được cấp quyền';
-  if (micLabel) micLabel.textContent = micTrack ? (micTrack.enabled ? 'Micro đã sẵn sàng' : 'Micro đang tắt') : 'Micro chưa được cấp quyền';
+  // Gọi thoại không mở camera/micro trước, nên đừng báo là "chưa được cấp quyền".
+  const voice = !pipeline && getCallUiState(role).callType === 'voice';
+  if (cameraLabel) cameraLabel.textContent = voice ? 'Không dùng camera' : cameraTrack ? (pipeline.cameraOn ? 'Camera đã sẵn sàng' : 'Camera đang tắt') : 'Camera chưa được cấp quyền';
+  if (micLabel) micLabel.textContent = voice ? 'Micro bật khi gọi' : micTrack ? (micTrack.enabled ? 'Micro đã sẵn sàng' : 'Micro đang tắt') : 'Micro chưa được cấp quyền';
 }
 
 function setCallStatus(role, message) {
   const elements = callElements(role);
   if (elements.status) elements.status.textContent = message;
   if (elements.waitingStatus) elements.waitingStatus.textContent = message;
+  // Dòng trạng thái chung bị ẩn ở màn chuẩn bị gọi, nên hiện ngay trong khung (đang tải filter, chưa cấp quyền…).
+  const lobbyNote = elements.lobby && !elements.lobby.hidden ? elements.lobby.querySelector('[data-call-lobby-type]') : null;
+  if (lobbyNote) lobbyNote.textContent = message;
   updateCallLobbyPermissions(role);
 }
 
@@ -2545,6 +2612,9 @@ function setCallControls(role, connected) {
   const screenShare = ensureScreenShareButton(role);
   elements.stage.hidden = !connected;
   elements.waiting.hidden = connected && activeFilterPipeline?.role === role;
+  // Gọi thoại thì bỏ các nút chỉ dành cho video.
+  elements.section.classList.toggle('is-voice', activeCallType === 'voice');
+  if (elements.shortcuts) elements.shortcuts.hidden = activeCallType === 'voice';
   elements.incoming.hidden = true;
   elements.start.disabled = connected;
   elements.join.disabled = connected;
@@ -2552,42 +2622,52 @@ function setCallControls(role, connected) {
   elements.microphone.disabled = !connected;
   elements.filterToggle.disabled = !connected || activeCallType === 'voice';
   if (switchCamera) switchCamera.disabled = !connected || activeCallType === 'voice';
-  if (screenShare) screenShare.disabled = !connected || activeCallType === 'voice' || typeof navigator.mediaDevices?.getDisplayMedia !== 'function';
+  if (screenShare) {
+    const canShare = typeof navigator.mediaDevices?.getDisplayMedia === 'function';
+    screenShare.hidden = !canShare; // iPhone không chia sẻ màn hình được: ẩn cho gọn hàng nút
+    screenShare.disabled = !connected || activeCallType === 'voice' || !canShare;
+  }
   if (!connected && screenShare) {
     screenShare.classList.remove('is-active');
     screenShare.setAttribute('aria-pressed', 'false');
   }
   elements.filterToggle.setAttribute('aria-expanded', connected && !elements.filters.hidden ? 'true' : 'false');
-  if (connected && activeCallType === 'video') {
-    elements.filters.hidden = true;
-    elements.filters.style.display = 'none';
-    elements.filters.classList.remove('is-open');
-    elements.toolSheet.hidden = true;
-  }
+  if (connected && activeCallType === 'video') toggleCallFilters(role, false);
   elements.end.disabled = !connected;
+}
+
+// Ở màn chuẩn bị gọi, hàng nút hiệu ứng nằm trong khung chuẩn bị để không bị khung đó che mất.
+function placeCallShortcuts(role, inLobby) {
+  const { shortcuts, lobby, stage } = callElements(role);
+  if (!shortcuts || !lobby || !stage) return;
+  if (inLobby) lobby.querySelector('.call-lobby-buttons').before(shortcuts);
+  else stage.insertBefore(shortcuts, stage.querySelector('.call-controls'));
+  shortcuts.hidden = false;
 }
 
 function openCallOverlay(role) {
   const elements = ensureCallExperience(role);
   if (!elements.section) return;
+  // Có cuộc gọi (đến hoặc đi) thì dừng nhạc, karaoke đang phát.
+  document.querySelectorAll('audio[data-music]').forEach((music) => { if (!music.paused) music.pause(); });
+  placeCallShortcuts(role, false);
   setCallUiState(role, 'connecting');
   stopCallUiTimer(role);
+  clearCallWatchers(role);
   const uiState = getCallUiState(role);
-  uiState.historySent = false;
-  uiState.callType = 'video';
+  Object.assign(uiState, { historySent: false, callType: 'video', isCaller: false, remoteJoined: false, callId: null, outcome: null });
   if (uiState.idleTimer) window.clearTimeout(uiState.idleTimer);
   uiState.controlsHidden = false;
   elements.section.hidden = false;
-  elements.section.classList.remove('call-ui-idle');
+  // Gỡ trạng thái của màn trước: còn "is-lobby" thì CSS ẩn hết nút điều khiển (kể cả "Kết thúc") suốt cuộc gọi.
+  elements.section.classList.remove('call-ui-idle', 'is-lobby', 'is-ringing', 'is-reconnecting', 'is-voice');
   elements.lobby.hidden = true;
   elements.incoming.hidden = true;
   elements.stage.hidden = true;
   elements.waiting.hidden = false;
   elements.waitingStatus.textContent = 'Đang gọi…';
-  elements.filters.hidden = true;
-  elements.toolSheet.hidden = true;
+  closeCallPanels(role); // filter, cảm xúc, chat nhỏ còn mở từ cuộc gọi trước
   elements.videos.innerHTML = '';
-  setCallFilter(role, 'none');
 }
 
 async function openCallLobby(role, callType = 'video') {
@@ -2598,38 +2678,38 @@ async function openCallLobby(role, callType = 'video') {
   elements.waiting.hidden = true;
   elements.stage.hidden = callType !== 'video';
   elements.section.classList.add('is-lobby');
+  placeCallShortcuts(role, true);
+  elements.shortcuts.hidden = callType !== 'video';
   elements.lobby.querySelector('[data-call-lobby-type]').textContent = callType === 'voice' ? 'Chuẩn bị cuộc gọi thoại' : 'Chuẩn bị cuộc gọi video';
   elements.lobby.querySelector('[data-call-lobby-video]').hidden = callType === 'voice';
-  elements.lobby.querySelector('[data-call-lobby-camera]').disabled = callType === 'voice';
-  elements.lobby.querySelector('[data-call-lobby-switch]').disabled = callType === 'voice';
+  elements.lobby.querySelector('.call-lobby-actions').hidden = callType === 'voice';
   setCallUiState(role, 'connecting');
   getCallUiState(role).callType = callType;
   setCallStatus(role, callType === 'voice' ? 'Sẵn sàng gọi thoại.' : 'Đang xin quyền camera và microphone…');
   if (callType !== 'video') return;
-  if (activeFilterPipeline?.role !== role) {
-    try {
-      const pipeline = await startFaceFilterPipeline(role, { deferFaceModel: true });
-      if (activeFilterPipeline !== pipeline || elements.section.hidden || !elements.lobby || elements.lobby.hidden) {
-        if (activeFilterPipeline === pipeline) stopFaceFilterPipeline();
-        return;
-      }
-      elements.videos.innerHTML = '';
-      attachCallTrack(role, pipeline.localVideoTrack, { identity: role === 'admin' ? 'anh' : 'vy', name: role === 'admin' ? 'Anh' : 'Vy' });
-      updateCallLobbyPermissions(role);
-      setCallStatus(role, 'Camera sẵn sàng. Chọn hiệu ứng rồi gọi nha.');
-    } catch (error) {
-      setCallStatus(role, 'Chưa mở được camera. Hãy cấp quyền camera và microphone rồi thử lại nha.');
-      console.warn('Không mở được camera preview:', error.message);
+  try {
+    const pipeline = await ensureFaceFilterPipeline(role);
+    if (activeFilterPipeline !== pipeline || elements.section.hidden || elements.lobby.hidden) {
+      // Đã bấm "Hủy" trong lúc camera đang mở: tắt camera luôn.
+      if (activeFilterPipeline === pipeline && !livekitRoom) stopFaceFilterPipeline();
+      return;
     }
-  } else {
+    attachLocalPreview(role);
     updateCallLobbyPermissions(role);
+    setCallStatus(role, 'Camera sẵn sàng. Chọn hiệu ứng rồi gọi nha.');
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+    setCallStatus(role, 'Chưa mở được camera. Hãy cấp quyền camera và microphone rồi thử lại nha.');
+    console.warn('Không mở được camera preview:', error.message);
   }
 }
 
 function closeCallOverlay(role) {
   const elements = ensureCallExperience(role);
   if (!elements.section) return;
-  if (!livekitRoom && activeFilterPipeline?.role === role) stopFaceFilterPipeline();
+  if (!livekitRoom) stopFaceFilterPipeline();
+  clearCallWatchers(role);
+  placeCallShortcuts(role, false);
   const uiState = getCallUiState(role);
   if (uiState.idleTimer) window.clearTimeout(uiState.idleTimer);
   stopCallUiTimer(role);
@@ -2641,8 +2721,7 @@ function closeCallOverlay(role) {
   elements.incoming.hidden = true;
   elements.stage.hidden = true;
   elements.waiting.hidden = true;
-  elements.filters.hidden = true;
-  elements.toolSheet.hidden = true;
+  toggleCallFilters(role, false);
   elements.videos.innerHTML = '';
   pendingIncomingCall = null;
   stopIncomingCallAlert();
@@ -2690,11 +2769,12 @@ function startIncomingCallAlert(role) {
   incomingAlertTimer = window.setInterval(() => { vibrate(); playIncomingCallTone(); }, 2200);
 }
 
-function showIncomingCall(role, callType = 'video') {
+function showIncomingCall(role, callType = 'video', callId = null) {
   const elements = ensureCallExperience(role);
-  if (!elements.section || !elements.incoming) return;
-  pendingIncomingCall = { role, callType };
+  if (!elements.section || !elements.incoming || activeCallRole === role) return;
+  cameraStudio.close();
   openCallOverlay(role);
+  pendingIncomingCall = { role, callType, callId, shownAt: Date.now() };
   getCallUiState(role).callType = callType;
   const caller = role === 'admin' ? 'Vy' : 'Anh';
   const callLabel = callType === 'voice' ? 'gọi thoại' : 'gọi video';
@@ -2711,20 +2791,6 @@ function showIncomingCall(role, callType = 'video') {
   setCallStatus(role, `${caller} đang chờ em nhận máy 💗`);
 }
 
-function setCallFilter(role, filter) {
-  const elements = callElements(role);
-  if (!elements.stage || !elements.filters) return;
-  elements.stage.dataset.filter = filter;
-  elements.stage.classList.toggle('is-ios-effect-fallback', filter !== 'none' && !isCanvasCallTrackReliable());
-  if (activeFilterPipeline?.role === role) {
-    activeFilterPipeline.filter = filter;
-    setCallVideoSource(role, filter !== 'none').catch(() => {});
-  }
-  elements.filters.querySelectorAll('[data-call-filter]').forEach((button) => {
-    button.classList.toggle('active', button.dataset.callFilter === filter);
-  });
-}
-
 function toggleCallFilters(role, forceOpen = null) {
   const elements = callElements(role);
   if (!elements.filters) return;
@@ -2732,468 +2798,100 @@ function toggleCallFilters(role, forceOpen = null) {
   elements.filters.hidden = !open;
   elements.filters.style.display = open ? 'block' : 'none';
   elements.filters.classList.toggle('is-open', open);
-  const heading = elements.filters.querySelector('.call-filters-heading');
-  if (heading && open) heading.textContent = 'Chọn hiệu ứng';
-  elements.filterToggle.setAttribute('aria-expanded', String(open));
-  if (open) elements.filters.querySelector('[data-call-filter].active')?.focus({ preventScroll: true });
+  // Trong lúc chọn filter thì ẩn khung "Gọi video" và nút điều khiển để nhìn rõ mặt.
+  elements.section?.classList.toggle('is-filter-open', open);
+  elements.filterToggle?.setAttribute('aria-expanded', String(open));
+  if (!open) elements.shortcuts?.querySelectorAll('[data-call-tool]').forEach((button) => button.classList.remove('active'));
 }
 
-function isIosCallDevice() {
-  const userAgent = navigator.userAgent || '';
-  return /iPhone|iPad|iPod/i.test(userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-}
-
-function isCanvasCallTrackReliable() {
-  return !isIosCallDevice();
-}
-
-async function setCallVideoSource(role, useCanvas) {
-  const pipeline = activeFilterPipeline?.role === role ? activeFilterPipeline : null;
-  if (!pipeline?.localVideoTrack || !pipeline.canvasStream) return false;
-  if (useCanvas && !isCanvasCallTrackReliable()) {
-    pipeline.usingCanvas = false;
-    callElements(role).stage.classList.add('is-ios-effect-fallback');
-    setCallStatus(role, 'iPhone đang giữ camera gốc để không mất hình nha.');
-    return false;
-  }
-  const targetTrack = useCanvas
-    ? pipeline.canvasStream.getVideoTracks()[0]
-    : pipeline.sourceStream.getVideoTracks()[0];
-  if (!targetTrack || pipeline.localVideoTrack.mediaStreamTrack === targetTrack) return true;
-  try {
-    await pipeline.localVideoTrack.replaceTrack(targetTrack);
-    pipeline.usingCanvas = useCanvas;
-    const elements = callElements(role);
-    elements.stage.classList.toggle('is-ios-effect-fallback', false);
-    elements.stage.classList.toggle('has-face-filter', useCanvas && Boolean(pipeline.faceLandmarker));
-    const localTile = elements.videos?.querySelector('.call-tile.is-local-preview');
-    if (localTile && !elements.section.hidden) {
-      attachCallTrack(role, pipeline.localVideoTrack, {
-        identity: role === 'admin' ? 'anh' : 'vy',
-        name: role === 'admin' ? 'Anh' : 'Vy'
-      });
-    }
-    return true;
-  } catch (error) {
-    pipeline.usingCanvas = false;
-    console.warn('Không đổi được nguồn video filter:', error.message);
-    return false;
-  }
-}
-
-async function loadFaceLandmarker() {
-  if (!faceLandmarkerPromise) {
-    faceLandmarkerPromise = (async () => {
-      const vision = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/vision_bundle.mjs');
-      const fileset = await vision.FilesetResolver.forVisionTasks(FACE_LANDMARKER_WASM_URL);
-      return vision.FaceLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: FACE_LANDMARKER_MODEL_URL },
-        runningMode: 'VIDEO',
-        numFaces: 1,
-        minFaceDetectionConfidence: .5,
-        minFacePresenceConfidence: .5,
-        minTrackingConfidence: .5
-      });
-    })().catch((error) => {
-      faceLandmarkerPromise = null;
-      throw error;
-    });
-  }
-  return faceLandmarkerPromise;
-}
-
-function landmarkPoint(landmarks, index, width, height) {
-  const point = landmarks?.[index];
-  return point ? { x: point.x * width, y: point.y * height } : null;
-}
-
-function distanceBetween(first, second) {
-  if (!first || !second) return 0;
-  return Math.hypot(first.x - second.x, first.y - second.y);
-}
-
-function drawHeart(context, x, y, size, color) {
-  context.save();
-  context.translate(x, y);
-  context.scale(size / 32, size / 32);
-  context.beginPath();
-  context.moveTo(0, 11);
-  context.bezierCurveTo(-17, -2, -14, -14, -6, -14);
-  context.bezierCurveTo(-2, -14, 0, -10, 0, -7);
-  context.bezierCurveTo(0, -10, 2, -14, 6, -14);
-  context.bezierCurveTo(14, -14, 17, -2, 0, 11);
-  context.closePath();
-  context.fillStyle = color;
-  context.shadowColor = 'rgba(255, 45, 126, .45)';
-  context.shadowBlur = 6;
-  context.fill();
-  context.restore();
-}
-
-function drawEmoji(context, emoji, x, y, size) {
-  if (!x || !y) return;
-  context.save();
-  context.font = `${Math.max(18, size)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText(emoji, x, y);
-  context.restore();
-}
-
-function drawFreckles(context, cheek, faceWidth, faceHeight) {
-  if (!cheek) return;
-  context.save();
-  context.fillStyle = 'rgba(177, 94, 78, .8)';
-  const dotSize = Math.max(1.8, faceWidth * .012);
-  [-.1, -.05, 0, .05, .1].forEach((offset, index) => {
-    context.beginPath();
-    context.arc(cheek.x + offset * faceWidth, cheek.y - (index % 2) * faceHeight * .035, dotSize, 0, Math.PI * 2);
-    context.fill();
+// Một lần chỉ mở một camera: nếu đang mở dở thì dùng lại, không mở thêm.
+function ensureFaceFilterPipeline(role) {
+  if (activeFilterPipeline?.role === role) return Promise.resolve(activeFilterPipeline);
+  if (pipelineStart?.role === role) return pipelineStart.promise;
+  if (activeFilterPipeline) stopFaceFilterPipeline();
+  const promise = startFaceFilterPipeline(role).finally(() => {
+    if (pipelineStart?.promise === promise) pipelineStart = null;
   });
-  context.restore();
+  pipelineStart = { role, promise };
+  return promise;
 }
 
-function drawGlasses(context, leftEye, rightEye, faceWidth, faceHeight, color = '#29243d') {
-  if (!leftEye || !rightEye) return;
-  const lensRadiusX = faceWidth * .16;
-  const lensRadiusY = faceHeight * .065;
-  context.save();
-  context.fillStyle = `${color}cc`;
-  context.strokeStyle = '#fff';
-  context.lineWidth = Math.max(2, faceWidth * .012);
-  [leftEye, rightEye].forEach((eye) => {
-    context.beginPath();
-    context.ellipse(eye.x, eye.y, lensRadiusX, lensRadiusY, 0, 0, Math.PI * 2);
-    context.fill();
-    context.stroke();
-  });
-  context.beginPath();
-  context.moveTo(leftEye.x + lensRadiusX * .82, leftEye.y);
-  context.lineTo(rightEye.x - lensRadiusX * .82, rightEye.y);
-  context.stroke();
-  context.restore();
+function releaseFilterPipeline(pipeline) {
+  pipeline.engine?.stop();
+  pipeline.sourceStream?.getTracks().forEach((track) => track.stop());
+  pipeline.canvasStream?.getTracks().forEach((track) => track.stop());
+  releaseSourceVideo(pipeline.sourceVideo);
+  pipeline.canvas?.remove();
 }
 
-function drawFallbackFaceEffect(pipeline) {
-  const { context, canvas, filter } = pipeline;
-  const width = canvas.width;
-  const height = canvas.height;
-  const centerX = width / 2;
-  const centerY = height * .38;
-  const size = Math.max(34, Math.min(width, height) * .12);
-  if (filter === 'soft') {
-    context.fillStyle = 'rgba(255, 174, 207, .16)';
-    context.fillRect(0, 0, width, height);
-  } else if (filter === 'rainbow') {
-    const gradient = context.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, 'rgba(255, 126, 180, .24)');
-    gradient.addColorStop(.5, 'rgba(255, 235, 145, .12)');
-    gradient.addColorStop(1, 'rgba(141, 218, 255, .24)');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, width, height);
-  } else {
-    const fallbackEmoji = { hearts: '💗', bunny: '🐰', flower: '🌸', crown: '👑', blush: '😊', cat: '🐱', puppy: '🐶', glasses: '🕶️', freckles: '🌼', butterfly: '🦋', kiss: '💋', star: '⭐', devil: '😈' }[filter];
-    if (fallbackEmoji) drawEmoji(context, fallbackEmoji, centerX, centerY, size);
-  }
-}
-
-function drawCallBackground(context, width, height, presetId) {
-  const palettes = {
-    sunset: ['#ff9a9e', '#fad0c4', '#fbc2eb'],
-    ocean: ['#0f4c75', '#3282b8', '#bbe1fa'],
-    aurora: ['#141e30', '#243b55', '#7f53ac'],
-    hearts: ['#7f1d5a', '#e83e8c', '#ffd0e6'],
-    lavender: ['#654ea3', '#b88bb9', '#eaafc8']
-  };
-  const colors = palettes[presetId] || palettes.sunset;
-  const gradient = context.createLinearGradient(0, 0, width, height);
-  colors.forEach((color, index) => gradient.addColorStop(index / (colors.length - 1), color));
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, width, height);
-  if (presetId === 'hearts') {
-    context.font = `${Math.max(30, width * .08)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    context.globalAlpha = .34;
-    ['💗', '✨', '💕', '💞'].forEach((emoji, index) => context.fillText(emoji, width * (.12 + index * .25), height * (.18 + (index % 2) * .45)));
-    context.globalAlpha = 1;
-  }
-}
-
-function drawCallSource(pipeline, faceLandmarks) {
-  const { context, canvas, sourceVideo } = pipeline;
-  const width = canvas.width;
-  const height = canvas.height;
-  const colorFilters = {
-    dreamy: 'saturate(1.15) brightness(1.08) contrast(.94)',
-    warm: 'sepia(.18) saturate(1.22) brightness(1.04)',
-    cool: 'hue-rotate(155deg) saturate(.86) brightness(1.08)',
-    pink: 'hue-rotate(315deg) saturate(1.32) brightness(1.05)',
-    mono: 'grayscale(1) contrast(1.08)'
-  };
-  const visualFilter = `${colorFilters[pipeline.colorFilter] || ''}${pipeline.editEnabled ? ' saturate(1.12) brightness(1.06) contrast(.96)' : ''}`.trim() || 'none';
-  const drawOriginal = (filter = visualFilter) => {
-    context.save();
-    context.filter = filter;
-    context.drawImage(sourceVideo, 0, 0, width, height);
-    context.restore();
-  };
-
-  if (pipeline.backgroundMode === 'replace' && pipeline.backgroundPreset !== 'none') {
-    drawCallBackground(context, width, height, pipeline.backgroundPreset);
-    const leftFace = landmarkPoint(faceLandmarks, 234, width, height);
-    const rightFace = landmarkPoint(faceLandmarks, 454, width, height);
-    const forehead = landmarkPoint(faceLandmarks, 10, width, height);
-    const chin = landmarkPoint(faceLandmarks, 152, width, height);
-    if (leftFace && rightFace && forehead && chin) {
-      const faceWidth = distanceBetween(leftFace, rightFace);
-      const faceHeight = distanceBetween(forehead, chin);
-      context.save();
-      context.beginPath();
-      context.ellipse((leftFace.x + rightFace.x) / 2, forehead.y + faceHeight * .48, faceWidth * .78, faceHeight * 1.28, 0, 0, Math.PI * 2);
-      context.clip();
-      drawOriginal();
-      context.restore();
-    } else drawOriginal();
-    return;
-  }
-
-  if (pipeline.backgroundMode === 'blur') {
-    drawOriginal('blur(13px)');
-    const leftFace = landmarkPoint(faceLandmarks, 234, width, height);
-    const rightFace = landmarkPoint(faceLandmarks, 454, width, height);
-    const forehead = landmarkPoint(faceLandmarks, 10, width, height);
-    const chin = landmarkPoint(faceLandmarks, 152, width, height);
-    if (leftFace && rightFace && forehead && chin) {
-      const faceWidth = distanceBetween(leftFace, rightFace);
-      const faceHeight = distanceBetween(forehead, chin);
-      context.save();
-      context.beginPath();
-      context.ellipse((leftFace.x + rightFace.x) / 2, forehead.y + faceHeight * .48, faceWidth * .84, faceHeight * 1.32, 0, 0, Math.PI * 2);
-      context.clip();
-      drawOriginal();
-      context.restore();
-    }
-    return;
-  }
-  drawOriginal();
-}
-
-function drawCuteFaceEffect(pipeline, faceLandmarks) {
-  const { context, canvas, filter } = pipeline;
-  const width = canvas.width;
-  const height = canvas.height;
-  context.clearRect(0, 0, width, height);
-  drawCallSource(pipeline, faceLandmarks);
-  if (filter === 'none') return;
-  if (!faceLandmarks) {
-    drawFallbackFaceEffect(pipeline);
-    return;
-  }
-
-  const leftFace = landmarkPoint(faceLandmarks, 234, width, height);
-  const rightFace = landmarkPoint(faceLandmarks, 454, width, height);
-  const forehead = landmarkPoint(faceLandmarks, 10, width, height);
-  const chin = landmarkPoint(faceLandmarks, 152, width, height);
-  const leftCheek = landmarkPoint(faceLandmarks, 205, width, height);
-  const rightCheek = landmarkPoint(faceLandmarks, 425, width, height);
-  const leftEye = landmarkPoint(faceLandmarks, 33, width, height);
-  const rightEye = landmarkPoint(faceLandmarks, 263, width, height);
-  const mouth = landmarkPoint(faceLandmarks, 13, width, height);
-  const faceWidth = distanceBetween(leftFace, rightFace);
-  const faceHeight = distanceBetween(forehead, chin);
-  if (!forehead || !faceWidth || !faceHeight) {
-    drawFallbackFaceEffect(pipeline);
-    return;
-  }
-
-  if (filter === 'bunny') {
-    const earSize = Math.max(46, faceWidth * .28);
-    context.font = `${earSize}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText('🐰', forehead.x, forehead.y - faceHeight * .23);
-    drawHeart(context, leftCheek?.x || forehead.x - faceWidth * .35, leftCheek?.y || forehead.y + faceHeight * .13, faceWidth * .09, '#ff75b3');
-    drawHeart(context, rightCheek?.x || forehead.x + faceWidth * .35, rightCheek?.y || forehead.y + faceHeight * .13, faceWidth * .09, '#ff75b3');
-  } else if (filter === 'hearts') {
-    drawHeart(context, forehead.x - faceWidth * .37, forehead.y - faceHeight * .08, faceWidth * .14, '#ff5c9c');
-    drawHeart(context, forehead.x + faceWidth * .37, forehead.y - faceHeight * .22, faceWidth * .1, '#ff9cc5');
-    drawHeart(context, forehead.x, forehead.y - faceHeight * .38, faceWidth * .08, '#fff');
-  } else if (filter === 'soft') {
-    context.fillStyle = 'rgba(255, 174, 207, .12)';
-    context.fillRect(0, 0, width, height);
-    context.strokeStyle = 'rgba(255, 255, 255, .6)';
-    context.lineWidth = Math.max(2, faceWidth * .015);
-    context.beginPath();
-    context.arc(forehead.x, forehead.y + faceHeight * .08, faceWidth * .52, Math.PI * 1.07, Math.PI * 1.93);
-    context.stroke();
-  } else if (filter === 'rainbow') {
-    const radius = faceWidth * .52;
-    const colors = ['#ff83ad', '#ffc778', '#fff28a', '#9ee6bd', '#9fc9ff'];
-    colors.forEach((color, index) => {
-      context.strokeStyle = color;
-      context.lineWidth = Math.max(3, faceWidth * .025);
-      context.beginPath();
-      context.arc(forehead.x, forehead.y + faceHeight * .15, radius - index * context.lineWidth * 1.3, Math.PI * 1.08, Math.PI * 1.92);
-      context.stroke();
-    });
-    drawHeart(context, forehead.x, forehead.y - faceHeight * .43, faceWidth * .08, '#fff');
-  } else if (filter === 'flower') {
-    const flowerSize = Math.max(25, faceWidth * .15);
-    context.font = `${flowerSize}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText('🌼', forehead.x - faceWidth * .38, forehead.y - faceHeight * .12);
-    context.fillText('🌸', forehead.x, forehead.y - faceHeight * .34);
-    context.fillText('🌼', forehead.x + faceWidth * .38, forehead.y - faceHeight * .12);
-  } else if (filter === 'crown') {
-    const crownSize = Math.max(38, faceWidth * .28);
-    context.font = `${crownSize}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText('👑', forehead.x, forehead.y - faceHeight * .28);
-    drawHeart(context, forehead.x - faceWidth * .39, forehead.y - faceHeight * .03, faceWidth * .07, '#ffe48b');
-    drawHeart(context, forehead.x + faceWidth * .39, forehead.y - faceHeight * .03, faceWidth * .07, '#ffe48b');
-  } else if (filter === 'blush') {
-    context.fillStyle = 'rgba(255, 94, 145, .34)';
-    [leftCheek, rightCheek].forEach((cheek) => {
-      if (!cheek) return;
-      context.beginPath();
-      context.ellipse(cheek.x, cheek.y, faceWidth * .12, faceHeight * .045, 0, 0, Math.PI * 2);
-      context.fill();
-    });
-    context.font = `${Math.max(22, faceWidth * .11)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    context.textAlign = 'center';
-    context.fillText('✨', forehead.x, forehead.y - faceHeight * .28);
-  } else if (filter === 'cat') {
-    drawEmoji(context, '🐱', forehead.x, forehead.y - faceHeight * .22, Math.max(44, faceWidth * .28));
-    drawEmoji(context, '💗', leftCheek?.x, leftCheek?.y, Math.max(18, faceWidth * .1));
-    drawEmoji(context, '💗', rightCheek?.x, rightCheek?.y, Math.max(18, faceWidth * .1));
-  } else if (filter === 'puppy') {
-    drawEmoji(context, '🐶', forehead.x, forehead.y - faceHeight * .18, Math.max(42, faceWidth * .26));
-    drawEmoji(context, '🦴', forehead.x + faceWidth * .4, forehead.y + faceHeight * .05, Math.max(20, faceWidth * .12));
-  } else if (filter === 'glasses') {
-    drawGlasses(context, leftEye, rightEye, faceWidth, faceHeight, '#433b72');
-    drawEmoji(context, '✨', forehead.x, forehead.y - faceHeight * .3, Math.max(20, faceWidth * .1));
-  } else if (filter === 'freckles') {
-    drawFreckles(context, leftCheek, faceWidth, faceHeight);
-    drawFreckles(context, rightCheek, faceWidth, faceHeight);
-    drawEmoji(context, '🌼', forehead.x, forehead.y - faceHeight * .32, Math.max(24, faceWidth * .14));
-  } else if (filter === 'butterfly') {
-    drawEmoji(context, '🦋', forehead.x - faceWidth * .38, forehead.y - faceHeight * .18, Math.max(26, faceWidth * .16));
-    drawEmoji(context, '🦋', forehead.x + faceWidth * .38, forehead.y - faceHeight * .08, Math.max(22, faceWidth * .14));
-    drawHeart(context, forehead.x, forehead.y - faceHeight * .37, faceWidth * .08, '#a9e9ff');
-  } else if (filter === 'kiss') {
-    drawEmoji(context, '💋', mouth?.x || forehead.x, mouth?.y || forehead.y + faceHeight * .25, Math.max(30, faceWidth * .17));
-    drawEmoji(context, '💗', forehead.x + faceWidth * .32, forehead.y - faceHeight * .23, Math.max(22, faceWidth * .12));
-  } else if (filter === 'star') {
-    drawEmoji(context, '✨', forehead.x - faceWidth * .4, forehead.y - faceHeight * .12, Math.max(24, faceWidth * .14));
-    drawEmoji(context, '⭐', forehead.x, forehead.y - faceHeight * .4, Math.max(28, faceWidth * .16));
-    drawEmoji(context, '✨', forehead.x + faceWidth * .4, forehead.y - faceHeight * .16, Math.max(20, faceWidth * .12));
-  } else if (filter === 'devil') {
-    drawEmoji(context, '😈', forehead.x, forehead.y - faceHeight * .2, Math.max(42, faceWidth * .25));
-    drawEmoji(context, '🔥', leftCheek?.x, leftCheek?.y, Math.max(20, faceWidth * .11));
-    drawEmoji(context, '🔥', rightCheek?.x, rightCheek?.y, Math.max(20, faceWidth * .11));
-  }
-}
-
-function renderFaceFilterFrame(pipeline, timestamp) {
-  if (activeFilterPipeline !== pipeline) return;
-  const { sourceVideo, faceLandmarker } = pipeline;
-  try {
-    if (sourceVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && sourceVideo.videoWidth) {
-      if (faceLandmarker && timestamp - pipeline.lastInferenceAt > 55 && sourceVideo.currentTime !== pipeline.lastVideoTime) {
-        const result = faceLandmarker.detectForVideo(sourceVideo, timestamp);
-        pipeline.lastInferenceAt = timestamp;
-        pipeline.lastVideoTime = sourceVideo.currentTime;
-        pipeline.faceLandmarks = result.faceLandmarks?.[0] || null;
-      }
-      drawCuteFaceEffect(pipeline, pipeline.faceLandmarks);
-    }
-  } catch (error) {
-    pipeline.faceLandmarks = null;
-    try { drawCallSource(pipeline, null); } catch { /* keep the animation loop alive */ }
-    console.warn('Face filter tạm thời lỗi, đã dùng camera gốc:', error.message);
-  }
-  pipeline.animationFrame = requestAnimationFrame(renderFaceFilterFrame);
-}
-
-async function startFaceFilterPipeline(role, options = {}) {
+async function startFaceFilterPipeline(role) {
+  const generation = pipelineGeneration;
   liveKitSDK ||= await (liveKitSDKPromise ||= import('livekit-client'));
   const { LocalAudioTrack, LocalVideoTrack } = liveKitSDK;
-  const elements = callElements(role);
   const sourceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
   const mediaPrefs = getCallMediaPrefs(role);
   sourceStream.getVideoTracks().forEach((track) => { track.enabled = mediaPrefs.camera; });
   sourceStream.getAudioTracks().forEach((track) => { track.enabled = mediaPrefs.microphone; });
-  const sourceVideo = document.createElement('video');
-  sourceVideo.muted = true;
-  sourceVideo.playsInline = true;
-  sourceVideo.srcObject = sourceStream;
-  await sourceVideo.play();
-  await new Promise((resolve) => {
-    if (sourceVideo.videoWidth) resolve();
-    else sourceVideo.addEventListener('loadedmetadata', resolve, { once: true });
-  });
-
-  const canvas = document.createElement('canvas');
-  canvas.width = sourceVideo.videoWidth;
-  canvas.height = sourceVideo.videoHeight;
-  const context = canvas.getContext('2d', { alpha: false });
-  const canvasStream = typeof canvas.captureStream === 'function' ? canvas.captureStream(24) : null;
-  const pipeline = {
-    role,
-    sourceStream,
-    sourceVideo,
-    canvas,
-    context,
-    canvasStream,
-    filter: 'none',
-    facingMode: 'user',
-    backgroundMode: 'none',
-    backgroundPreset: 'none',
-    colorFilter: 'none',
-    editEnabled: false,
-    faceLandmarks: null,
-    lastInferenceAt: 0,
-    lastVideoTime: -1,
-    faceLandmarker: null,
-    animationFrame: null,
-    usingCanvas: false,
-    localVideoTrack: null,
-    localAudioTrack: null
-  };
+  // cameraOn là ý muốn của người dùng; track.enabled có thể bị LiveKit đổi khi app vào nền.
+  const pipeline = { role, sourceStream, facingMode: 'user', cameraOn: mediaPrefs.camera };
+  try {
+    pipeline.sourceVideo = createSourceVideo(new MediaStream(sourceStream.getVideoTracks()));
+    await playVideo(pipeline.sourceVideo);
+    pipeline.canvas = document.createElement('canvas');
+    pipeline.canvas.className = 'call-video call-canvas camera-source-video';
+    document.body.appendChild(pipeline.canvas);
+    pipeline.engine = createFilterEngine({
+      video: pipeline.sourceVideo,
+      canvas: pipeline.canvas,
+      maxSide: 960,
+      onFaceCount: () => refreshCallFilterHint(role)
+    });
+    pipeline.engine.renderNow();
+    pipeline.engine.start();
+    // Kiểm tra máy có phát được video từ canvas không; nếu không thì gửi camera gốc.
+    pipeline.canvasStream = await captureCanvasStream(pipeline.canvas);
+    if (generation !== pipelineGeneration) throw new DOMException('Đã đóng camera.', 'AbortError');
+  } catch (error) {
+    releaseFilterPipeline(pipeline);
+    throw error;
+  }
+  const rawTrack = sourceStream.getVideoTracks()[0];
+  const outputTrack = pipeline.canvasStream?.getVideoTracks()[0] || rawTrack;
+  outputTrack.enabled = rawTrack.enabled;
+  pipeline.sendsFilters = Boolean(pipeline.canvasStream);
+  pipeline.outputTrack = outputTrack;
+  pipeline.localVideoTrack = new LocalVideoTrack(outputTrack);
+  pipeline.localAudioTrack = new LocalAudioTrack(sourceStream.getAudioTracks()[0]);
   activeFilterPipeline = pipeline;
-  const loadModel = async () => {
-    try {
-      if (!canvasStream) throw new Error('Thiết bị chưa hỗ trợ xuất video filter từ canvas.');
-      pipeline.faceLandmarker = await loadFaceLandmarker();
-      if (activeFilterPipeline === pipeline && pipeline.usingCanvas) elements.stage.classList.add('has-face-filter');
-    } catch (error) {
-      console.warn('Không tải được face filter, dùng camera nguyên bản:', error.message);
-      if (activeFilterPipeline === pipeline && !elements.section.hidden) {
-        setCallStatus(role, 'Filter khuôn mặt đang tải chậm, cuộc gọi vẫn tiếp tục nha.');
-      }
-    }
-  };
-  if (options.deferFaceModel) loadModel();
-  else await loadModel();
-  pipeline.localVideoTrack = new LocalVideoTrack(sourceStream.getVideoTracks()[0], { name: 'camera' });
-  pipeline.localAudioTrack = new LocalAudioTrack(sourceStream.getAudioTracks()[0], { name: 'microphone' });
-  elements.stage.classList.remove('has-face-filter');
-  if (canvasStream) drawCuteFaceEffect(pipeline, null);
-  pipeline.animationFrame = requestAnimationFrame(renderFaceFilterFrame);
+  callFilterTrays.get(role)?.setActive({ filter: 'none', look: 'none', background: 'none' });
   return pipeline;
 }
 
 function stopFaceFilterPipeline() {
-  if (!activeFilterPipeline) return;
+  pipelineGeneration += 1;
+  pipelineStart = null;
   const pipeline = activeFilterPipeline;
-  if (pipeline.animationFrame) cancelAnimationFrame(pipeline.animationFrame);
-  pipeline.sourceStream?.getTracks().forEach((track) => track.stop());
-  pipeline.canvasStream?.getTracks().forEach((track) => track.stop());
-  pipeline.sourceVideo.srcObject = null;
-  callElements(pipeline.role).stage.classList.remove('has-face-filter');
+  if (!pipeline) return;
   activeFilterPipeline = null;
+  releaseFilterPipeline(pipeline);
+}
+
+// Khung xem trước của mình chính là canvas có filter (camera trước thì soi như gương).
+function attachLocalPreview(role) {
+  const pipeline = activeFilterPipeline?.role === role ? activeFilterPipeline : null;
+  if (!pipeline) return;
+  const tile = ensureCallTile(role, role === 'admin' ? 'anh' : 'vy', role === 'admin' ? 'Anh' : 'Vy');
+  tile.classList.add('is-local-preview');
+  tile.classList.toggle('is-selfie-preview', pipeline.facingMode === 'user');
+  tile.querySelectorAll('video, canvas').forEach((node) => node.remove());
+  pipeline.canvas.classList.remove('camera-source-video');
+  tile.prepend(pipeline.canvas);
+  updateRemoteLayout(role);
+}
+
+function updateRemoteLayout(role) {
+  const { videos } = callElements(role);
+  videos?.classList.toggle('has-remote', [...videos.querySelectorAll('.call-tile')].some((item) => !item.classList.contains('is-local-preview')));
 }
 
 function ensureCallTile(role, identity, name) {
@@ -3243,19 +2941,6 @@ function removeCallTrack(track) {
   track.detach().forEach((element) => element.remove());
 }
 
-function updateCallStatus(role) {
-  if (!livekitRoom || activeCallRole !== role) return;
-  const remoteCount = livekitRoom.remoteParticipants.size;
-  if (remoteCount) {
-    startCallUiTimer(role);
-    showCallControls(role, true);
-    setCallStatus(role, 'Đã kết nối với người thương 💗');
-  } else {
-    setCallUiState(role, 'connecting');
-    setCallStatus(role, 'Đang chờ người kia tham gia phòng…');
-  }
-}
-
 function friendlyCallError(error) {
   const message = String(error?.message || '');
   if (/permission|denied|notallowed|NotAllowedError/i.test(message)) return 'Bạn hãy cho phép camera và microphone trong cài đặt trình duyệt rồi thử lại nha.';
@@ -3265,14 +2950,108 @@ function friendlyCallError(error) {
   return message && message.length < 140 ? message : 'Chưa mở được cuộc gọi. Bạn thử lại nha.';
 }
 
+function partnerName(role) {
+  return role === 'admin' ? 'Vy' : 'anh';
+}
+
+function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function updateCallStatus(role) {
+  if (!livekitRoom || activeCallRole !== role) return;
+  const uiState = getCallUiState(role);
+  const remoteCount = livekitRoom.remoteParticipants.size;
+  window.clearTimeout(uiState.leaveTimer);
+  if (remoteCount) {
+    uiState.remoteJoined = true;
+    window.clearTimeout(uiState.ringTimer);
+    window.clearInterval(uiState.stateTimer);
+    startCallUiTimer(role);
+    showCallControls(role, true);
+    setCallStatus(role, 'Đã kết nối với người thương 💗');
+    return;
+  }
+  setCallUiState(role, 'connecting');
+  if (uiState.remoteJoined) {
+    // Người kia rời phòng: chờ một chút phòng khi chỉ là mạng chập chờn rồi tự kết thúc.
+    setCallStatus(role, `${capitalize(partnerName(role))} vừa rời cuộc gọi…`);
+    uiState.leaveTimer = window.setTimeout(() => {
+      if (livekitRoom && activeCallRole === role && !livekitRoom.remoteParticipants.size) leaveLiveKitCall();
+    }, CALL_REMOTE_LEAVE_GRACE_MS);
+    return;
+  }
+  setCallStatus(role, uiState.isCaller ? `Đang đổ chuông bên ${partnerName(role)}…` : 'Đang chờ người kia tham gia phòng…');
+}
+
+function clearCallWatchers(role) {
+  const uiState = getCallUiState(role);
+  window.clearTimeout(uiState.ringTimer);
+  window.clearInterval(uiState.stateTimer);
+  window.clearTimeout(uiState.leaveTimer);
+}
+
+async function reportCallOutcome(role, outcome) {
+  try {
+    await fetch('/api/call/end', {
+      method: 'POST',
+      headers: sessionHeaders(role, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ outcome, callId: getCallUiState(role).callId || pendingIncomingCall?.callId || null }),
+      keepalive: true
+    });
+    loadChatMessages(role, true).catch(() => {});
+  } catch (error) {
+    console.warn('Không báo được kết thúc cuộc gọi:', error.message);
+  }
+}
+
+async function endCallWith(role, outcome, message) {
+  getCallUiState(role).outcome = outcome;
+  await leaveLiveKitCall();
+  if (message) showToast(message);
+}
+
+// Người gọi: hết chuông mà chưa bắt máy, hoặc bên kia bấm từ chối thì tự tắt.
+function watchOutgoingCall(role, room) {
+  const uiState = getCallUiState(role);
+  const stillRinging = () => livekitRoom === room && !uiState.remoteJoined;
+  uiState.ringTimer = window.setTimeout(() => {
+    if (stillRinging()) endCallWith(role, 'missed', `${capitalize(partnerName(role))} chưa bắt máy, lát gọi lại nha.`);
+  }, CALL_RING_TIMEOUT_MS);
+  uiState.stateTimer = window.setInterval(async () => {
+    if (!stillRinging()) return;
+    try {
+      const response = await fetch('/api/call/state', { headers: sessionHeaders(role), cache: 'no-store' });
+      const data = await response.json();
+      if (stillRinging() && data.call?.id === uiState.callId && data.call.status === 'declined') {
+        endCallWith(role, 'declined', `${capitalize(partnerName(role))} đang bận, chút nữa gọi lại nha.`);
+      }
+    } catch { /* thử lại ở lần sau */ }
+  }, 2500);
+}
+
 async function joinLiveKitCall(role = 'vy', announce = false, callType = 'video') {
   const elements = callElements(role);
-  if (!elements.status) return;
-  if (livekitRoom) await leaveLiveKitCall();
-  const previewPipeline = callType === 'video' && activeFilterPipeline?.role === role ? activeFilterPipeline : null;
+  if (!elements.status || callJoinInProgress) return;
+  callJoinInProgress = true;
+  try {
+    if (livekitRoom) await leaveLiveKitCall();
+    await connectLiveKitCall(role, announce, callType);
+  } finally {
+    callJoinInProgress = false;
+  }
+}
+
+async function connectLiveKitCall(role, announce, callType) {
+  const elements = callElements(role);
+  // Giữ lại filter đã chọn ở màn chuẩn bị gọi.
+  const preview = callType === 'video' && activeFilterPipeline?.role === role ? activeFilterPipeline : null;
+  if (!preview) stopFaceFilterPipeline();
   activeCallType = callType;
-  getCallUiState(role).callType = callType;
   openCallOverlay(role);
+  const uiState = getCallUiState(role);
+  uiState.callType = callType;
+  uiState.isCaller = announce;
   callElements(role).lobby.hidden = true;
   setCallUiState(role, 'connecting');
   elements.start.disabled = true;
@@ -3290,11 +3069,16 @@ async function joinLiveKitCall(role = 'vy', announce = false, callType = 'video'
     });
     const tokenData = await tokenResponse.json().catch(() => ({}));
     if (tokenResponse.status === 401) {
+      stopFaceFilterPipeline();
       if (role === 'admin') handleAdminSessionExpired();
       else { localStorage.removeItem(VY_TOKEN_KEY); setAuthenticated(false); }
       return;
     }
     if (!tokenResponse.ok) throw new Error(tokenData.error || 'Chưa mở được phòng video.');
+    uiState.callId = tokenData.callId || null;
+    // Người gọi nếu lúc đó mình cũng đang được gọi thì coi như đang nhận máy.
+    if (tokenData.answered) uiState.isCaller = false;
+    if (announce && tokenData.notified === 0) showToast(`Máy của ${partnerName(role)} chưa bật thông báo, chỉ thấy cuộc gọi khi đang mở app.`);
 
     liveKitSDK ||= await (liveKitSDKPromise ||= import('livekit-client'));
     const { Room, RoomEvent, Track, VideoPresets } = liveKitSDK;
@@ -3312,7 +3096,7 @@ async function joinLiveKitCall(role = 'vy', announce = false, callType = 'video'
     room.on(RoomEvent.ParticipantDisconnected, (participant) => {
       const tile = [...elements.videos.querySelectorAll('.call-tile')].find((item) => item.dataset.identity === participant.identity);
       if (tile) tile.remove();
-      elements.videos.classList.toggle('has-remote', [...elements.videos.querySelectorAll('.call-tile')].some((item) => !item.classList.contains('is-local-preview')));
+      updateRemoteLayout(role);
       updateCallStatus(role);
     });
     room.on(RoomEvent.ParticipantConnected, () => updateCallStatus(role));
@@ -3338,7 +3122,9 @@ async function joinLiveKitCall(role = 'vy', announce = false, callType = 'video'
     });
     room.on(RoomEvent.Disconnected, () => {
       if (livekitRoom !== room) return;
-      sendCallHistoryMessage(role, 'ended').catch(() => {});
+      recordCallEnd(role).catch(() => {});
+      clearCallWatchers(role);
+      stopFaceFilterPipeline();
       livekitRoom = null;
       activeCallRole = null;
       stopCallUiTimer(role);
@@ -3351,12 +3137,12 @@ async function joinLiveKitCall(role = 'vy', announce = false, callType = 'video'
     // Mở quyền điều khiển ngay sau khi vào phòng; model face filter có thể tải nền khá lâu.
     setCallControls(role, true);
     if (callType === 'video') {
-      const filterPipeline = previewPipeline || await startFaceFilterPipeline(role);
+      const pipeline = await ensureFaceFilterPipeline(role);
       // Hiện preview ngay khi camera sẵn sàng, để màn hình "Đang gọi…" có hình nền giống giao diện gọi hiện đại.
       elements.videos.innerHTML = '';
-      attachCallTrack(role, filterPipeline.localVideoTrack, room.localParticipant);
-      await room.localParticipant.publishTrack(filterPipeline.localAudioTrack, { source: Track.Source.Microphone });
-      await room.localParticipant.publishTrack(filterPipeline.localVideoTrack, { source: Track.Source.Camera });
+      attachLocalPreview(role);
+      await room.localParticipant.publishTrack(pipeline.localAudioTrack, { source: Track.Source.Microphone });
+      await room.localParticipant.publishTrack(pipeline.localVideoTrack, { source: Track.Source.Camera });
     } else {
       await room.localParticipant.setMicrophoneEnabled(true);
     }
@@ -3367,25 +3153,45 @@ async function joinLiveKitCall(role = 'vy', announce = false, callType = 'video'
     });
     setCallControls(role, true);
     updateCallStatus(role);
+    if (uiState.isCaller) watchOutgoingCall(role, room);
   } catch (error) {
+    if (uiState.isCaller) reportCallOutcome(role, 'cancelled');
+    clearCallWatchers(role);
     stopFaceFilterPipeline();
     if (livekitRoom) {
-      await livekitRoom.disconnect().catch(() => {});
+      const room = livekitRoom;
       livekitRoom = null;
       activeCallRole = null;
+      await room.disconnect().catch(() => {});
     }
     setCallControls(role, false);
     setCallStatus(role, friendlyCallError(error));
   }
 }
 
+// Chỉ người gọi ghi lịch sử cuộc gọi đã nghe máy; các trường hợp nhỡ/bận máy chủ tự ghi.
+async function recordCallEnd(role) {
+  const uiState = getCallUiState(role);
+  if (uiState.historySent) return;
+  uiState.historySent = true;
+  if (uiState.remoteJoined) {
+    if (uiState.isCaller) await sendCallHistoryMessage(role, 'ended');
+  } else if (uiState.isCaller) {
+    await reportCallOutcome(role, uiState.outcome || 'cancelled');
+  }
+}
+
 async function leaveLiveKitCall() {
   const role = activeCallRole;
-  if (role) await sendCallHistoryMessage(role, 'ended');
-  stopFaceFilterPipeline();
-  if (livekitRoom) await livekitRoom.disconnect();
+  const room = livekitRoom;
   livekitRoom = null;
   activeCallRole = null;
+  if (role) {
+    clearCallWatchers(role);
+    recordCallEnd(role).catch(() => {});
+  }
+  stopFaceFilterPipeline();
+  if (room) await room.disconnect().catch(() => {});
   if (role) {
     setCallUiState(role, 'ended');
     const elements = callElements(role);
@@ -3400,9 +3206,11 @@ async function toggleCallCamera(role) {
   const pipeline = activeFilterPipeline?.role === role ? activeFilterPipeline : null;
   const sourceTrack = pipeline?.sourceStream?.getVideoTracks?.()[0];
   if (sourceTrack) {
-    sourceTrack.enabled = !sourceTrack.enabled;
-    saveCallMediaPref(role, 'camera', sourceTrack.enabled);
-    callElements(role).camera.textContent = sourceTrack.enabled ? 'Tắt camera' : 'Bật camera';
+    pipeline.cameraOn = !pipeline.cameraOn;
+    sourceTrack.enabled = pipeline.cameraOn;
+    if (pipeline.outputTrack) pipeline.outputTrack.enabled = pipeline.cameraOn;
+    saveCallMediaPref(role, 'camera', pipeline.cameraOn);
+    callElements(role).camera.textContent = pipeline.cameraOn ? 'Tắt camera' : 'Bật camera';
     updateCallLobbyPermissions(role);
     return;
   }
@@ -3440,62 +3248,34 @@ async function switchCallCamera(role) {
   pipeline.switchingCamera = true;
   setCallStatus(role, 'Đang chuyển camera…');
   try {
-    // Safari iOS can resolve applyConstraints() without producing a usable
-    // frame. Always open a fresh track, then replace the LiveKit track only
-    // after the new camera is confirmed live.
-    let replacementStream;
-    try {
-      replacementStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { exact: next }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false
-      });
-    } catch (error) {
-      // Some Safari versions reject exact facingMode but expose camera labels
-      // after permission has been granted. Select the matching device then.
-      const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
-      const currentDeviceId = track.getSettings?.().deviceId;
-      const labelPattern = next === 'environment'
-        ? /back|rear|environment|world|sau/i
-        : /front|user|facetime|trước/i;
-      const camera = devices.find((device) => device.kind === 'videoinput'
-        && device.deviceId !== currentDeviceId
-        && labelPattern.test(device.label || ''));
-      if (!camera) throw error;
-      replacementStream = await navigator.mediaDevices.getUserMedia({
-        video: { deviceId: { exact: camera.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false
-      });
-    }
-    const nextTrack = replacementStream?.getVideoTracks?.()[0];
-    const replacementFacingMode = nextTrack?.getSettings?.().facingMode;
-    if (!nextTrack || nextTrack.readyState !== 'live'
-      || (replacementFacingMode && replacementFacingMode !== next)) {
-      replacementStream?.getTracks?.().forEach((replacement) => replacement.stop());
+    const replacement = await openOtherCamera(track, next);
+    const nextTrack = replacement.getVideoTracks()[0];
+    if (!nextTrack || nextTrack.readyState !== 'live') {
+      replacement.getTracks().forEach((item) => item.stop());
       throw new Error('Thiết bị không trả đúng camera được yêu cầu.');
     }
-
-    const oldTrack = pipeline.sourceStream.getVideoTracks()[0];
-    const audioTracks = pipeline.sourceStream.getAudioTracks();
-    const nextStream = new MediaStream([nextTrack, ...audioTracks]);
-    if (!pipeline.usingCanvas) await pipeline.localVideoTrack?.replaceTrack(nextTrack);
-    pipeline.sourceStream = nextStream;
-    pipeline.sourceVideo.srcObject = nextStream;
-    await pipeline.sourceVideo.play().catch(() => {});
-    oldTrack?.stop();
-    if (pipeline.usingCanvas) {
-      // The canvas renderer reads from sourceVideo; keep the canvas track
-      // published while its source camera changes underneath it.
-      pipeline.lastVideoTime = -1;
+    if (activeFilterPipeline !== pipeline) {
+      nextTrack.stop();
+      return;
     }
-    if (pipeline.localVideoTrack && !callElements(role).section.hidden) {
-      attachCallTrack(role, pipeline.localVideoTrack, {
-        identity: role === 'admin' ? 'anh' : 'vy',
-        name: role === 'admin' ? 'Anh' : 'Vy'
-      });
+    nextTrack.enabled = pipeline.cameraOn;
+    pipeline.sourceStream = new MediaStream([nextTrack, ...pipeline.sourceStream.getAudioTracks()]);
+    pipeline.sourceVideo.srcObject = new MediaStream([nextTrack]);
+    await playVideo(pipeline.sourceVideo).catch(() => {});
+    // Đang gửi canvas thì chỉ cần đổi nguồn vẽ; đang gửi camera gốc thì đổi luôn track.
+    if (!pipeline.sendsFilters) {
+      pipeline.outputTrack = nextTrack;
+      if (pipeline.localVideoTrack.sender) {
+        await pipeline.localVideoTrack.replaceTrack(nextTrack);
+        nextTrack.enabled = pipeline.cameraOn; // replaceTrack tự bật lại track mới
+      } else {
+        // Chưa phát lên phòng (đang ở màn chuẩn bị gọi): phải gói lại track mới, track cũ sắp dừng.
+        pipeline.localVideoTrack = new liveKitSDK.LocalVideoTrack(nextTrack);
+      }
     }
+    track.stop();
     pipeline.facingMode = next;
-    const tile = callElements(role).videos.querySelector('.call-tile.is-local-preview');
-    tile?.classList.toggle('is-selfie-preview', next === 'user');
+    attachLocalPreview(role);
     setCallStatus(role, next === 'user' ? 'Đã chuyển sang camera trước.' : 'Đã chuyển sang camera sau.');
   } catch (error) {
     setCallStatus(role, 'Không chuyển được camera, camera hiện tại vẫn đang hoạt động.');
@@ -3503,6 +3283,29 @@ async function switchCallCamera(role) {
   } finally {
     pipeline.switchingCamera = false;
   }
+}
+
+// Xử lý khi chuyển app/tab trong lúc có camera:
+// - Điện thoại: LiveKit tự tắt track camera sau vài giây ở nền và không bật lại track do app tạo,
+//   nên khi quay lại phải tự bật, nếu không người kia thấy đen đến hết cuộc gọi.
+// - requestAnimationFrame dừng khi bị ẩn nên canvas đứng hình: tạm gửi thẳng camera, quay lại gửi canvas.
+function syncOutgoingVideoWithVisibility() {
+  const pipeline = activeFilterPipeline;
+  const camera = pipeline?.sourceStream?.getVideoTracks()[0];
+  if (!camera) return;
+  const filtered = pipeline.canvasStream?.getVideoTracks()[0];
+  if (!document.hidden) {
+    camera.enabled = pipeline.cameraOn;
+    if (filtered) filtered.enabled = pipeline.cameraOn;
+  }
+  // Camera đang tắt thì giữ nguyên: replaceTrack sẽ tự bật lại track mới.
+  if (!livekitRoom || !pipeline.sendsFilters || !filtered || !pipeline.cameraOn || !pipeline.localVideoTrack.sender) return;
+  const next = document.hidden ? camera : filtered;
+  if (next === (pipeline.sentTrack || filtered)) return;
+  pipeline.sentTrack = next;
+  pipeline.localVideoTrack.replaceTrack(next)
+    .then(() => { next.enabled = pipeline.cameraOn; })
+    .catch((error) => console.warn('Không đổi được video gửi đi:', error.message));
 }
 
 async function toggleCallScreenShare(role) {
@@ -3592,16 +3395,29 @@ async function toggleMiniCallChat(role, forceOpen = null) {
   if (open) await loadMiniCallMessages(role);
 }
 
+// Gửi ảnh chụp (máy ảnh filter hoặc chụp trong cuộc gọi) vào khung chat của hai đứa.
+async function sendPhotoMessage(role, imageDataUrl) {
+  const response = await fetch('/api/chat/messages', {
+    method: 'POST',
+    headers: sessionHeaders(role, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ senderRole: role, content: '', imageDataUrl })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Chưa gửi được ảnh.');
+  loadChatMessages(role, true).catch(() => {});
+  return data;
+}
+
 async function sendCallHistoryMessage(role, status = 'ended') {
-  const state = getCallUiState(role);
-  if (state.historySent) return;
-  state.historySent = true;
-  const duration = state.startedAt ? Math.floor((Date.now() - state.startedAt) / 1000) : 0;
+  const uiState = getCallUiState(role);
+  const duration = uiState.startedAt ? Math.floor((Date.now() - uiState.startedAt) / 1000) : 0;
+  const content = `${CHAT_CALL_PREFIX}${JSON.stringify({ callType: uiState.callType || activeCallType, duration, status })}`;
   try {
     await fetch('/api/chat/messages', {
       method: 'POST',
       headers: sessionHeaders(role, { 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ senderRole: role, content: `${CHAT_CALL_PREFIX}${JSON.stringify({ callType: state.callType || activeCallType, duration, status })}`, imageDataUrl: '' })
+      body: JSON.stringify({ senderRole: role, content, imageDataUrl: '' }),
+      keepalive: true
     });
     loadChatMessages(role, true).catch(() => {});
   } catch (error) {
@@ -3628,17 +3444,38 @@ async function sendCallReaction(role, emoji) {
   try { await livekitRoom.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ type: 'call-reaction', emoji })), { reliable: true }); } catch (error) { console.warn('Không gửi được reaction cuộc gọi:', error.message); }
 }
 
+// Ảnh chụp cuộc gọi: hình người kia toàn khung, mình ở góc (giống ảnh kỷ niệm của hai đứa).
 function captureCallSnapshot(role) {
-  const video = callElements(role).videos.querySelector('video');
-  if (!video || !video.videoWidth) { setCallStatus(role, 'Chưa có hình ảnh để chụp nha.'); return; }
+  const { videos } = callElements(role);
+  const remote = videos?.querySelector('.call-tile:not(.is-local-preview) video');
+  const pipeline = activeFilterPipeline?.role === role ? activeFilterPipeline : null;
+  const local = pipeline?.canvas;
+  const main = remote?.videoWidth ? remote : local;
+  const mainWidth = main?.videoWidth || main?.width || 0;
+  const mainHeight = main?.videoHeight || main?.height || 0;
+  if (!mainWidth) { setCallStatus(role, 'Chưa có hình ảnh để chụp nha.'); return; }
+  const scale = Math.min(1, 1280 / Math.max(mainWidth, mainHeight));
   const canvas = document.createElement('canvas');
-  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-  const link = document.createElement('a');
-  link.download = `lich-cua-vy-${Date.now()}.jpg`;
-  link.href = canvas.toDataURL('image/jpeg', .92);
-  link.click();
-  setCallStatus(role, 'Đã lưu ảnh cuộc gọi vào máy rồi nha 📸');
+  canvas.width = Math.round(mainWidth * scale);
+  canvas.height = Math.round(mainHeight * scale);
+  const context = canvas.getContext('2d');
+  const draw = (source, x, y, width, height, mirror) => {
+    context.save();
+    if (mirror) { context.translate(x + width, y); context.scale(-1, 1); context.drawImage(source, 0, 0, width, height); }
+    else context.drawImage(source, x, y, width, height);
+    context.restore();
+  };
+  draw(main, 0, 0, canvas.width, canvas.height, main === local && pipeline.facingMode === 'user');
+  if (main !== local && local?.width) {
+    const width = Math.round(canvas.width * 0.3);
+    const height = Math.round((width * local.height) / local.width);
+    const margin = Math.round(canvas.width * 0.03);
+    draw(local, canvas.width - width - margin, margin, width, height, pipeline.facingMode === 'user');
+    context.strokeStyle = '#fff';
+    context.lineWidth = Math.max(3, canvas.width * 0.006);
+    context.strokeRect(canvas.width - width - margin, margin, width, height);
+  }
+  photoReview.open(canvas.toDataURL('image/jpeg', 0.9), role);
 }
 
 function handleIncomingCallHint() {
@@ -3647,22 +3484,48 @@ function handleIncomingCallHint() {
   const role = params.get('admin') === '1' ? 'admin' : 'vy';
   if (state.authenticatedRole !== role) return;
   const action = params.get('callAction');
-  showIncomingCall(role, params.get('kind') === 'voice' ? 'voice' : 'video');
   window.history.replaceState({}, document.title, window.location.pathname);
+  showIncomingCall(role, params.get('kind') === 'voice' ? 'voice' : 'video');
   if (action === 'accept') window.setTimeout(() => acceptIncomingCall(role), 250);
   if (action === 'decline') window.setTimeout(() => declineIncomingCall(role), 250);
 }
 
+// Đồng bộ màn "cuộc gọi đến" với máy chủ: hiện khi đang đổ chuông (kể cả khi thông báo không tới),
+// tự tắt khi người gọi đã cúp hoặc hết giờ.
+function handleRemoteCallState(role, call, requestedAt) {
+  if (state.authenticatedRole !== role || activeCallRole === role || callJoinInProgress) return;
+  if (call?.status === 'ringing' && call.callerRole !== role) {
+    // Bỏ qua câu trả lời của lần hỏi gửi trước khi mình bấm từ chối.
+    if (dismissedCallIds.has(call.id) || requestedAt < callDeclinedAt) return;
+    if (pendingIncomingCall?.role === role) { pendingIncomingCall.callId = call.id; return; }
+    showIncomingCall(role, call.callType, call.id);
+    return;
+  }
+  if (pendingIncomingCall?.role === role && pendingIncomingCall.shownAt < requestedAt) {
+    closeCallOverlay(role);
+    // 'answered' nghĩa là đã nghe máy ở thiết bị khác, không phải cuộc gọi nhỡ.
+    if (call?.status !== 'answered') showToast(`Bạn vừa lỡ cuộc gọi của ${partnerName(role)} 💗`);
+  }
+}
+
+function dismissIncomingCall(role) {
+  const callId = pendingIncomingCall?.role === role ? pendingIncomingCall.callId : null;
+  if (callId) dismissedCallIds.add(callId);
+  stopIncomingCallAlert();
+}
+
 function acceptIncomingCall(role) {
   const callType = pendingIncomingCall?.role === role ? pendingIncomingCall.callType : 'video';
-  stopIncomingCallAlert();
+  dismissIncomingCall(role);
   pendingIncomingCall = null;
   joinLiveKitCall(role, false, callType);
 }
 
-function declineIncomingCall(role) {
-  stopIncomingCallAlert();
-  sendCallHistoryMessage(role, 'declined').catch(() => {});
+function declineIncomingCall(role, outcome = 'declined') {
+  callDeclinedAt = Date.now();
+  dismissIncomingCall(role);
+  getCallUiState(role).callId = pendingIncomingCall?.callId || null;
+  reportCallOutcome(role, outcome);
   setCallUiState(role, 'declined');
   setCallStatus(role, 'Đã từ chối cuộc gọi.');
   closeCallOverlay(role);
@@ -3679,6 +3542,14 @@ function handleIncomingNotificationTarget() {
   }
   const section = params.get('section');
   if (!section) return false;
+  if (section === 'location') {
+    const role = state.authenticatedRole;
+    if (!role) return false;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    if (role === 'admin' && $('#adminScreen').hidden) showAdminScreen();
+    window.setTimeout(() => coupleWidgets[role].location.focus(), 80);
+    return true;
+  }
   const selectorBySection = {
     calendar: '#calendarSection',
     food: '#foodSection',
@@ -3782,6 +3653,7 @@ function showAdminScreen() {
   renderAdminCalendar();
   attendance.start('admin');
   startChatPolling('admin');
+  startCoupleWidgets('admin');
   loadFoodRequests();
   loadAdminSchedule();
   loadMood('admin');
@@ -3789,6 +3661,8 @@ function showAdminScreen() {
 
 function leaveAdminScreen() {
   closeKaraokeLyrics();
+  closeLiveFeatures();
+  startCoupleWidgets(null);
   attendance.stop();
   stopChatPolling();
   localStorage.removeItem(ADMIN_TOKEN_KEY);
@@ -4045,6 +3919,11 @@ async function sendFoodResponse(id, responseText, status = 'pending') {
   }
 }
 
+// Link ảnh (ví dụ ảnh Facebook) trong avatar-config.js hết hạn sau một thời gian: khi đó dùng ảnh icon của app.
+function useAvatarFallback(image) {
+  image?.addEventListener('error', () => { image.src = '/app-icon.jpg?v=2'; }, { once: true });
+}
+
 function applyAvatarImage() {
   const imageUrl = AVATAR_IMAGE_URL.trim();
   if (!/^https:\/\//i.test(imageUrl)) return;
@@ -4055,6 +3934,7 @@ function applyAvatarImage() {
       image.hidden = false;
       if (fallback) fallback.hidden = true;
     }, { once: true });
+    useAvatarFallback(image);
     image.src = imageUrl;
   });
 }
@@ -4302,9 +4182,11 @@ function setAuthenticated(authenticated) {
   if (authenticated) {
     startChatPolling('vy');
     attendance.start('vy');
+    startCoupleWidgets('vy');
   } else {
     stopChatPolling();
     attendance.stop();
+    startCoupleWidgets(null);
   }
 }
 
@@ -4340,6 +4222,7 @@ async function handleLogin(event) {
 
 function handleLogout() {
   closeKaraokeLyrics();
+  closeLiveFeatures();
   localStorage.removeItem(VY_TOKEN_KEY);
   localStorage.removeItem(VY_SCHEDULE_CACHE_KEY);
   clearOfflineAudio().catch((error) => console.warn('Không xóa được nhạc offline khi đăng xuất:', error));
@@ -4479,11 +4362,18 @@ function urlBase64ToUint8Array(value) {
   return Uint8Array.from(bytes, (character) => character.charCodeAt(0));
 }
 
-async function subscribeToWebPush(role = 'vy', adminToken = '') {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+function sameServerKey(buffer, expected) {
+  if (!buffer) return true;
+  const current = new Uint8Array(buffer);
+  return current.length === expected.length && current.every((value, index) => value === expected[index]);
+}
+
+// silent: chỉ đăng ký lại khi đã được cho phép từ trước, không hỏi quyền và không gửi lời chào.
+async function subscribeToWebPush(role = 'vy', adminToken = '', { silent = false } = {}) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
     throw new Error('Thiết bị này chưa hỗ trợ nhắc nền. Hãy mở app từ Màn hình chính trên iPhone.');
   }
-  const permission = await Notification.requestPermission();
+  const permission = silent ? Notification.permission : await Notification.requestPermission();
   if (permission !== 'granted') {
     throw new Error('Vy chưa cho phép thông báo. Hãy bật lại trong Cài đặt iPhone nhé.');
   }
@@ -4492,24 +4382,36 @@ async function subscribeToWebPush(role = 'vy', adminToken = '') {
     throw new Error('Hệ thống nhắc lịch chưa được cấu hình trên Railway.');
   }
   const { publicKey } = await keyResponse.json();
+  const applicationServerKey = urlBase64ToUint8Array(publicKey);
   const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
   await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
+  // Máy chủ đổi khóa VAPID thì đăng ký cũ không nhận được gì nữa: hủy rồi đăng ký lại.
+  if (subscription && !sameServerKey(subscription.options?.applicationServerKey, applicationServerKey)) {
+    await subscription.unsubscribe().catch(() => {});
+    subscription = null;
+  }
   if (!subscription) {
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey)
-    });
+    subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
   }
   const headers = { 'Content-Type': 'application/json' };
-  const token = role === 'admin' ? adminToken : sessionToken('vy');
+  const token = role === 'admin' ? adminToken || sessionToken('admin') : sessionToken('vy');
   if (token) headers.Authorization = `Bearer ${token}`;
   const subscribeResponse = await fetch('/api/push/subscribe', {
     method: 'POST',
     headers,
-    body: JSON.stringify({ subscription, role })
+    body: JSON.stringify({ subscription, role, silent })
   });
   if (!subscribeResponse.ok) throw new Error('Không lưu được thiết bị nhận nhắc. Vy thử lại nhé.');
+}
+
+async function resyncPushSubscription(role) {
+  if (window.Capacitor || !('Notification' in window) || Notification.permission !== 'granted') return;
+  await subscribeToWebPush(role, '', { silent: true });
+  if (role === 'admin') {
+    localStorage.setItem(ADMIN_PUSH_ENABLED_KEY, 'true');
+    updateAdminNotificationUi();
+  }
 }
 
 async function getNativeNotifications() {
@@ -4644,6 +4546,8 @@ function bindEvents() {
   $('#toggleCallFilters').addEventListener('click', () => toggleCallFilters('vy'));
   $('#endCall').addEventListener('click', leaveLiveKitCall);
   $$('[data-call-snapshot]').forEach((button) => button.addEventListener('click', () => captureCallSnapshot(button.dataset.callSnapshot)));
+  $$('[data-open-studio]').forEach((button) => button.addEventListener('click', () => openCameraStudio(button.dataset.openStudio)));
+  document.addEventListener('visibilitychange', syncOutgoingVideoWithVisibility);
   $$('[data-call-reaction]').forEach((button) => button.addEventListener('click', () => {
     const role = button.closest('.call-overlay')?.id === 'adminCallSection' ? 'admin' : 'vy';
     sendCallReaction(role, button.dataset.callReaction);
@@ -4658,9 +4562,6 @@ function bindEvents() {
   $('#toggleAdminMicrophone').addEventListener('click', () => toggleCallMicrophone('admin'));
   $('#toggleAdminCallFilters').addEventListener('click', () => toggleCallFilters('admin'));
   $('#endAdminCall').addEventListener('click', leaveLiveKitCall);
-  $$('.call-filters [data-call-filter]').forEach((button) => button.addEventListener('click', () => {
-    setCallFilter(button.closest('.call-overlay').id === 'adminCallSection' ? 'admin' : 'vy', button.dataset.callFilter);
-  }));
   $('#logoutButton').addEventListener('click', handleLogout);
   $('#enableNotification').addEventListener('click', enableNotifications);
   $('#exportCalendar').addEventListener('click', exportCalendarFile);
@@ -4735,6 +4636,66 @@ const attendance = createAttendanceController({
   toast: (message) => showToast(message),
   enablePush: enableAttendancePush
 });
+
+// ---- Máy ảnh filter, bản đồ hai đứa, bảng thông báo ----------------------------------------------------
+const photoReview = createPhotoReview({ sendPhoto: sendPhotoMessage });
+const cameraStudio = createCameraStudio({ review: photoReview });
+
+function onWidgetSessionExpired(role) {
+  if (role === 'admin') handleAdminSessionExpired();
+  else { localStorage.removeItem(VY_TOKEN_KEY); setAuthenticated(false); }
+}
+
+const coupleWidgets = Object.fromEntries(['vy', 'admin'].map((role) => {
+  const getHeaders = (extra) => sessionHeaders(role, extra);
+  const onUnauthorized = () => onWidgetSessionExpired(role);
+  return [role, {
+    location: createLocationCard({
+      mount: document.querySelector(`[data-location-mount="${role}"]`),
+      role,
+      getHeaders,
+      showToast: (message) => showToast(message),
+      onUnauthorized
+    }),
+    notify: createNotifyPanel({
+      mount: document.querySelector(`[data-notify-mount="${role}"]`),
+      role,
+      getHeaders,
+      onUnauthorized,
+      enable: () => (role === 'admin' ? enableAdminNotifications() : enableNotifications()),
+      resync: () => resyncPushSubscription(role)
+    })
+  }];
+}));
+
+// Chỉ tài khoản đang đăng nhập mới chạy bản đồ/thông báo; null là tắt hết.
+function startCoupleWidgets(activeRole) {
+  for (const [role, widgets] of Object.entries(coupleWidgets)) {
+    if (role === activeRole) {
+      widgets.location.start();
+      widgets.notify.start();
+    } else {
+      widgets.location.stop();
+      widgets.notify.stop();
+    }
+  }
+}
+
+function openCameraStudio(role) {
+  if (livekitRoom) { showToast('Đang trong cuộc gọi, kết thúc rồi mở máy ảnh nha.'); return; }
+  if (activeFilterPipeline) closeCallOverlay(activeFilterPipeline.role);
+  cameraStudio.open(role);
+}
+
+// Đăng xuất: tắt máy ảnh và cuộc gọi trước khi xóa phiên đăng nhập.
+function closeLiveFeatures() {
+  cameraStudio.close();
+  if (livekitRoom) { leaveLiveKitCall().catch(() => {}); return; }
+  for (const role of ['vy', 'admin']) {
+    const { section } = callElements(role);
+    if (section && !section.hidden) closeCallOverlay(role);
+  }
+}
 
 function init() {
   applyAvatarImage();

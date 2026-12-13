@@ -506,6 +506,8 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   // ---- Vào / ra phòng ------------------------------------------------------------------------------------
   async function open(songId = '') {
     if (!isOpen()) {
+      offset = readOffset();
+      renderOffset();
       opener = document.activeElement;
       beforeOpen?.();
       root.hidden = false;

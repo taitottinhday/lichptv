@@ -22,6 +22,14 @@ import {
   createMemoryAttendanceStore,
   createPostgresAttendanceStore
 } from './attendance-service.js';
+import {
+  LOCATION_SCHEMA_SQL,
+  createLocationService,
+  createMemoryLocationStore,
+  createPostgresLocationStore
+} from './location-service.js';
+import { createReverseGeocoder } from './geocode.js';
+import { createCallState } from './call-state.js';
 
 const { Pool } = pg;
 const app = express();
@@ -149,10 +157,13 @@ const databaseReady = pool
     );
     CREATE TABLE IF NOT EXISTS schedule_entries (
       date_key TEXT PRIMARY KEY,
-      code TEXT NOT NULL CHECK (code IN ('D', 'N', '18', '9', 'eAD')),
+      code TEXT NOT NULL CHECK (code IN ('D', 'N', 'HC', '18', '9', 'eAD')),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE schedule_entries DROP CONSTRAINT IF EXISTS schedule_entries_code_check;
+    ALTER TABLE schedule_entries ADD CONSTRAINT schedule_entries_code_check CHECK (code IN ('D', 'N', 'HC', '18', '9', 'eAD'));
     ${ATTENDANCE_SCHEMA_SQL}
+    ${LOCATION_SCHEMA_SQL}
     CREATE TABLE IF NOT EXISTS lyrics_entries (
       song_id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
@@ -928,18 +939,25 @@ async function removeSubscription(endpoint) {
   memorySubscriptions.delete(endpoint);
 }
 
-async function sendToRole(role, payload) {
-  if (!pushConfigured) return;
+// Trả về số thiết bị mà dịch vụ push đã nhận, để app biết "máy kia chưa bật thông báo".
+async function sendToRole(role, payload, options) {
+  if (!pushConfigured) return 0;
   const subscriptions = await allSubscriptions(role);
+  let delivered = 0;
   await Promise.all(subscriptions.map(async (subscription) => {
     try {
-      await webpush.sendNotification(subscription, payload);
+      await webpush.sendNotification(subscription, payload, options);
+      delivered += 1;
     } catch (error) {
       if (error.statusCode === 404 || error.statusCode === 410) await removeSubscription(subscription.endpoint);
-      else console.error('Không gửi được nhắc lịch:', error.message);
+      else console.error('Không gửi được thông báo:', error.statusCode || error.message);
     }
   }));
+  return delivered;
 }
+
+const partnerRoleOf = (role) => (role === 'admin' ? 'vy' : 'admin');
+const roleNames = { admin: 'Anh', vy: 'Vy' };
 
 function isSignedRoleRequest(request, role) {
   const token = request.headers.authorization?.replace(/^Bearer\s+/i, '');
@@ -1165,21 +1183,8 @@ async function dispatchDailyReminder(moment) {
 
 // ---- Nhắc điểm danh (chấm công vào ca 07:30 / check out 16:30) -----------------------------------------
 async function sendPushCounting(role, payload) {
-  if (!pushConfigured) return 0;
-  const subscriptions = await allSubscriptions(role);
-  const body = JSON.stringify(payload);
-  let delivered = 0;
-  await Promise.all(subscriptions.map(async (subscription) => {
-    try {
-      // TTL ngắn + topic: thiết bị tắt máy/mất mạng không bị dồn hàng chục lần rung khi mở lại.
-      await webpush.sendNotification(subscription, body, { TTL: 90, urgency: 'high', topic: 'attendance' });
-      delivered += 1;
-    } catch (error) {
-      if (error.statusCode === 404 || error.statusCode === 410) await removeSubscription(subscription.endpoint);
-      else console.error('Không gửi được nhắc điểm danh:', error.statusCode || error.message);
-    }
-  }));
-  return delivered;
+  // TTL ngắn + topic: thiết bị tắt máy/mất mạng không bị dồn hàng chục lần rung khi mở lại.
+  return sendToRole(role, JSON.stringify(payload), { TTL: 90, urgency: 'high', topic: 'attendance' });
 }
 
 const attendanceAckTokens = createAckTokenSigner(adminSessionSecret);
@@ -1193,7 +1198,157 @@ const attendance = createAttendanceService({
 });
 const attendanceTestAt = new Map();
 
+// ---- Chat, chuông cuộc gọi, vị trí hai đứa ------------------------------------------------------------
+const CHAT_CALL_PREFIX = '__lich_call__:';
+
+async function insertChatMessage(senderRole, content) {
+  if (supabaseConfigured) {
+    const rows = await supabaseRequest('chat_messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation'
+      },
+      body: JSON.stringify({ sender_role: senderRole, content })
+    });
+    return rows?.[0];
+  }
+  if (pool) {
+    await databaseReady;
+    const result = await pool.query(
+      `INSERT INTO chat_messages (sender_role, content)
+       VALUES ($1, $2)
+       RETURNING id, sender_role, content, created_at`,
+      [senderRole, content]
+    );
+    return result.rows[0];
+  }
+  const message = { id: ++memoryChatMessageId, sender_role: senderRole, content, created_at: new Date().toISOString() };
+  memoryChatMessages.push(message);
+  if (memoryChatMessages.length > 100) memoryChatMessages.shift();
+  return message;
+}
+
+// Cuộc gọi không ai nghe: máy chủ tự ghi vào khung chat và báo "cuộc gọi nhỡ" cho người được gọi.
+async function recordUnansweredCall(event, call) {
+  const status = event === 'declined' ? 'declined' : 'missed';
+  try {
+    await insertChatMessage(call.callerRole, `${CHAT_CALL_PREFIX}${JSON.stringify({ callType: call.callType, duration: 0, status })}`);
+  } catch (error) {
+    console.error('Không lưu được lịch sử cuộc gọi nhỡ:', error.message);
+  }
+  if (event !== 'missed') return;
+  const calleeRole = partnerRoleOf(call.callerRole);
+  await sendToRole(calleeRole, JSON.stringify({
+    title: `📞 Cuộc gọi nhỡ từ ${roleNames[call.callerRole]}`,
+    body: 'Rảnh thì gọi lại nha 💗',
+    tag: 'call',
+    url: calleeRole === 'admin' ? '/?admin=1&section=admin-chat' : '/?section=vy-chat'
+  }), { TTL: 24 * 60 * 60, urgency: 'high', topic: 'call' });
+}
+
+let lastCallRecord = Promise.resolve();
+const calls = createCallState({
+  onEvent: (event, call) => {
+    lastCallRecord = recordUnansweredCall(event, call).catch((error) => console.error('Không báo được cuộc gọi nhỡ:', error.message));
+  }
+});
+
+const geocoder = createReverseGeocoder({ goongApiKey: process.env.GOONG_API_KEY?.trim(), enabled: process.env.GEOCODING !== 'off' });
+const locations = createLocationService({
+  store: pool ? createPostgresLocationStore(pool, databaseReady) : createMemoryLocationStore(),
+  geocoder
+});
+const locationPingAt = new Map();
+const pushTestAt = new Map();
+
 app.use(express.json({ limit: '10mb' }));
+
+function sessionRoute(handler, failureMessage) {
+  return async (request, response) => {
+    const role = requireSession(request, response);
+    if (!role) return;
+    response.set('Cache-Control', 'no-store');
+    try {
+      await handler(role, request, response);
+    } catch (error) {
+      console.error(failureMessage, error.code || error.message);
+      if (!response.headersSent) response.status(500).json({ error: failureMessage });
+    }
+  };
+}
+
+app.get('/api/location', sessionRoute(async (role, _request, response) => {
+  response.json(await locations.overview(role));
+}, 'Chưa đọc được vị trí.'));
+
+app.post('/api/location', sessionRoute(async (role, request, response) => {
+  const overview = await locations.update(role, request.body);
+  if (!overview) return response.status(400).json({ error: 'Vị trí không hợp lệ.' });
+  return response.json(overview);
+}, 'Chưa lưu được vị trí.'));
+
+app.delete('/api/location', sessionRoute(async (role, _request, response) => {
+  response.json(await locations.remove(role));
+}, 'Chưa tắt chia sẻ vị trí được.'));
+
+app.post('/api/location/ping', sessionRoute(async (role, _request, response) => {
+  if (Date.now() - (locationPingAt.get(role) || 0) < 60_000) return response.status(429).json({ error: 'Vừa nhờ rồi, đợi một phút nữa nha.' });
+  locationPingAt.set(role, Date.now());
+  const partner = partnerRoleOf(role);
+  const delivered = await sendToRole(partner, JSON.stringify({
+    title: role === 'admin' ? '📍 Anh muốn biết Vy đang ở đâu' : '📍 Vy muốn biết anh đang ở đâu',
+    body: 'Chạm để mở app và cập nhật vị trí nha 💗',
+    tag: 'location-ping',
+    url: partner === 'admin' ? '/?admin=1&section=location' : '/?section=location'
+  }), { TTL: 30 * 60, urgency: 'high' });
+  return response.json({ ok: true, delivered });
+}, 'Chưa nhờ cập nhật vị trí được.'));
+
+app.get('/api/places', sessionRoute(async (_role, _request, response) => {
+  response.json({ places: await locations.listPlaces() });
+}, 'Chưa đọc được địa điểm đã lưu.'));
+
+app.post('/api/places', sessionRoute(async (role, request, response) => {
+  const result = await locations.addPlace(role, request.body);
+  if (result.error) return response.status(400).json({ error: result.error });
+  return response.status(201).json({ place: result.place, places: await locations.listPlaces() });
+}, 'Chưa lưu được địa điểm.'));
+
+app.delete('/api/places/:id', sessionRoute(async (_role, request, response) => {
+  if (!await locations.removePlace(request.params.id)) return response.status(404).json({ error: 'Không còn địa điểm này.' });
+  return response.json({ places: await locations.listPlaces() });
+}, 'Chưa xóa được địa điểm.'));
+
+app.get('/api/call/state', sessionRoute(async (role, _request, response) => {
+  response.json({ call: calls.snapshot(role) });
+}, 'Chưa đọc được trạng thái cuộc gọi.'));
+
+app.post('/api/call/end', sessionRoute(async (role, request, response) => {
+  const call = calls.end(role, { outcome: request.body?.outcome, callId: request.body?.callId || undefined });
+  await lastCallRecord;
+  response.json({ ok: true, recorded: Boolean(call) });
+}, 'Chưa kết thúc được cuộc gọi.'));
+
+app.get('/api/push/status', sessionRoute(async (role, _request, response) => {
+  const [mine, partner] = await Promise.all([allSubscriptions(role), allSubscriptions(partnerRoleOf(role))]);
+  response.json({ configured: pushConfigured, mine: mine.length, partner: partner.length });
+}, 'Chưa kiểm tra được thông báo.'));
+
+app.post('/api/push/test', sessionRoute(async (role, request, response) => {
+  if (!pushConfigured) return response.status(503).json({ error: 'Máy chủ chưa cấu hình thông báo.' });
+  const target = request.body?.target === 'me' ? role : partnerRoleOf(role);
+  const key = `${role}:${target}`;
+  if (Date.now() - (pushTestAt.get(key) || 0) < 10_000) return response.status(429).json({ error: 'Đợi vài giây rồi thử lại nha.' });
+  pushTestAt.set(key, Date.now());
+  const delivered = await sendToRole(target, JSON.stringify({
+    title: target === role ? '🔔 Thử thông báo trên máy này' : `🔔 ${roleNames[role]} đang thử thông báo`,
+    body: 'Thấy dòng này là thông báo tới được máy rồi nha 💗',
+    tag: 'push-test',
+    url: target === 'admin' ? '/?admin=1' : '/'
+  }), { TTL: 120, urgency: 'high' });
+  return response.json({ ok: true, delivered });
+}, 'Chưa gửi được thông báo thử.'));
 
 app.get('/api/attendance', async (request, response) => {
   const role = requireSession(request, response);
@@ -1733,21 +1888,30 @@ app.post('/api/livekit/token', async (request, response) => {
       canSubscribe: true
     });
     const participantToken = await accessToken.toJwt();
+    const callInfo = {};
     if (request.body?.announce !== false) {
-      const recipientRole = role === 'admin' ? 'vy' : 'admin';
-      await sendToRole(recipientRole, JSON.stringify({
-        title: role === 'admin'
-          ? `📞 Anh đang gọi ${callType === 'voice' ? 'thoại' : 'video'} cho Vy`
-          : `📞 Vy đang gọi ${callType === 'voice' ? 'thoại' : 'video'} cho anh`,
-        body: `Mở cuộc gọi đến để ${callType === 'voice' ? 'nhận cuộc gọi thoại' : 'bật camera và nhận video'} nha 💗`,
-        tag: `video-call-${Date.now()}`,
-        url: role === 'admin' ? `/?call=1&kind=${callType}` : `/?admin=1&call=1&kind=${callType}`,
-        incomingCall: true,
-        callerRole: role,
-        callType
-      }));
+      // Bắt đầu đổ chuông. Nếu người kia cũng đang gọi mình thì coi như nhận máy, khỏi đổ chuông ngược.
+      const { call, answered } = calls.start(role, callType);
+      Object.assign(callInfo, { callId: call.id, answered });
+      if (!answered) {
+        const recipientRole = partnerRoleOf(role);
+        callInfo.notified = await sendToRole(recipientRole, JSON.stringify({
+          title: role === 'admin'
+            ? `📞 Anh đang gọi ${callType === 'voice' ? 'thoại' : 'video'} cho Vy`
+            : `📞 Vy đang gọi ${callType === 'voice' ? 'thoại' : 'video'} cho anh`,
+          body: `Mở cuộc gọi đến để ${callType === 'voice' ? 'nhận cuộc gọi thoại' : 'bật camera và nhận video'} nha 💗`,
+          tag: 'call',
+          url: role === 'admin' ? `/?call=1&kind=${callType}` : `/?admin=1&call=1&kind=${callType}`,
+          incomingCall: true,
+          callerRole: role,
+          callType
+        }), { TTL: 45, urgency: 'high', topic: 'call' });
+      }
+    } else {
+      const answeredCall = calls.answer(role);
+      if (answeredCall) callInfo.callId = answeredCall.id;
     }
-    return response.json({ serverUrl: livekitUrl, participantToken, roomName: livekitRoomName });
+    return response.json({ serverUrl: livekitUrl, participantToken, roomName: livekitRoomName, ...callInfo });
   } catch (error) {
     console.error('Không tạo được token LiveKit:', error.message);
     return response.status(500).json({ error: 'Chưa tạo được phòng gọi video.' });
@@ -1823,9 +1987,11 @@ app.get('/api/chat/messages', async (request, response) => {
   if (!viewerRole) return;
   if (request.query.role && request.query.role !== viewerRole) return response.status(403).json({ code: 'ROLE_FORBIDDEN', error: 'Tài khoản này không có quyền xem vai trò chat đó.' });
   try {
+    // Kèm trạng thái chuông: mở app là thấy cuộc gọi đến dù thông báo không tới.
+    const reply = async (rows) => response.json({ messages: await attachChatReactionsSafe(rows), call: calls.snapshot(viewerRole) });
     if (supabaseConfigured) {
       const rows = await supabaseRequest('chat_messages?select=id,sender_role,content,created_at&order=id.desc&limit=100');
-      return response.json({ messages: await attachChatReactionsSafe((rows || []).reverse()) });
+      return await reply((rows || []).reverse());
     }
     if (pool) {
       await databaseReady;
@@ -1835,9 +2001,9 @@ app.get('/api/chat/messages', async (request, response) => {
          ORDER BY id DESC
          LIMIT 100`
       );
-      return response.json({ messages: await attachChatReactionsSafe(result.rows.reverse()) });
+      return await reply(result.rows.reverse());
     }
-    return response.json({ messages: await attachChatReactionsSafe(memoryChatMessages.slice(-100)) });
+    return await reply(memoryChatMessages.slice(-100));
   } catch (error) {
     console.error('Không đọc được lịch sử chat:', error.message);
     return response.status(500).json({ error: 'Chưa tải được lịch sử tin nhắn.' });
@@ -1858,49 +2024,29 @@ app.post('/api/chat/messages', async (request, response) => {
       const imageUrl = await uploadChatImage(imageDataUrl);
       storedContent = `${CHAT_IMAGE_PREFIX}${JSON.stringify({ url: imageUrl, caption: content })}`;
     }
-    let message;
-    if (supabaseConfigured) {
-      const rows = await supabaseRequest('chat_messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Prefer: 'return=representation'
-        },
-        body: JSON.stringify({ sender_role: senderRole, content: storedContent })
-      });
-      message = rows?.[0];
-    } else if (pool) {
-      await databaseReady;
-      const result = await pool.query(
-        `INSERT INTO chat_messages (sender_role, content)
-         VALUES ($1, $2)
-         RETURNING id, sender_role, content, created_at`,
-        [senderRole, storedContent]
-      );
-      message = result.rows[0];
-    } else {
-      message = {
-        id: ++memoryChatMessageId,
-        sender_role: senderRole,
-        content: storedContent,
-        created_at: new Date().toISOString()
-      };
-      memoryChatMessages.push(message);
-      if (memoryChatMessages.length > 100) memoryChatMessages.shift();
-    }
+    const message = await insertChatMessage(senderRole, storedContent);
 
-    const recipientRole = senderRole === 'vy' ? 'admin' : 'vy';
-    const senderName = senderRole === 'vy' ? 'Vy' : 'Anh';
+    // Lịch sử cuộc gọi đã nghe máy thì không cần báo như tin nhắn.
+    if (!imageDataUrl && content.startsWith(CHAT_CALL_PREFIX)) return response.status(201).json({ ok: true, message });
+
+    const recipientRole = partnerRoleOf(senderRole);
+    const senderName = roleNames[senderRole];
     const notificationBody = imageDataUrl
       ? `${senderName} vừa gửi một ảnh${content ? `: ${content.slice(0, 140)}` : ''} 📷`
       : `${senderName}: ${content.slice(0, 180)}`;
-    await sendToRole(recipientRole, JSON.stringify({
-      title: senderRole === 'vy' ? '💌 Vy vừa nhắn cho anh' : '💌 Anh vừa nhắn cho Vy',
-      body: notificationBody,
-      tag: `chat-message-${message.id}`,
-      url: senderRole === 'vy' ? '/?admin=1&section=admin-chat' : '/?section=vy-chat'
-    }));
-    return response.status(201).json({ ok: true, message });
+    let notified = 0;
+    try {
+      notified = await sendToRole(recipientRole, JSON.stringify({
+        title: senderRole === 'vy' ? '💌 Vy vừa nhắn cho anh' : '💌 Anh vừa nhắn cho Vy',
+        body: notificationBody,
+        tag: `chat-message-${message.id}`,
+        url: senderRole === 'vy' ? '/?admin=1&section=admin-chat' : '/?section=vy-chat'
+      }), { urgency: 'high' });
+    } catch (error) {
+      // Tin đã lưu rồi: lỗi gửi thông báo không được làm app tưởng là gửi tin thất bại.
+      console.error('Không gửi được thông báo tin nhắn:', error.message);
+    }
+    return response.status(201).json({ ok: true, message, notified });
   } catch (error) {
     console.error('Không gửi được tin nhắn:', error.message);
     return response.status(500).json({ error: 'Chưa gửi được tin nhắn.' });
@@ -1969,12 +2115,15 @@ app.post('/api/push/subscribe', async (request, response) => {
   }
   try {
     await saveSubscription(subscription, role);
-    await webpush.sendNotification(subscription, JSON.stringify({
-      title: role === 'admin' ? 'Đã bật nhận request món ăn 💌' : 'Đã bật nhắc lịch cho Vy 🌷',
-      body: role === 'admin' ? 'Từ giờ anh sẽ nhận được thông báo khi Vy chọn món.' : 'Từ giờ Vy sẽ nhận lời nhắn dễ thương lúc 06:00, 12:00 và 20:00 mỗi ngày.',
-      tag: role === 'admin' ? 'food-request-admin-welcome' : 'lich-cua-vy-welcome',
-      url: role === 'admin' ? '/?admin=1&section=food-requests' : '/?section=calendar'
-    }));
+    // App tự đăng ký lại khi mở (silent) thì không gửi lời chào mỗi lần.
+    if (request.body?.silent !== true) {
+      await webpush.sendNotification(subscription, JSON.stringify({
+        title: role === 'admin' ? 'Đã bật nhận request món ăn 💌' : 'Đã bật nhắc lịch cho Vy 🌷',
+        body: role === 'admin' ? 'Từ giờ anh sẽ nhận được thông báo khi Vy chọn món.' : 'Từ giờ Vy sẽ nhận lời nhắn dễ thương lúc 06:00, 12:00 và 20:00 mỗi ngày.',
+        tag: role === 'admin' ? 'food-request-admin-welcome' : 'lich-cua-vy-welcome',
+        url: role === 'admin' ? '/?admin=1&section=food-requests' : '/?section=calendar'
+      }));
+    }
     return response.status(201).json({ ok: true });
   } catch (error) {
     console.error('Không lưu được đăng ký thông báo:', error.message);

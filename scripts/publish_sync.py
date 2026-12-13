@@ -37,7 +37,7 @@ MIN_HOLD_SECONDS = 6.0
 HOLD_PER_SYLLABLE = 0.9      # giới hạn độ dài một dòng, để đoạn hát không có trong lời không giữ một câu sáng mãi
 
 
-def judge(ctc_lines: list[dict], whisper_lines: list[dict]) -> dict:
+def judge(ctc_lines: list[dict], whisper_lines: list[dict], duration: float | None = None) -> dict:
     """Hàm thuần: ghép mốc CTC với mốc Whisper và chấm trạng thái của bài.
 
     ``whisper_lines`` là kết quả ``align_lines`` (chỉ các dòng không bị nội suy mới được coi là bằng chứng).
@@ -96,6 +96,10 @@ def judge(ctc_lines: list[dict], whisper_lines: list[dict]) -> dict:
         current["end"] = round(max(current["start"] + 0.2, min(current["end"], following["start"])), 2)
     if merged:
         merged[-1]["end"] = round(max(merged[-1]["end"], merged[-1]["start"] + 0.4), 2)
+    if duration:  # không dòng nào được kéo dài quá cuối file audio
+        for line in merged:
+            line["end"] = round(min(line["end"], duration), 2)
+            line["start"] = round(min(line["start"], max(0.0, line["end"] - 0.1)), 2)
 
     for line in merged:  # mốc từng chữ: theo đầu dòng đã chốt, không vượt quá cuối dòng
         words = line.pop("words", None)
@@ -172,7 +176,7 @@ def main() -> int:
         if lyrics_hash(lines) != ctc.get("lyricsHash"):
             continue  # lời đã đổi sau khi canh: bỏ qua, cần chạy lại vocal_align.py
         words = [AsrWord(float(a), float(b), text) for a, b, text in asr["words"]]
-        result = judge(ctc["lines"], align_lines(lines, words, asr.get("duration"))["lines"])
+        result = judge(ctc["lines"], align_lines(lines, words, asr.get("duration"))["lines"], ctc["audioDuration"])
         singable = sum(1 for line in lines if is_singable_line(line))
         candidate = lyrics_path.parent != lyrics_dir
         previous = index.get(song_id, {}).get("status")

@@ -31,10 +31,10 @@ test('chuẩn hóa lời: bỏ dấu, chữ thường, bỏ ký tự thừa', ()
 
 test('chỉ dùng mốc khi thời lượng audio khớp lúc canh (cùng một file)', () => {
   assert.equal(audioDurationMatches(200, 200.4), true);
-  assert.equal(audioDurationMatches(200, 202.9), true);
-  assert.equal(audioDurationMatches(200, 204), false, 'khác 4 giây: bản nhạc khác');
-  assert.equal(audioDurationMatches(300, 303), true, 'cho phép lệch 1% với bài dài');
-  assert.equal(audioDurationMatches(300, 306), false);
+  assert.equal(audioDurationMatches(200, 201), true);
+  assert.equal(audioDurationMatches(200, 201.5), false, 'thêm 1,5 giây dạo đầu là lời đã lệch thấy rõ');
+  assert.equal(audioDurationMatches(200, 197), false);
+  assert.equal(audioDurationMatches(300, 303), false, 'bài dài cũng không được nới theo phần trăm');
   for (const bad of [[0, 200], [200, 0], [NaN, 200], [200, Infinity], [null, 200], [200, undefined]]) {
     assert.equal(audioDurationMatches(...bad), false);
   }

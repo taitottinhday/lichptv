@@ -20,6 +20,7 @@
     "@capacitor/ios": "^7.4.3",
     "@capacitor/local-notifications": "^7.0.3",
     "express": "^5.2.1",
+    "leaflet": "^1.9.4",
     "livekit-client": "^2.22.3",
     "livekit-server-sdk": "^2.19.1",
     "node-cron": "^4.6.0",

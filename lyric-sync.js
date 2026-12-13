@@ -12,6 +12,11 @@ export const SYNC_SCHEMA_VERSION = 1;
 export const MIN_MAPPED_RATIO = 0.8;
 /** Dòng vẫn được coi là "đang hát" thêm một lúc sau khi hết tiếng, trước khi vào đoạn nhạc nền/dạo. */
 export const LINE_HOLD_SECONDS = 1.2;
+/**
+ * Audio đang phát lệch quá ngần này so với audio lúc canh là bản thu khác (thêm/bớt đoạn dạo), không dùng mốc.
+ * Cùng một file thì lệch chưa tới 0,01 giây (đo trên 346 bài); trình duyệt có thể tính dư vài phần trăm giây.
+ */
+export const SAME_RECORDING_SECONDS = 1;
 
 export function normalizeLyricText(value) {
   return String(value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
@@ -22,7 +27,7 @@ export function audioDurationMatches(expectedSeconds, actualSeconds) {
   const expected = Number(expectedSeconds);
   const actual = Number(actualSeconds);
   if (!Number.isFinite(expected) || !Number.isFinite(actual) || expected <= 0 || actual <= 0) return false;
-  return Math.abs(expected - actual) <= Math.max(3, expected * 0.01);
+  return Math.abs(expected - actual) <= SAME_RECORDING_SECONDS;
 }
 
 /** Kiểm tra cấu trúc file mốc thời gian; trả về null nếu không đáng tin. */
@@ -90,7 +95,7 @@ export function mapSyncToDisplay(syncLines, displayLines, { minRatio = MIN_MAPPE
     if (found < 0) continue;
     used.add(found);
     searchFrom = found + 1;
-    mapped.push({ index: found, start: line.start, end: line.end, estimated: line.estimated });
+    mapped.push({ index: found, start: line.start, end: line.end, estimated: line.estimated, ...(line.words ? { words: line.words } : {}) });
   }
   if (mapped.length / syncLines.length < minRatio) return null;
   return mapped;

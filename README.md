@@ -144,7 +144,7 @@ App đã có luồng chat riêng cho hai người:
 - Khi đã cấu hình Supabase, tin nhắn được lưu trong bảng `chat_messages` của Supabase và tự tải lại mỗi 4 giây.
 - Tin nhắn được chia theo mốc ngày kiểu Messenger/Zalo: **Hôm nay**, **Hôm qua** hoặc ngày đầy đủ.
 - Khi người kia đã bật Web Push, tin nhắn mới sẽ gửi thông báo ra màn hình khóa.
-- Hiện tại là tin nhắn chữ và emoji; ảnh, video, ghi âm, gọi thoại sẽ làm ở bản tiếp theo.
+- Gửi được chữ, emoji, ảnh (kể cả ảnh chụp bằng máy ảnh filter) và lịch sử cuộc gọi.
 
 Trong Supabase → **SQL Editor**, chạy một lần:
 
@@ -173,11 +173,18 @@ alter table public.chat_message_reactions enable row level security;
 
 create table if not exists public.schedule_entries (
   date_key date primary key,
-  code text not null check (code in ('D', 'N', '18', '9', 'eAD')),
+  code text not null check (code in ('D', 'N', 'HC', '18', '9', 'eAD')),
   updated_at timestamptz not null default now()
 );
 
 alter table public.schedule_entries enable row level security;
+```
+
+Nếu bảng `schedule_entries` đã được tạo trước đây, chạy thêm hai dòng sau (một lần) để lưu được ca **HC**:
+
+```sql
+alter table public.schedule_entries drop constraint if exists schedule_entries_code_check;
+alter table public.schedule_entries add constraint schedule_entries_code_check check (code in ('D', 'N', 'HC', '18', '9', 'eAD'));
 ```
 
 Lịch của Vy được đồng bộ lên server mỗi khi Vy lưu ca mới. Trong góc của anh có thêm mục **Anh xem lịch của Vy** ở chế độ chỉ xem. Railway tự tạo bảng `schedule_entries` khi dùng PostgreSQL. Khi database chưa có dòng lịch, ứng dụng chỉ hiển thị lịch mẫu và không tự ghi lịch mẫu lên database. Nếu database tạm thời lỗi, lịch sẽ hiện trạng thái lỗi cùng nút tải lại, không hiển thị dữ liệu cũ như lịch mới nhất. PostgreSQL là bắt buộc cho production; môi trường local không có database chỉ lưu tạm trong bộ nhớ.
@@ -186,7 +193,7 @@ Lịch của Vy được đồng bộ lên server mỗi khi Vy lưu ca mới. Tr
 
 - Thẻ đếm ngày yêu nhau theo thời gian thực từ **03/11/2022**, có tổng số ngày và cột mốc tiếp theo ở cả luồng Vy và góc của anh.
 - Chat có nhóm theo ngày, reaction 💗 và lịch sử đồng bộ server.
-- Khi gọi có reaction bay trên màn hình và nút chụp ảnh; 16 filter cute bám khuôn mặt vẫn chạy qua MediaPipe.
+- Khi gọi có reaction bay trên màn hình, nút chụp ảnh và filter bám theo khuôn mặt (xem các mục bên dưới).
 - Mood check-in của Vy được lưu cục bộ trên đúng thiết bị đó, không tự động tải ghi chú cá nhân lên server.
 
 ## Gọi video bằng LiveKit
@@ -199,7 +206,29 @@ LIVEKIT_API_KEY=...
 LIVEKIT_API_SECRET=...
 ```
 
-Trong phần chat, Vy và anh có icon gọi thoại/gọi video ở góc trên. Khi có cuộc gọi, người nhận sẽ thấy màn hình **Cuộc gọi đến** với nút nhận hoặc từ chối; không cần tự tìm nút tham gia. Màn hình video có điều khiển camera, mic và khay 16 filter bám theo khuôn mặt (hoa, tim, tai thỏ, mèo, cún, kính, tàn nhang, bướm, nụ hôn, ngôi sao...). Filter dùng MediaPipe Face Landmarker chạy trên trình duyệt; lần đầu mở filter cần tải thư viện/model từ CDN. Lần đầu gọi, mỗi điện thoại cần cho phép camera và micro. LiveKit chỉ dùng để truyền cuộc gọi trực tiếp; app không tự lưu video cuộc gọi.
+Trong phần chat, Vy và anh có icon gọi thoại/gọi video ở góc trên. Lần đầu gọi, mỗi điện thoại cần cho phép camera và micro. LiveKit chỉ dùng để truyền cuộc gọi trực tiếp; app không tự lưu video cuộc gọi.
+
+- **Đổ chuông:** máy người nhận có thông báo đẩy và, nếu đang mở app, màn hình **Cuộc gọi đến** hiện trong vài giây kể cả khi thông báo không tới.
+- **Cuộc gọi nhỡ:** không bắt máy sau 45 giây hoặc người gọi cúp trước thì máy kia nhận thông báo "Cuộc gọi nhỡ" và khung chat ghi lại; bấm từ chối thì người gọi được báo ngay.
+- **Filter:** nút *Hiệu ứng / Phông nền / Bộ lọc màu* mở khay filter, dùng được cả ở màn chuẩn bị gọi. Người kia nhìn thấy đúng hình có filter. Máy nào không gửi được video từ canvas thì app tự gửi camera gốc và báo cho bạn biết. Chuyển sang app khác trong lúc gọi thì tạm gửi camera gốc (hình không bị đứng).
+
+## Máy ảnh filter
+
+Nút 📸 (thanh trên cùng, cạnh ô chat, hoặc ở góc của anh) mở máy ảnh toàn màn hình: hơn 30 filter vẽ riêng cho app (cún, mèo, thỏ, vương miện, nón lá, mắt tim, cầu vồng, cặp đôi, cô dâu chú rể...), 8 tông màu, 8 kiểu phông nền, hẹn giờ 3/10 giây, đổi camera trước/sau. Chụp xong có thể lưu vào máy hoặc gửi thẳng vào khung chat.
+
+Filter bám theo khuôn mặt nhờ MediaPipe Face Landmarker chạy ngay trên trình duyệt (tối đa 2 khuôn mặt, ảnh không gửi đi đâu); lần đầu cần mạng để tải thư viện/model từ CDN. Mã nguồn: `face-art.js` (hình vẽ filter), `face-filters.js` (nhận diện và ghép hình), `filter-tray.js`, `camera-studio.js`.
+
+## Bản đồ "Tụi mình đang ở đâu"
+
+Thẻ ở đầu trang của cả hai tài khoản: địa chỉ của hai người, khoảng cách, bản đồ, nút chỉ đường, nút nhờ người kia cập nhật, và **Lưu chỗ này** (đặt tên "Nhà Vy", "Công ty"… kèm số nhà/ngõ tự gõ để hiện đúng khi người kia ở đó).
+
+- Mỗi người phải tự bấm **Bật chia sẻ vị trí** trên máy của mình; tắt chia sẻ thì vị trí bị xóa khỏi máy chủ. Chỉ hai tài khoản đăng nhập mới xem được.
+- Web không chạy ngầm được trên iPhone: vị trí chỉ cập nhật khi app đang mở. Web cũng không đọc được dữ liệu của app *Tìm* (Find My).
+- Địa chỉ tra từ OpenStreetMap (Nominatim) và bản đồ lấy từ máy chủ ô bản đồ của OpenStreetMap, nên tọa độ được gửi tới hai dịch vụ này. Ở Việt Nam, số nhà/ngõ đôi khi thiếu; có thể đặt thêm biến `GOONG_API_KEY` (goong.io) để lấy địa chỉ chi tiết hơn. Đặt `GEOCODING=off` để không tra địa chỉ.
+
+## Kiểm tra thông báo
+
+Mở mục **🔔 Thông báo tin nhắn & cuộc gọi** (dưới phần nhắc lịch, hoặc ở góc của anh): thấy máy mình và máy người kia đã bật chưa, bấm **Gửi thử**. App tự đăng ký lại âm thầm mỗi lần mở để tránh mất đăng ký. Trên iPhone phải **thêm app vào Màn hình chính** rồi bật thông báo trong app đó.
 
 ### Đổi ảnh của Vy
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-cua-vy-v12';
+const CACHE_NAME = 'lich-cua-vy-v13';
 const OFFLINE_ASSET_EXTENSIONS = new Set(['.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest']);
 
 self.addEventListener('install', (event) => {
@@ -168,7 +168,7 @@ self.addEventListener('push', (event) => {
     renotify: incomingCall,
     silent: false,
     vibrate: incomingCall ? (payload.vibrate || [450, 180, 450, 180, 800]) : undefined,
-    actions: incomingCall ? [{ action: 'accept', title: 'Nhan' }, { action: 'decline', title: 'Tu choi' }] : [],
+    actions: incomingCall ? [{ action: 'accept', title: 'Nhận' }, { action: 'decline', title: 'Từ chối' }] : [],
     data: { url: payload.url || '/', incomingCall, callerRole: payload.callerRole, callType: payload.callType }
   }).then(() => incomingCall
     ? self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => windows.forEach((client) => client.postMessage({
