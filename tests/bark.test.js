@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { barkMessage, createBarkSender, looksLikeCaf, parseBarkKey } from '../bark.js';
-import { cafFromSamples } from '../caf.js';
+import { cafFromSamples, loopStarts } from '../caf.js';
 import { buildAttendancePayload, normalizeAttendanceSettings } from '../attendance-core.js';
 
 const KEY = 'F5u42Bd3HyW8KxkUqo2gRA';
@@ -33,7 +33,7 @@ test('mỗi lần nhắc, Bark reo lặp 30 giây, reo cả khi im lặng, bấm
   const payload = buildAttendancePayload({ slotId: 'checkin', dateKey: '2026-12-14', ring: 2, ackToken: 'abc.def', time: '07:30' });
   const message = barkMessage({ key: KEY, payload, origin: 'https://app.test', settings: { barkVolume: 8, barkSound: HASH } });
   assert.equal(message.device_key, KEY);
-  assert.equal(message.call, '1');
+  assert.equal(message.call, undefined, 'Bark 1.6.6 bỏ nhạc riêng khi có call=1, file .caf đã tự lặp đủ 30 giây');
   assert.equal(message.level, 'critical');
   assert.equal(message.volume, '8');
   assert.equal(message.id, 'attendance-2026-12-14-checkin');
@@ -43,6 +43,7 @@ test('mỗi lần nhắc, Bark reo lặp 30 giây, reo cả khi im lặng, bấm
   const plain = barkMessage({ key: KEY, payload: { ...payload, test: true }, origin: 'https://app.test' });
   assert.equal(plain.soundUrl, undefined, 'chưa có nhạc riêng thì dùng tiếng báo thức của Bark');
   assert.equal(plain.sound, 'alarm');
+  assert.equal(plain.call, '1', 'tiếng có sẵn của Bark thì nhờ Bark lặp 30 giây');
   assert.equal(plain.url, 'https://app.test/api/attendance/tap?test=1&slot=checkin');
 });
 
@@ -76,4 +77,11 @@ test('đóng gói .caf đúng chuẩn để iPhone phát làm tiếng thông bá
   for (let at = 68; at < bytes.length; at += 2) peak = Math.max(peak, Math.abs(view.getInt16(at, true)));
   assert.ok(peak > 0.9 * 0x7fff);
   assert.equal(looksLikeCaf(new Uint8Array(100)), false);
+});
+
+test('đoạn nhạc ngắn được lặp cho gần đủ 30 giây, đoạn dài thì phát một lượt', () => {
+  assert.deepEqual(loopStarts(20, 29.5), [0, 20]);
+  assert.deepEqual(loopStarts(15, 29.5), [0, 15]);
+  assert.deepEqual(loopStarts(29, 29), [0]);
+  assert.deepEqual(loopStarts(0, 29.5), []);
 });

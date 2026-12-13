@@ -36,7 +36,18 @@ export function cafFromSamples(samples, sampleRate = CAF_SAMPLE_RATE) {
   return bytes;
 }
 
-/** Giải mã đoạn nhạc đã cắt, trộn về một kênh 22 kHz, vào nhỏ ra nhỏ cho êm, rồi đóng thành .caf. */
+/** Thời điểm bắt đầu từng lượt phát để lặp đoạn nhạc dài `clip` giây cho gần đủ `total` giây. */
+export function loopStarts(clip, total = CAF_MAX_SECONDS) {
+  if (!(clip > 0)) return [];
+  const starts = [];
+  for (let at = 0; at < total - 1; at += clip) starts.push(Math.round(at * 1000) / 1000);
+  return starts;
+}
+
+/**
+ * Giải mã đoạn nhạc đã cắt, trộn về một kênh 22 kHz, rồi đóng thành .caf.
+ * Đoạn ngắn hơn 30 giây được lặp lại cho đủ, như chuông báo thức; mỗi lượt vào nhỏ ra nhỏ cho êm.
+ */
 export async function clipToCaf(blob) {
   const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
   const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
@@ -53,18 +64,22 @@ export async function clipToCaf(blob) {
   } finally {
     context.close?.().catch?.(() => {});
   }
-  const seconds = Math.min(decoded.duration, CAF_MAX_SECONDS);
+  const clip = Math.min(decoded.duration, CAF_MAX_SECONDS);
+  const seconds = decoded.duration >= CAF_MAX_SECONDS - 4 ? clip : CAF_MAX_SECONDS;
   const offline = new Offline(1, Math.ceil(seconds * CAF_SAMPLE_RATE), CAF_SAMPLE_RATE);
-  const source = offline.createBufferSource();
-  source.buffer = decoded;
-  const fade = offline.createGain();
-  fade.gain.setValueAtTime(0, 0);
-  fade.gain.linearRampToValueAtTime(1, Math.min(0.25, seconds / 4));
-  fade.gain.setValueAtTime(1, Math.max(0, seconds - 0.8));
-  fade.gain.linearRampToValueAtTime(0, seconds);
-  source.connect(fade);
-  fade.connect(offline.destination);
-  source.start(0);
+  for (const start of loopStarts(clip, seconds)) {
+    const length = Math.min(clip, seconds - start);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    const fade = offline.createGain();
+    fade.gain.setValueAtTime(0, start);
+    fade.gain.linearRampToValueAtTime(1, start + Math.min(0.12, length / 4));
+    fade.gain.setValueAtTime(1, start + Math.max(0, length - 0.5));
+    fade.gain.linearRampToValueAtTime(0, start + length);
+    source.connect(fade);
+    fade.connect(offline.destination);
+    source.start(start, 0, length);
+  }
   const rendered = await offline.startRendering();
   return cafFromSamples(rendered.getChannelData(0), CAF_SAMPLE_RATE);
 }

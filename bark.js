@@ -61,7 +61,13 @@ export function barkMessage({ key, payload, origin, settings = {} }) {
       ? `${origin}/api/attendance/tap?test=1&slot=${payload.slot}`
       : `${origin}/api/attendance/tap?t=${encodeURIComponent(payload.ackToken || '')}`
   };
-  if (/^[a-f0-9]{64}$/.test(settings.barkSound || '')) message.soundUrl = `${origin}${ringtonePath(settings.barkSound)}`;
+  if (/^[a-f0-9]{64}$/.test(settings.barkSound || '')) {
+    message.soundUrl = `${origin}${ringtonePath(settings.barkSound)}`;
+    // Bark 1.6.6 lỗi khi dùng call=1 cùng soundUrl: tên file tải về có dấu chấm nên phần reo lặp
+    // không nhận ra, thay bằng tiếng "multiwayinvitation". File .caf của mình đã dài gần 30 giây
+    // (trình duyệt lặp sẵn đoạn nhạc), nên bỏ call để iPhone phát đúng đoạn nhạc đã chọn.
+    delete message.call;
+  }
   return message;
 }
 

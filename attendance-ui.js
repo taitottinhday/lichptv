@@ -7,6 +7,8 @@ import { BARK_APP_URL } from './bark.js';
 import { clipToCaf } from './caf.js';
 
 const TONE_STORAGE_KEY = 'lich-cua-vy-attendance-tone-v1';
+// Mã file .caf đã gửi Bark theo kiểu lặp đủ 30 giây (bản trước chỉ phát một lượt).
+const BARK_TONE_FORMAT_KEY = 'lich-cua-vy-bark-tone-v2';
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const POLL_MS = 30000;
 
@@ -207,6 +209,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   let draftTimes = {}; // giờ đang gõ dở, chưa bấm Lưu
   let draftBark = ''; // đường dẫn Bark đang dán dở
   let barkBusy = false;
+  let barkRefreshTried = false;
   let role = null;
   let overview = null;
   let pollTimer = 0;
@@ -333,6 +336,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
       return overview;
     }
     render();
+    refreshOldBarkTone();
     if (alarm?.test) return overview;
     if (overview.ringingSlot && allowAlarm) {
       const slot = overview.slots.find((item) => item.slot === overview.ringingSlot);
@@ -491,6 +495,17 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     });
   }
 
+  /** File gửi Bark trước bản lặp đủ 30 giây thì gửi lại một lần, không cần Vy bấm gì. */
+  function refreshOldBarkTone() {
+    const settings = overview?.settings;
+    if (barkRefreshTried || !settings?.barkKey || !settings.barkSound || !clip?.blob) return;
+    let uploaded = '';
+    try { uploaded = localStorage.getItem(BARK_TONE_FORMAT_KEY) || ''; } catch { return; }
+    if (uploaded === settings.barkSound) return;
+    barkRefreshTried = true;
+    uploadBarkTone({ quiet: true });
+  }
+
   function barkPanel() {
     const settings = overview.settings;
     const cadence = settings.urgent
@@ -549,7 +564,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   }
 
   /** Đổi đoạn nhạc đang chọn sang .caf rồi gửi lên máy chủ để Bark tải về làm tiếng chuông. */
-  async function uploadBarkTone() {
+  async function uploadBarkTone({ quiet = false } = {}) {
     if (!clip?.blob || barkBusy) return;
     barkBusy = true;
     render();
@@ -560,7 +575,8 @@ export function createAttendanceController({ headers, toast, enablePush, rington
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-      toast(`Bark sẽ reo đoạn “${clip.title}” 🎶`);
+      try { localStorage.setItem(BARK_TONE_FORMAT_KEY, data.settings?.barkSound || ''); } catch { /* Không bắt buộc. */ }
+      if (!quiet) toast(`Bark sẽ reo đoạn “${clip.title}” 🎶`);
     } catch (error) {
       toast(error.message || 'Chưa gửi được nhạc chuông sang Bark.');
     } finally {
@@ -669,7 +685,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   function wire() {
     if (wired) return;
     wired = true;
-    ringtone?.load().then((record) => { clip = record; render(); });
+    ringtone?.load().then((record) => { clip = record; render(); refreshOldBarkTone(); });
     document.addEventListener('input', handleInput);
     document.addEventListener('click', handleClick);
     document.addEventListener('change', handleChange);

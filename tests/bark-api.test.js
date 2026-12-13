@@ -90,7 +90,7 @@ test('tải đoạn nhạc .caf lên, Bark tải lại được bằng đường
   assert.equal((await fetch(`${origin}/api/attendance/ringtone/..%2Fserver.mjs`)).status, 404);
 });
 
-test('bấm thử: Bark nhận chuông reo lặp, nhạc riêng, mở trang chuông thử', async () => {
+test('bấm thử: Bark nhận chuông có nhạc riêng, mở trang chuông thử', async () => {
   barkCalls.length = 0;
   const result = await (await request('/api/attendance/test', { method: 'POST', body: JSON.stringify({ slot: 'checkin' }) })).json();
   assert.equal(result.bark, true);
@@ -98,7 +98,7 @@ test('bấm thử: Bark nhận chuông reo lặp, nhạc riêng, mở trang chu�
   const { path, body } = barkCalls[0];
   assert.equal(path, '/push');
   assert.equal(body.device_key, KEY);
-  assert.equal(body.call, '1');
+  assert.equal(body.call, undefined);
   assert.equal(body.level, 'critical');
   assert.match(body.soundUrl, /^https:\/\/lich\.test\/api\/attendance\/ringtone\/[a-f0-9]{64}\.caf$/);
   assert.equal(body.url, 'https://lich.test/api/attendance/tap?test=1&slot=checkin');
