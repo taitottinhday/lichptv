@@ -770,19 +770,6 @@
       "bytes": 4151040,
       "md5": "a6e529c9383cddecaa22c3bdd1892d28"
     },
-    "vui-oi-la-vui": {
-      "songId": "vui-oi-la-vui",
-      "objectKey": "audio/vui-oi-la-vui.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Vui ơi là vui",
-      "artist": "",
-      "sourceFile": "VUI ƠI LÀ VUI - Tập 9 -Khởi My,Huy Khánh,Hòa Minzy [4_fkO43mhEk].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 4055.28,
-      "encoding": "cbr-160k",
-      "bytes": 81106560,
-      "md5": "761545ab5ead822f8ee316d2b63e00a6"
-    },
     "roi-toi-luon": {
       "songId": "roi-toi-luon",
       "objectKey": "audio/roi-toi-luon.cbr.mp3",
@@ -1446,19 +1433,6 @@
       "bytes": 6600480,
       "md5": "a1ef06c09e9b65eaad479b18429834fc"
     },
-    "you-had-me-at-hello": {
-      "songId": "you-had-me-at-hello",
-      "objectKey": "audio/you-had-me-at-hello.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "You Had Me At Hello",
-      "artist": "",
-      "sourceFile": "＂You Had Me at Hello＂ ｜ Jerry Maguire [cR9FMrck4gw].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 196.95,
-      "encoding": "cbr-160k",
-      "bytes": 3940320,
-      "md5": "51a68503d23e8dd0a06298695f82a3e2"
-    },
     "dau-doi-sung": {
       "songId": "dau-doi-sung",
       "objectKey": "audio/dau-doi-sung.cbr.mp3",
@@ -1537,19 +1511,6 @@
       "bytes": 6553440,
       "md5": "d38f8243fab98fea6f090e12fe9f383f"
     },
-    "sau-dem-nay": {
-      "songId": "sau-dem-nay",
-      "objectKey": "audio/sau-dem-nay.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Sau Đêm Nay",
-      "artist": "",
-      "sourceFile": "SEANPOET ｜ SAU ĐÊM NAY ft. TWENY x SSHINE ｜ OFFICIAL MUSIC VIDEO [cIZvQaSSHWs].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 242.96,
-      "encoding": "cbr-160k",
-      "bytes": 4860480,
-      "md5": "3b3622bdd2e672aca8a17c30efd16185"
-    },
     "deu-la-cua-em": {
       "songId": "deu-la-cua-em",
       "objectKey": "audio/deu-la-cua-em.cbr.mp3",
@@ -1614,19 +1575,6 @@
       "encoding": "cbr-160k",
       "bytes": 8264640,
       "md5": "531f1e90430426558d6612ad76fa42cc"
-    },
-    "kim-tu-thap": {
-      "songId": "kim-tu-thap",
-      "objectKey": "audio/kim-tu-thap.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Kim Tự Tháp",
-      "artist": "",
-      "sourceFile": "[FULL] Những Phát Hiện Khó Tin Giải Mã Bí Mật Ngàn Năm Của Kim Tự Tháp Ai Cập ｜ Vũ Trụ Nguyên Thủy [YSiTcLPcwx0].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 2380.51,
-      "encoding": "cbr-160k",
-      "bytes": 47611200,
-      "md5": "3496c8cbf5b1a95bf4db67c7a9eb793a"
     },
     "lau-khong-gap": {
       "songId": "lau-khong-gap",
@@ -1706,19 +1654,6 @@
       "bytes": 7848480,
       "md5": "b846a5f7cb89e506c9d11cd7bcf06767"
     },
-    "airplane-mode": {
-      "songId": "airplane-mode",
-      "objectKey": "audio/airplane-mode.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Airplane Mode",
-      "artist": "",
-      "sourceFile": "Airplane Mode - Limbo (Lyrics) [lOaxSlJzn08].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 168.51,
-      "encoding": "cbr-160k",
-      "bytes": 3371520,
-      "md5": "13b8805b025bf175f7e580b09092c5be"
-    },
     "the-spectre": {
       "songId": "the-spectre",
       "objectKey": "audio/the-spectre.cbr.mp3",
@@ -1770,19 +1705,6 @@
       "encoding": "cbr-160k",
       "bytes": 5327520,
       "md5": "1248163003118b40b072eee3b437fc31"
-    },
-    "thieu-than": {
-      "songId": "thieu-than",
-      "objectKey": "audio/thieu-than.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Thiêu Thân",
-      "artist": "",
-      "sourceFile": "B RAY x SOFIA & CHÂU ĐĂNG KHOA ｜ THIÊU THÂN ｜ OFFICIAL MV [cfbNtHNCMBo].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 241.59,
-      "encoding": "cbr-160k",
-      "bytes": 4833120,
-      "md5": "988ca7fd85b61e5dc22d4581b37c7ca3"
     },
     "nguoi-nhu-anh-xung-dang-co-don": {
       "songId": "nguoi-nhu-anh-xung-dang-co-don",
@@ -2603,19 +2525,6 @@
       "bytes": 7781280,
       "md5": "ec8890bc17acb005ce00a790c332647e"
     },
-    "starlight": {
-      "songId": "starlight",
-      "objectKey": "audio/starlight.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Starlight",
-      "artist": "",
-      "sourceFile": "JENNIE - Starlight (Official Lyric Video) [Su84kZAEepM].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 169.15,
-      "encoding": "cbr-160k",
-      "bytes": 3384000,
-      "md5": "1a0a33ee887b8e2392096cd7a919e433"
-    },
     "lan-uu-tien": {
       "songId": "lan-uu-tien",
       "objectKey": "audio/lan-uu-tien.cbr.mp3",
@@ -2680,32 +2589,6 @@
       "encoding": "cbr-160k",
       "bytes": 4274880,
       "md5": "cd9ba4a9065493becf1fafea479d684d"
-    },
-    "nhay-duoi-anh-trang": {
-      "songId": "nhay-duoi-anh-trang",
-      "objectKey": "audio/nhay-duoi-anh-trang.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Nhảy Dưới Ánh Trăng",
-      "artist": "",
-      "sourceFile": "Nhảy Cùng Hướng - Nhạc Chậm⧸ Cùng Nhảy Dưới Ánh Trăng⧸ Bấm👆để xem bài liên quan [BBSWKZlhJEA].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 211.28,
-      "encoding": "cbr-160k",
-      "bytes": 4226880,
-      "md5": "0ebd8460a42dfb9fff67be54cb0b58a7"
-    },
-    "loi-thi-tham": {
-      "songId": "loi-thi-tham",
-      "objectKey": "audio/loi-thi-tham.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Lời Thì Thầm",
-      "artist": "",
-      "sourceFile": "Những tuyệt chiêu nâng tầm bản lĩnh đàn ông [Lời Thì Thầm - JoyFM] [zePuwx7tQx4].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 3470.12,
-      "encoding": "cbr-160k",
-      "bytes": 69403680,
-      "md5": "261484b717ca41892bac3a5f825c5105"
     },
     "sau-tat-ca": {
       "songId": "sau-tat-ca",
@@ -2915,19 +2798,6 @@
       "bytes": 5939040,
       "md5": "3c29bda575e054d55034439f4777ee4e"
     },
-    "da-tung": {
-      "songId": "da-tung",
-      "objectKey": "audio/da-tung.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Đã Từng",
-      "artist": "Bùi Anh Tuấn, Dương Hoàng Yến",
-      "sourceFile": "[Lyrics] Đã Từng ｜｜ Bùi Anh Tuấn Ft Dương Hoàng Yến ｜｜ Video edit by Duy [1AyFdoqkZhA].mp3",
-      "matchMethod": "exact-title-and-catalog-artist",
-      "durationSeconds": 291.79,
-      "encoding": "cbr-160k",
-      "bytes": 5837280,
-      "md5": "a53a9e12857ae47605b9b028aaf81f3a"
-    },
     "thuc": {
       "songId": "thuc",
       "objectKey": "audio/thuc.cbr.mp3",
@@ -3057,19 +2927,6 @@
       "encoding": "cbr-160k",
       "bytes": 6100800,
       "md5": "1f553a6e925957c2490a8ed5200c2a53"
-    },
-    "bad-liar": {
-      "songId": "bad-liar",
-      "objectKey": "audio/bad-liar.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Bad Liar",
-      "artist": "Imagine Dragons",
-      "sourceFile": "Imagine Dragons - Bad Liar [I-QfPUz1es8].mp3",
-      "matchMethod": "exact-title-and-catalog-artist",
-      "durationSeconds": 283.96,
-      "encoding": "cbr-160k",
-      "bytes": 5680320,
-      "md5": "d8a486c9ca704bfd54a605ae437316e6"
     },
     "duyen": {
       "songId": "duyen",
@@ -5384,6 +5241,1460 @@
       "encoding": "cbr-160k",
       "bytes": 5865600,
       "md5": "ca94f5a3a9643f2b0c56abd88b52dc63"
+    },
+    "chay-ve-phia-anh": {
+      "songId": "chay-ve-phia-anh",
+      "objectKey": "audio/chay-ve-phia-anh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chạy về phía anh",
+      "artist": "",
+      "sourceFile": "CHẠY VỀ NƠI PHÍA ANH - KHẮC VIỆT x Thảo Bebe   Official MV [RaoBKCKIDAI]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 175,
+      "encoding": "cbr-160k",
+      "bytes": 3496800,
+      "md5": "4b4ce9c89872dbde06810493537417f7",
+      "trimmed": {
+        "startSeconds": 1.55,
+        "endSeconds": 176.33,
+        "sourceSeconds": 182.23
+      }
+    },
+    "noi-tinh-yeu-bat-dau": {
+      "songId": "noi-tinh-yeu-bat-dau",
+      "objectKey": "audio/noi-tinh-yeu-bat-dau.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nơi tình yêu bắt đầu",
+      "artist": "Bùi Anh Tuấn",
+      "sourceFile": "Nơi Tình Yêu Bắt Đầu [5nOKORTZOeg].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 272,
+      "encoding": "cbr-160k",
+      "bytes": 5444440,
+      "md5": "39777a439bd5a3dc9c023aecdfac6937",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 272.15,
+        "sourceSeconds": 276.16
+      }
+    },
+    "cung-anh": {
+      "songId": "cung-anh",
+      "objectKey": "audio/cung-anh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cùng anh",
+      "artist": "",
+      "sourceFile": "Cùng Anh [zVyncZsMijQ]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 198,
+      "encoding": "cbr-160k",
+      "bytes": 3951360,
+      "md5": "e661812bbb89d2c9911bf1fdc2e2fb33"
+    },
+    "anh-nang-cua-anh": {
+      "songId": "anh-nang-cua-anh",
+      "objectKey": "audio/anh-nang-cua-anh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ánh nắng của anh",
+      "artist": "",
+      "sourceFile": "Ánh nắng của anh ❤️ Đức Phúc [3UyotSd-Cp4].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 263,
+      "encoding": "cbr-160k",
+      "bytes": 5270400,
+      "md5": "d45bd49d3275c5c7ea94bdf095a60c85"
+    },
+    "nha-anh-o-dau-the": {
+      "songId": "nha-anh-o-dau-the",
+      "objectKey": "audio/nha-anh-o-dau-the.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nhà anh ở đâu thế",
+      "artist": "",
+      "sourceFile": "Anh Nhà Ở Đâu Thế (feat. B Ray) [aMW2Yf7PxM4]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 217,
+      "encoding": "cbr-160k",
+      "bytes": 4344000,
+      "md5": "e08897ec662d36f46d1e4f56bb2da4c3"
+    },
+    "vi-yeu-ma-cu-dam-dau": {
+      "songId": "vi-yeu-ma-cu-dam-dau",
+      "objectKey": "audio/vi-yeu-ma-cu-dam-dau.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Vì yêu mà cứ đâm đầu",
+      "artist": "",
+      "sourceFile": "MIN x ĐEN VÂU x JUSTATEE - VÌ YÊU CỨ ĐÂM ĐẦU (VYCĐĐ)   OFFICIAL MUSIC VIDEO [EWz4fITO5qg]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 228,
+      "encoding": "cbr-160k",
+      "bytes": 4552800,
+      "md5": "2fc1771f888c2e0ce2dd9acee44bf75b",
+      "trimmed": {
+        "startSeconds": 6.65,
+        "endSeconds": 234.23,
+        "sourceSeconds": 241.53
+      }
+    },
+    "cho-em-gan-anh-them-chut-nua": {
+      "songId": "cho-em-gan-anh-them-chut-nua",
+      "objectKey": "audio/cho-em-gan-anh-them-chut-nua.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cho em gần anh thêm chút nữa",
+      "artist": "",
+      "sourceFile": "Cho Em Gần Anh Thêm Chút Nữa   Hương Tràm   Official OST   Nhạc trẻ hay mới nhất [S98ZNXXq9uY]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 332,
+      "encoding": "cbr-160k",
+      "bytes": 6641280,
+      "md5": "5c6a59b7e8876c19a6ba9f7a60e20e12",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 332,
+        "sourceSeconds": 336
+      }
+    },
+    "vo-cung": {
+      "songId": "vo-cung",
+      "objectKey": "audio/vo-cung.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Vô cùng",
+      "artist": "",
+      "sourceFile": "VÔ CÙNG ( VÌ ANH THƯƠNG EM ) - PHAN DUY ANH   OFFICIAL MV LYRICS [kP3li_s0KXg]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 326,
+      "encoding": "cbr-160k",
+      "bytes": 6528000,
+      "md5": "c87b527ddc47af815375daea1c67e73c",
+      "trimmed": {
+        "startSeconds": 1.56,
+        "endSeconds": 327.9,
+        "sourceSeconds": 327.9
+      }
+    },
+    "buoc-qua-doi-nhau": {
+      "songId": "buoc-qua-doi-nhau",
+      "objectKey": "audio/buoc-qua-doi-nhau.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bước qua đời nhau",
+      "artist": "",
+      "sourceFile": "BƯỚC QUA ĐỜI NHAU - LÊ BẢO BÌNH [ OFFICIAL MV 4K ] [2JL_KcEzkqg]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 275,
+      "encoding": "cbr-160k",
+      "bytes": 5497440,
+      "md5": "840889f65932b76d4996d2ea3dcf8c90",
+      "trimmed": {
+        "startSeconds": 6.15,
+        "endSeconds": 280.96,
+        "sourceSeconds": 289.46
+      }
+    },
+    "toi-cho-em": {
+      "songId": "toi-cho-em",
+      "objectKey": "audio/toi-cho-em.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tội cho em",
+      "artist": "",
+      "sourceFile": "Tội Cho Em (Phiên Bản Nữ OST) [Q4-VVOKMKq4]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 267,
+      "encoding": "cbr-160k",
+      "bytes": 5340480,
+      "md5": "2490bfd462b080b3c9c8e4264fe629bc",
+      "trimmed": {
+        "startSeconds": 3.52,
+        "endSeconds": 270.48,
+        "sourceSeconds": 270.48
+      }
+    },
+    "sai-gon-dau-long-qua": {
+      "songId": "sai-gon-dau-long-qua",
+      "objectKey": "audio/sai-gon-dau-long-qua.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Sài Gòn đau lòng quá",
+      "artist": "",
+      "sourceFile": "Sài Gòn Đau Lòng Quá [K3Xd87lpF9w].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 305,
+      "encoding": "cbr-160k",
+      "bytes": 6103680,
+      "md5": "fd8af2b80a47823d45c9e61a4204f112",
+      "trimmed": {
+        "startSeconds": 3.56,
+        "endSeconds": 308.69,
+        "sourceSeconds": 308.69
+      }
+    },
+    "nguoi-yeu-cu": {
+      "songId": "nguoi-yeu-cu",
+      "objectKey": "audio/nguoi-yeu-cu.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Người yêu cũ",
+      "artist": "",
+      "sourceFile": "Người Yêu Cũ - Phan Mạnh Quỳnh   Official Music Video   Mây Saigon [vRLSlcuD07U]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 239,
+      "encoding": "cbr-160k",
+      "bytes": 4786080,
+      "md5": "a7aff73f04be806605710efccdebc993"
+    },
+    "hong-nhan": {
+      "songId": "hong-nhan",
+      "objectKey": "audio/hong-nhan.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hồng nhan",
+      "artist": "",
+      "sourceFile": "JACK - HỒNG NHAN [OFFICIAL MV]   G5R [8x2NjwwHUbQ]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 191,
+      "encoding": "cbr-160k",
+      "bytes": 3824160,
+      "md5": "088b04895896269ee4613115db5e8c3f",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 191.15,
+        "sourceSeconds": 195.15
+      }
+    },
+    "khi-em-lon": {
+      "songId": "khi-em-lon",
+      "objectKey": "audio/khi-em-lon.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Khi em lớn",
+      "artist": "",
+      "sourceFile": "Orange x Hoàng Dũng - ‘Khi Em Lớn’ Official MV [1Lh1E9voEsc].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 227,
+      "encoding": "cbr-160k",
+      "bytes": 4534080,
+      "md5": "ea41a913926df17c7e92e241e1605789",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 226.65,
+        "sourceSeconds": 235.25
+      }
+    },
+    "huong-dem-bay-xa": {
+      "songId": "huong-dem-bay-xa",
+      "objectKey": "audio/huong-dem-bay-xa.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hương đêm bay xa",
+      "artist": "",
+      "sourceFile": "Hương Đêm Bay Xa [CK84WIh2T74].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 209,
+      "encoding": "cbr-160k",
+      "bytes": 4185600,
+      "md5": "7feb6a684df0aad81ef800276518684f",
+      "trimmed": {
+        "startSeconds": 1.32,
+        "endSeconds": 210.55,
+        "sourceSeconds": 222.2
+      }
+    },
+    "nguoi-im-lang-gap-nguoi-hay-noi": {
+      "songId": "nguoi-im-lang-gap-nguoi-hay-noi",
+      "objectKey": "audio/nguoi-im-lang-gap-nguoi-hay-noi.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Người im lặng gặp người hay nói",
+      "artist": "",
+      "sourceFile": "HIEUTHUHAI - Người Im Lặng Gặp Người Hay Nói (prod. by Kewtiie) ｜ Official Lyric Video [umMQf9spwMw].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 255,
+      "encoding": "cbr-160k",
+      "bytes": 5104800,
+      "md5": "23a8d9263c30b98d5079b01741404c44"
+    },
+    "nguyen-cau-den-50-nam-ve-sau": {
+      "songId": "nguyen-cau-den-50-nam-ve-sau",
+      "objectKey": "audio/nguyen-cau-den-50-nam-ve-sau.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nguyện cầu đến 50 năm về sau",
+      "artist": "",
+      "sourceFile": "50 Năm Về Sau - Lâm Hùng   Nguyện cầu đến 50 năm về sau... [LiIVWs_fpmg]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 293,
+      "encoding": "cbr-160k",
+      "bytes": 5855040,
+      "md5": "9b9466fc658d930b6c1416ef14f42065",
+      "trimmed": {
+        "startSeconds": 2.28,
+        "endSeconds": 294.98,
+        "sourceSeconds": 294.98
+      }
+    },
+    "bay": {
+      "songId": "bay",
+      "objectKey": "audio/bay.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bay",
+      "artist": "",
+      "sourceFile": "Bay - Zina Bya [1OwnLUqjTd0]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 330,
+      "encoding": "cbr-160k",
+      "bytes": 6597485,
+      "md5": "36b8a2ecb5a69ef49bcdb5c8d5298025",
+      "trimmed": {
+        "startSeconds": 1.68,
+        "endSeconds": 331.49,
+        "sourceSeconds": 331.49
+      }
+    },
+    "de-mi-noi-cho-ma-nghe": {
+      "songId": "de-mi-noi-cho-ma-nghe",
+      "objectKey": "audio/de-mi-noi-cho-ma-nghe.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Để Mị nói cho mà nghe",
+      "artist": "",
+      "sourceFile": "Hoàng Thuỳ Linh - Để Mị Nói Cho Mà Nghe (Let Mi tell) ｜ Official Music Video [JAhdeizXpaQ].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 251,
+      "encoding": "cbr-160k",
+      "bytes": 5021760,
+      "md5": "3a236931663410f3c68452dff2987863",
+      "trimmed": {
+        "startSeconds": 26.35,
+        "endSeconds": 277.37,
+        "sourceSeconds": 281.87
+      }
+    },
+    "tai-sinh": {
+      "songId": "tai-sinh",
+      "objectKey": "audio/tai-sinh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tái sinh",
+      "artist": "",
+      "sourceFile": "Tái Sinh [pRs1m5QPxDA]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 240,
+      "encoding": "cbr-160k",
+      "bytes": 4801440,
+      "md5": "ff9b6eec8cf7007f8fb79037a5cb6365"
+    },
+    "bong-bong-bang-bang": {
+      "songId": "bong-bong-bang-bang",
+      "objectKey": "audio/bong-bong-bang-bang.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bống bống bang bang",
+      "artist": "",
+      "sourceFile": "downloads_missing/ZW7U8UU6 - Bống Bống Bang Bang (Tấm Cám Chuyện Chưa Kể OST) - 365DaBand.mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 266,
+      "encoding": "cbr-160k",
+      "bytes": 5314080,
+      "md5": "51317c643a0b4c1c0cb348996867cd57",
+      "trimmed": {
+        "startSeconds": 7.18,
+        "endSeconds": 272.82,
+        "sourceSeconds": 272.82
+      }
+    },
+    "bac-bling": {
+      "songId": "bac-bling",
+      "objectKey": "audio/bac-bling.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bắc Bling",
+      "artist": "",
+      "sourceFile": "BẮC BLING (BẮC NINH)   OFFICIAL MV   HOÀ MINZY ft NS XUÂN HINH x MASEW x TUẤN CRY [CL13X-8o4h0]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 243,
+      "encoding": "cbr-160k",
+      "bytes": 4865280,
+      "md5": "d32897b56f28c9dc40d963d099a6977a",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 243.21,
+        "sourceSeconds": 259.01
+      }
+    },
+    "con-gi-dep-hon": {
+      "songId": "con-gi-dep-hon",
+      "objectKey": "audio/con-gi-dep-hon.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Còn gì đẹp hơn",
+      "artist": "",
+      "sourceFile": "'CÒN GÌ ĐẸP HƠN' (ca khúc lấy cảm hứng từ phim Mưa đỏ) - Nguyễn Hùng   Lyric Video [-nJ0WHEetsQ]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 282,
+      "encoding": "cbr-160k",
+      "bytes": 5648640,
+      "md5": "24a9f542423ed2aae268dabbdfd3568f"
+    },
+    "xin-chao-viet-nam": {
+      "songId": "xin-chao-viet-nam",
+      "objectKey": "audio/xin-chao-viet-nam.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Xin chào Việt Nam",
+      "artist": "",
+      "sourceFile": "Xin chào Việt Nam - Thùy Chi   [lyrics video] [1BVzEwN8Xkw]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 203,
+      "encoding": "cbr-160k",
+      "bytes": 4051680,
+      "md5": "3a25d5c1f9e42d3a1fe282357080d32d"
+    },
+    "tu-nguyen": {
+      "songId": "tu-nguyen",
+      "objectKey": "audio/tu-nguyen.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tự nguyện",
+      "artist": "",
+      "sourceFile": "Tu Nguyen - Ho Quynh Huong   Official Music Video [mY9Mnkj6B8M]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 303,
+      "encoding": "cbr-160k",
+      "bytes": 6064800,
+      "md5": "9e1771c39654833d10d4666344272f53",
+      "trimmed": {
+        "startSeconds": 2.15,
+        "endSeconds": 305.32,
+        "sourceSeconds": 309.42
+      }
+    },
+    "khat-vong-tuoi-tre": {
+      "songId": "khat-vong-tuoi-tre",
+      "objectKey": "audio/khat-vong-tuoi-tre.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Khát vọng tuổi trẻ",
+      "artist": "",
+      "sourceFile": "KHÁT VỌNG TUỔI TRẺ (Vũ Hoàng) - Tùng Dương   Official Lyric Video [8gvtAeGTNZQ]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 272,
+      "encoding": "cbr-160k",
+      "bytes": 5445120,
+      "md5": "367f9c68b85edc5f1959b899abd61ec7",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 272.2,
+        "sourceSeconds": 274.58
+      }
+    },
+    "noi-dao-xa": {
+      "songId": "noi-dao-xa",
+      "objectKey": "audio/noi-dao-xa.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nơi đảo xa",
+      "artist": "",
+      "sourceFile": "Nơi Đảo Xa - Trọng Tấn   Nhạc Quê Hương [Audio] [IK8lClTiyC4]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 249,
+      "encoding": "cbr-160k",
+      "bytes": 4977120,
+      "md5": "6dc0152ac44b364e4ab79cb07b613100",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 248.79,
+        "sourceSeconds": 253.04
+      }
+    },
+    "chim-trang-mo-coi": {
+      "songId": "chim-trang-mo-coi",
+      "objectKey": "audio/chim-trang-mo-coi.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chim trắng mồ côi",
+      "artist": "",
+      "sourceFile": "Chim Trắng Mồ Côi (feat. Cẩm Ly) [urRiK4qrrRE].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 359,
+      "encoding": "cbr-160k",
+      "bytes": 7189920,
+      "md5": "a971282ae82d87d5e58a9185edf50363",
+      "trimmed": {
+        "startSeconds": 2.65,
+        "endSeconds": 362.08,
+        "sourceSeconds": 362.08
+      }
+    },
+    "hoa-muoi-gio": {
+      "songId": "hoa-muoi-gio",
+      "objectKey": "audio/hoa-muoi-gio.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hoa mười giờ",
+      "artist": "",
+      "sourceFile": "Hoa Mười Giờ - Lưu Ánh Loan (MV OFFICIAL) [dbWlpWaup_M].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 370,
+      "encoding": "cbr-160k",
+      "bytes": 7400640,
+      "md5": "21e92bb4b23551b5ac0093b272e6e542"
+    },
+    "long-me": {
+      "songId": "long-me",
+      "objectKey": "audio/long-me.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Lòng mẹ",
+      "artist": "",
+      "sourceFile": "Lòng Mẹ   Nhạc sĩ Y Vân l Như Quỳnh ft Tường Nguyên [hatTE9UnkfI]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 312,
+      "encoding": "cbr-160k",
+      "bytes": 6234720,
+      "md5": "49f78ae67fe7268170c3460acc05de48"
+    },
+    "gia-tu": {
+      "songId": "gia-tu",
+      "objectKey": "audio/gia-tu.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Giã từ",
+      "artist": "",
+      "sourceFile": "Giã Từ - Đàm Vĩnh Hưng ｜ Official Audio [rJHep4Pq6o0].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 269,
+      "encoding": "cbr-160k",
+      "bytes": 5388000,
+      "md5": "073699d56ff039643c01da3cfb96ba47"
+    },
+    "khong-phai-tai-chung-minh": {
+      "songId": "khong-phai-tai-chung-minh",
+      "objectKey": "audio/khong-phai-tai-chung-minh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Không phải tại chúng mình",
+      "artist": "",
+      "sourceFile": "Audio Mp3-Không Phải Tại Chúng Mình_Quang Lê  Ha My [8ORSCSGCl2U].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 292,
+      "encoding": "cbr-160k",
+      "bytes": 5843040,
+      "md5": "9cdd7cde6fda4f978931c77dfecace28",
+      "trimmed": {
+        "startSeconds": 4.6,
+        "endSeconds": 296.69,
+        "sourceSeconds": 299.04
+      }
+    },
+    "ex-hate-me": {
+      "songId": "ex-hate-me",
+      "objectKey": "audio/ex-hate-me.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ex hate me",
+      "artist": "",
+      "sourceFile": "Ex's Hate Me - B Ray x Masew (Ft AMEE)   Official MV [95ahbau-rJk]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 257,
+      "encoding": "cbr-160k",
+      "bytes": 5144640,
+      "md5": "4a92079f9172ab4b661548442fb90063",
+      "trimmed": {
+        "startSeconds": 10.05,
+        "endSeconds": 267.22,
+        "sourceSeconds": 267.22
+      }
+    },
+    "i-c-o-n": {
+      "songId": "i-c-o-n",
+      "objectKey": "audio/i-c-o-n.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "I.C.O.N",
+      "artist": "",
+      "sourceFile": "I.C.O.N [kRvl-KkPb_E]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 197,
+      "encoding": "cbr-160k",
+      "bytes": 3949440,
+      "md5": "3390966a02ba43ce5156211fc4755bdb"
+    },
+    "banh": {
+      "songId": "banh",
+      "objectKey": "audio/banh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bảnh",
+      "artist": "",
+      "sourceFile": "BẢNH - Liên Quân 2 - dàn anh trai phong thái  bảnh  bùng nổ sân khấu   Anh Trai Say Hi [Performance] [1xW7s3hh-Y0]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 280,
+      "encoding": "cbr-160k",
+      "bytes": 5594400,
+      "md5": "9c51fe3738ab8d9d0d222699028ec90c",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 279.67,
+        "sourceSeconds": 297.97
+      }
+    },
+    "hut": {
+      "songId": "hut",
+      "objectKey": "audio/hut.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hút",
+      "artist": "",
+      "sourceFile": "HÚT - ANH TRAI  SAY HI    OFFICIAL AUDIO [hvnuEyXVXRk]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 207,
+      "encoding": "cbr-160k",
+      "bytes": 4144320,
+      "md5": "31ca05b6b065380faa8a0bb5c59ad140",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 207.16,
+        "sourceSeconds": 225.39
+      }
+    },
+    "10-10": {
+      "songId": "10-10",
+      "objectKey": "audio/10-10.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "10/10",
+      "artist": "",
+      "sourceFile": "10 10 [zEmTnKVeSu4]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 216,
+      "encoding": "cbr-160k",
+      "bytes": 4320960,
+      "md5": "a844afcc4c41f59ca0258681de17682e"
+    },
+    "thi-si": {
+      "songId": "thi-si",
+      "objectKey": "audio/thi-si.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thi Sĩ",
+      "artist": "",
+      "sourceFile": "THI SĨ (feat. ĐỨC PHÚC, ERIK, PHẠM ANH DUY, TAGE) [vUqOOPKz97k].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 287,
+      "encoding": "cbr-160k",
+      "bytes": 5737920,
+      "md5": "2f0a13ee10c3784f9493fac39bce72ce",
+      "trimmed": {
+        "startSeconds": 1.16,
+        "endSeconds": 288,
+        "sourceSeconds": 288
+      }
+    },
+    "you": {
+      "songId": "you",
+      "objectKey": "audio/you.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "You",
+      "artist": "",
+      "sourceFile": "YOU - Song Luân, Atus, Captain, Quang Trung khuấy đảo sân khấu   Anh Trai Say Hi [Performance] [zjT_611uKo8]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 271,
+      "encoding": "cbr-160k",
+      "bytes": 5424960,
+      "md5": "00192cbf07e7ff4e9178a2f300397ae0",
+      "trimmed": {
+        "startSeconds": 9.95,
+        "endSeconds": 281.14,
+        "sourceSeconds": 299.44
+      }
+    },
+    "hit-drama": {
+      "songId": "hit-drama",
+      "objectKey": "audio/hit-drama.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hít Drama",
+      "artist": "",
+      "sourceFile": "HÍT  DRAMA  (feat. ISAAC, WEAN, ANH TÚ, ĐỖ PHÚ QUÍ) [OOfd1JEfnhA]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 217,
+      "encoding": "cbr-160k",
+      "bytes": 4332960,
+      "md5": "4ad5e3cb48364eaeac9295a0a249c343"
+    },
+    "love-sand": {
+      "songId": "love-sand",
+      "objectKey": "audio/love-sand.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Love Sand",
+      "artist": "",
+      "sourceFile": "LOVE SAND (feat. HIEUTHUHAI, JSOL, ALI HOÀNG DƯƠNG, VŨ THỊNH) [cSjF9UkTWqg].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 235,
+      "encoding": "cbr-160k",
+      "bytes": 4704960,
+      "md5": "ea214e891b7d48664e09776cd8dd3f4b"
+    },
+    "ngan-nga": {
+      "songId": "ngan-nga",
+      "objectKey": "audio/ngan-nga.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ngân Nga",
+      "artist": "",
+      "sourceFile": "NGÂN NGA - Vũ Thảo My, Isaac, Negav, HURRYKNG, Gin Tuấn Kiệt   Anh Trai Say Hi [Performance] [-oBZcveRsBs]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 343,
+      "encoding": "cbr-160k",
+      "bytes": 6861600,
+      "md5": "001162336ea7b6e669356387345bb4f1",
+      "trimmed": {
+        "startSeconds": 9.95,
+        "endSeconds": 352.98,
+        "sourceSeconds": 388.28
+      }
+    },
+    "cu-de-anh-ta-roi-di": {
+      "songId": "cu-de-anh-ta-roi-di",
+      "objectKey": "audio/cu-de-anh-ta-roi-di.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cứ Để Anh Ta Rời Đi",
+      "artist": "",
+      "sourceFile": "CỨ ĐỂ ANH TA RỜI ĐI - Bảo Anh cùng 4 vị thần mê hoặc sân khấu   Anh Trai Say Hi [Performance] [rwrZAAm9JSo]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 307,
+      "encoding": "cbr-160k",
+      "bytes": 6139680,
+      "md5": "356dc007e382a98b38d2916336ce64f5",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 306.93,
+        "sourceSeconds": 325.13
+      }
+    },
+    "sos": {
+      "songId": "sos",
+      "objectKey": "audio/sos.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "SOS",
+      "artist": "",
+      "sourceFile": "SOS (Feat. RHYDER, CAPTAIN, QUANG HÙNG MASTERD, WEAN, ALI HOÀNG DƯƠNG) [h_aXLBAgu2k]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 279,
+      "encoding": "cbr-160k",
+      "bytes": 5580480,
+      "md5": "652b63f36cd650c02910eaa513b7f5e7"
+    },
+    "ngao-nghe": {
+      "songId": "ngao-nghe",
+      "objectKey": "audio/ngao-nghe.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ngạo Nghễ",
+      "artist": "",
+      "sourceFile": "NGẠO NGHỄ (Feat. Anh Tú Atus, Isaac, RHYDER, HURRYKNG) [SXUNXq1fiyY]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 195,
+      "encoding": "cbr-160k",
+      "bytes": 3894720,
+      "md5": "ddb65de292d11bd6be007e4c704c3f1b"
+    },
+    "sao-hang-a": {
+      "songId": "sao-hang-a",
+      "objectKey": "audio/sao-hang-a.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Sao Hạng A",
+      "artist": "",
+      "sourceFile": "SAO HẠNG A (Feat. HIEUTHUHAI; Dương Domic; Song Luân, Jsol) [3c21Pl8y9p0]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 253,
+      "encoding": "cbr-160k",
+      "bytes": 5053920,
+      "md5": "2d5d942f7408ea14926b94d2fb1756f5"
+    },
+    "kim-tu-thap": {
+      "songId": "kim-tu-thap",
+      "objectKey": "audio/kim-tu-thap.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Kim Tự Tháp",
+      "artist": "",
+      "sourceFile": "CAPTAIN BOY - KIM TỰ THÁP (Lyrics Video) [ACs6Hw0wF1Q]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 274,
+      "encoding": "cbr-160k",
+      "bytes": 5484960,
+      "md5": "da1a582c3eedfb7fe29462a0f94c0e19"
+    },
+    "khieu-vu-duoi-trang": {
+      "songId": "khieu-vu-duoi-trang",
+      "objectKey": "audio/khieu-vu-duoi-trang.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Khiêu Vũ Dưới Trăng",
+      "artist": "",
+      "sourceFile": "KHIÊU VŨ DƯỚI TRĂNG (Feat. Erik) [RPhzhWyKvqo]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 263,
+      "encoding": "cbr-160k",
+      "bytes": 5264160,
+      "md5": "242a7facc6c613aa1b5d6e8adad0a133"
+    },
+    "em-khong-muon-mot-minh": {
+      "songId": "em-khong-muon-mot-minh",
+      "objectKey": "audio/em-khong-muon-mot-minh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Em Không Muốn Một Mình",
+      "artist": "",
+      "sourceFile": "EM KHÔNG MUỐN MỘT MÌNH (Feat. Anh Tú Atus) [zN0oFttACB0]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 190,
+      "encoding": "cbr-160k",
+      "bytes": 3792960,
+      "md5": "e33b3871a8390b8f9d9b88257362612f"
+    },
+    "colors": {
+      "songId": "colors",
+      "objectKey": "audio/colors.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Colors",
+      "artist": "",
+      "sourceFile": "COLORS (Feat. Pháp Kiều) [kysgVDYhmFM]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 230,
+      "encoding": "cbr-160k",
+      "bytes": 4595520,
+      "md5": "bb2e3947f4feec2b5a01751681c00d25"
+    },
+    "goi-cho-anh": {
+      "songId": "goi-cho-anh",
+      "objectKey": "audio/goi-cho-anh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Gọi Cho Anh",
+      "artist": "",
+      "sourceFile": "GỌI CHO ANH (Feat. Isaac) [PiCgh_TXGwY]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 268,
+      "encoding": "cbr-160k",
+      "bytes": 5370720,
+      "md5": "8c7ccd4187559c61f83f5e402ed0a3e7"
+    },
+    "troi-em-lai": {
+      "songId": "troi-em-lai",
+      "objectKey": "audio/troi-em-lai.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Trói Em Lại",
+      "artist": "",
+      "sourceFile": "Quang Hùng MasterD - 'Trói Em Lại' - Official Audio [IagewL4Btag].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 262,
+      "encoding": "cbr-160k",
+      "bytes": 5241600,
+      "md5": "5753d1a1b3d7cb49de2da3e577b5086c"
+    },
+    "alone": {
+      "songId": "alone",
+      "objectKey": "audio/alone.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Alone",
+      "artist": "",
+      "sourceFile": "Alan Walker - Alone [1-xGerv5FOk]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 163,
+      "encoding": "cbr-160k",
+      "bytes": 3266880,
+      "md5": "3ec801cdca8bfaf4ed8e6013a952a45d"
+    },
+    "fire": {
+      "songId": "fire",
+      "objectKey": "audio/fire.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Fire!",
+      "artist": "",
+      "sourceFile": "Alan Walker, YUQI of (G)I-DLE, JVKE - Fire! (Official Music Video) [rO1ANdXvdTg]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 127,
+      "encoding": "cbr-160k",
+      "bytes": 2537760,
+      "md5": "c6c216a40c81dbbe46a05e41edab4826",
+      "trimmed": {
+        "startSeconds": 3.45,
+        "endSeconds": 130.27,
+        "sourceSeconds": 137.57
+      }
+    },
+    "minh-anh-thoi": {
+      "songId": "minh-anh-thoi",
+      "objectKey": "audio/minh-anh-thoi.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Mình Anh Thôi",
+      "artist": "",
+      "sourceFile": "NEGAV - MÌNH ANH THÔI I OFFICIAL MUSIC VIDEO [8E9CUCVIHWI]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 218,
+      "encoding": "cbr-160k",
+      "bytes": 4360800,
+      "md5": "8367f26ac572b2bbe80cf1386f66d14f",
+      "trimmed": {
+        "startSeconds": 8.15,
+        "endSeconds": 226.12,
+        "sourceSeconds": 229.92
+      }
+    },
+    "laviu": {
+      "songId": "laviu",
+      "objectKey": "audio/laviu.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Laviu",
+      "artist": "",
+      "sourceFile": "LAVIU (Feat. WEAN, Hùng Huỳnh, Erik, HURRYKNG, Dương Domic) [51f_XgBjzmg]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 240,
+      "encoding": "cbr-160k",
+      "bytes": 4800960,
+      "md5": "cb75b3bb603d063266cdfa14ef5a3d4b"
+    },
+    "the-stars": {
+      "songId": "the-stars",
+      "objectKey": "audio/the-stars.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "The Stars",
+      "artist": "",
+      "sourceFile": "THE STARS [qRvkJ4PlRDc]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 237,
+      "encoding": "cbr-160k",
+      "bytes": 4742400,
+      "md5": "f1570816d0b4f96a9befbbf6a5989629",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 237.06,
+        "sourceSeconds": 239.88
+      }
+    },
+    "cham": {
+      "songId": "cham",
+      "objectKey": "audio/cham.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chạm",
+      "artist": "",
+      "sourceFile": "CHẠM (Feat. Đỗ Nam Sơn, Nhâm Phương Nam, Vương Bình, GILL, Otis) [H5zjnmj6RSQ]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 245,
+      "encoding": "cbr-160k",
+      "bytes": 4891200,
+      "md5": "f61a8a40419fa7c4001b68573719d774"
+    },
+    "hermosa": {
+      "songId": "hermosa",
+      "objectKey": "audio/hermosa.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Hermosa",
+      "artist": "",
+      "sourceFile": "HERMOSA - OFFICIAL AUDIO ｜ Anh Trai ＂Say Hi＂ 2025 [WEYdcPAHfNI].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 246,
+      "encoding": "cbr-160k",
+      "bytes": 4919520,
+      "md5": "e31737da7498c535e102f8d7a1a0a2d9",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 245.92,
+        "sourceSeconds": 266.01
+      }
+    },
+    "ba-chim-bay-noi": {
+      "songId": "ba-chim-bay-noi",
+      "objectKey": "audio/ba-chim-bay-noi.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Ba Chìm Bảy Nổi",
+      "artist": "",
+      "sourceFile": "BA CHÌM BẢY NỔI - Kết hợp BÙNG NỔ của OgeNus, B Ray, BigDaddy, Jaysonlei   Anh Trai  Say Hi  2025 [F71cTy_d4ds]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 258,
+      "encoding": "cbr-160k",
+      "bytes": 5164320,
+      "md5": "1f85e0b9e8eca011acbc241763437be2",
+      "trimmed": {
+        "startSeconds": 16.5,
+        "endSeconds": 274.65,
+        "sourceSeconds": 274.65
+      }
+    },
+    "crazy": {
+      "songId": "crazy",
+      "objectKey": "audio/crazy.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Crazy",
+      "artist": "",
+      "sourceFile": "CRAZY (Feat. buitruonglinh, Mason Nguyen, Tez, Otis) [3xU7AyHHkQU]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 197,
+      "encoding": "cbr-160k",
+      "bytes": 3949440,
+      "md5": "c9cdc2bcee615ff3ebdcf529925b1045"
+    },
+    "bounce": {
+      "songId": "bounce",
+      "objectKey": "audio/bounce.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bounce",
+      "artist": "",
+      "sourceFile": "BOUNCE (Feat. Negav, Sơn.K, Hải Nam, Lohan, Jaysonlei) [zn8jS_QrhTc]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 234,
+      "encoding": "cbr-160k",
+      "bytes": 4673280,
+      "md5": "7ecdeb67fd2a3e7407347d74ceb95be1"
+    },
+    "giac-mong-vo": {
+      "songId": "giac-mong-vo",
+      "objectKey": "audio/giac-mong-vo.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Giấc Mộng Vỡ",
+      "artist": "",
+      "sourceFile": "GIẤC MỘNG VỠ - OFFICIAL AUDIO - Ryn Lee ｜ Anh Trai ＂Say Hi＂ 2025 [z7PrXqRaX7k].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 280,
+      "encoding": "cbr-160k",
+      "bytes": 5592480,
+      "md5": "33cc66fbdd1a3d7fc4f93098db60bf96",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 279.56,
+        "sourceSeconds": 301.57
+      }
+    },
+    "illusion": {
+      "songId": "illusion",
+      "objectKey": "audio/illusion.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Illusion",
+      "artist": "",
+      "sourceFile": "[AUDIO LYRICS] ILLUSION - Vũ Cát Tường   Anh Trai  Say Hi  2025 [7KKWKXm6W2Q]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 298,
+      "encoding": "cbr-160k",
+      "bytes": 5951520,
+      "md5": "d9dbc199fe5031afb8a44daeec5c3227",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 297.51,
+        "sourceSeconds": 317.93
+      }
+    },
+    "dam-chim": {
+      "songId": "dam-chim",
+      "objectKey": "audio/dam-chim.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đắm Chìm",
+      "artist": "",
+      "sourceFile": "ĐẮM CHÌM - OFFICIAL AUDIO - Anh Trai ＂Say Hi＂ 2025 [HLhnlyqfmyY].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 225,
+      "encoding": "cbr-160k",
+      "bytes": 4506240,
+      "md5": "6490a5992dff99d1220f4122e62b2193",
+      "trimmed": {
+        "startSeconds": 1.75,
+        "endSeconds": 227.01,
+        "sourceSeconds": 245.57
+      }
+    },
+    "doan-xem": {
+      "songId": "doan-xem",
+      "objectKey": "audio/doan-xem.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đoán Xem",
+      "artist": "",
+      "sourceFile": "ĐOÁN XEM - OFFICIAL AUDIO ｜ Anh Trai ＂Say Hi＂ 2025 [RuMduvheKIs].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 200,
+      "encoding": "cbr-160k",
+      "bytes": 3991200,
+      "md5": "8583c03ef368e83724b63d8967622cd3",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 199.51,
+        "sourceSeconds": 218.21
+      }
+    },
+    "all-eyes-on-us": {
+      "songId": "all-eyes-on-us",
+      "objectKey": "audio/all-eyes-on-us.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "All Eyes On Us",
+      "artist": "",
+      "sourceFile": "ALL EYES ON US - Official MV Theme Song   Anh Trai  Say Hi  2025 [nxTzWhDwv_Y]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 341,
+      "encoding": "cbr-160k",
+      "bytes": 6812160,
+      "md5": "d2ace26ac9c0e2fd426212d31e4d8fb3",
+      "trimmed": {
+        "startSeconds": 3.15,
+        "endSeconds": 343.69,
+        "sourceSeconds": 352.29
+      }
+    },
+    "idnat-im-doi-nguoi-anh-thuong": {
+      "songId": "idnat-im-doi-nguoi-anh-thuong",
+      "objectKey": "audio/idnat-im-doi-nguoi-anh-thuong.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "IDNAT (Im Đợi Người Anh Thương)",
+      "artist": "",
+      "sourceFile": "IDNAT (IM ĐỢI NGƯỜI ANH THƯƠNG) [by Cukak] [7fSTg2222Ro]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 182,
+      "encoding": "cbr-160k",
+      "bytes": 3635520,
+      "md5": "959d73d49e038962f18d60b7cf056827"
+    },
+    "mvp-mua-voi-phong": {
+      "songId": "mvp-mua-voi-phong",
+      "objectKey": "audio/mvp-mua-voi-phong.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "MVP (Mưa Vội Phóng)",
+      "artist": "",
+      "sourceFile": "MVP (MƯA VỘI PHÓNG) [by PynkoBoiz] [OyenE5TMt60]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 181,
+      "encoding": "cbr-160k",
+      "bytes": 3618240,
+      "md5": "231e253330f2b628d852307a68d66764"
+    },
+    "gentleman": {
+      "songId": "gentleman",
+      "objectKey": "audio/gentleman.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Gentleman",
+      "artist": "",
+      "sourceFile": "GENTLEMAN   TINH HÀ SAY HI   OFFICIAL VISUALIZER [k3khHORsLP4]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 263,
+      "encoding": "cbr-160k",
+      "bytes": 5252640,
+      "md5": "6bcd78b2ccf105f33d60e230b8863654"
+    },
+    "mat-la-ban": {
+      "songId": "mat-la-ban",
+      "objectKey": "audio/mat-la-ban.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Mất La Bàn",
+      "artist": "",
+      "sourceFile": "MẤT LA BÀN - Pháp Kiều, Thể Thiên, VƯƠNG BÌNH, DANG HONG HAI, TORYSAX ｜ TINH HÀ SAY HI [PERFORMANCE] [4sthoR6eTB4].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 340,
+      "encoding": "cbr-160k",
+      "bytes": 6796320,
+      "md5": "31bf504f264bc956084262c9ef095c77",
+      "trimmed": {
+        "startSeconds": 11.75,
+        "endSeconds": 351.5,
+        "sourceSeconds": 366.6
+      }
+    },
+    "mrt": {
+      "songId": "mrt",
+      "objectKey": "audio/mrt.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "MRT",
+      "artist": "",
+      "sourceFile": "MRT ｜ TINH HÀ SAY HI ｜ OFFICIAL VISUALIZER [ZTbziS5_eso].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 331,
+      "encoding": "cbr-160k",
+      "bytes": 6624480,
+      "md5": "610abcc1d3180a64666001a87f1a6344"
+    },
+    "tet-tinh": {
+      "songId": "tet-tinh",
+      "objectKey": "audio/tet-tinh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tết Tình",
+      "artist": "",
+      "sourceFile": "tết tình - Jaysonlei, DANG HONG HAI, DILLAN, Sơn.K   TINH HÀ SAY HI [PERFORMANCE] [i12AaqC1PXg]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 239,
+      "encoding": "cbr-160k",
+      "bytes": 4783680,
+      "md5": "5c34b82aae6ae1597f82343b953ed4c3",
+      "trimmed": {
+        "startSeconds": 4.75,
+        "endSeconds": 243.88,
+        "sourceSeconds": 255.28
+      }
+    },
+    "aaa": {
+      "songId": "aaa",
+      "objectKey": "audio/aaa.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "AAA",
+      "artist": "",
+      "sourceFile": "AAA - Liên Quân 2   Em Xinh Say Hi [Performance] [zUJuVsSR5n4]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 312,
+      "encoding": "cbr-160k",
+      "bytes": 6234240,
+      "md5": "16dd9e9f2dc911af1652f0153ed30bfb",
+      "trimmed": {
+        "startSeconds": 4.65,
+        "endSeconds": 316.31,
+        "sourceSeconds": 334.81
+      }
+    },
+    "run": {
+      "songId": "run",
+      "objectKey": "audio/run.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Run",
+      "artist": "",
+      "sourceFile": "RUN (Feat. Châu Bùi, LyHan, 52Hz, Yeolan, Ánh Sáng AZA) [sql9MFmD0uc]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 248,
+      "encoding": "cbr-160k",
+      "bytes": 4961280,
+      "md5": "2358348533ab0e1528a5e5c56fb902ba"
+    },
+    "red-flag": {
+      "songId": "red-flag",
+      "objectKey": "audio/red-flag.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Red Flag",
+      "artist": "",
+      "sourceFile": "RED FLAG (Feat. NGÔ LAN HƯƠNG, JSOL, YEOLAN, LAMOON, HAN SARA) [otyDKPB2ILE]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 232,
+      "encoding": "cbr-160k",
+      "bytes": 4646400,
+      "md5": "7109747b32ade17b374f3375bad6a54d",
+      "trimmed": {
+        "startSeconds": 1.58,
+        "endSeconds": 233.83,
+        "sourceSeconds": 233.83
+      }
+    },
+    "perfect": {
+      "songId": "perfect",
+      "objectKey": "audio/perfect.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Perfect",
+      "artist": "",
+      "sourceFile": "PERFECT - Bảo Anh, Liu Grace, Ánh Sáng AZA, Negav   Em Xinh Say Hi [Performance] [7hXmQ30DCYs]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 329,
+      "encoding": "cbr-160k",
+      "bytes": 6579360,
+      "md5": "fdc93ae38c3fb22cf4990749c77b6b5e",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 328.91,
+        "sourceSeconds": 347.81
+      }
+    },
+    "qua-chin-qua": {
+      "songId": "qua-chin-qua",
+      "objectKey": "audio/qua-chin-qua.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Quả Chín Quá",
+      "artist": "",
+      "sourceFile": "QUẢ CHÍN QUÁ (Feat. Ngô Lan Hương, Muộii, Chi Xê, 52Hz, Lâm Bảo Ngọc, Pháo, ...) [QYY0fK2ze8k]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 398,
+      "encoding": "cbr-160k",
+      "bytes": 7954080,
+      "md5": "c104489823b395bd736d77a3fccca84d",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 397.65,
+        "sourceSeconds": 400
+      }
+    },
+    "not-my-fault": {
+      "songId": "not-my-fault",
+      "objectKey": "audio/not-my-fault.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Not My Fault",
+      "artist": "",
+      "sourceFile": "NOT MY FAULT (Feat. EM XINH  SAY HI , LyHan, Mỹ Mỹ, Liu Grace, MAIQUINN) [dD0WiybtG1Q]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 246,
+      "encoding": "cbr-160k",
+      "bytes": 4911360,
+      "md5": "c8e473a2c778a3f7d346e0669385770b"
+    },
+    "cach-yeu-dung-dieu": {
+      "songId": "cach-yeu-dung-dieu",
+      "objectKey": "audio/cach-yeu-dung-dieu.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cách (Yêu Đúng) Điệu",
+      "artist": "",
+      "sourceFile": "CÁCH (YÊU ĐÚNG) ĐIỆU (Feat. EM XINH ＂SAY HI＂, Bích Phương, Juky San, LAMOON, Mỹ... [QW6YAERqCHY].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 257,
+      "encoding": "cbr-160k",
+      "bytes": 5149920,
+      "md5": "b864ff12f1ec35b24469f2ec447d91f1",
+      "trimmed": {
+        "startSeconds": 2.23,
+        "endSeconds": 259.67,
+        "sourceSeconds": 259.67
+      }
+    },
+    "loi-thu-toi": {
+      "songId": "loi-thu-toi",
+      "objectKey": "audio/loi-thu-toi.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Lời Thú Tội",
+      "artist": "",
+      "sourceFile": "LỜI THÚ TỘI (Feat. EM XINH  SAY HI , Saabirose) [3iRho5H-mV8]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 244,
+      "encoding": "cbr-160k",
+      "bytes": 4877280,
+      "md5": "6ba03a0e58391eb50404ca1431a8f857"
+    },
+    "morse-code": {
+      "songId": "morse-code",
+      "objectKey": "audio/morse-code.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Morse Code",
+      "artist": "",
+      "sourceFile": "MORSE CODE - Phương Mỹ Chi, Pháo, Orange, Lamoon   Em Xinh Say Hi [Performance] [sMzH76sQLv8]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 333,
+      "encoding": "cbr-160k",
+      "bytes": 6657120,
+      "md5": "bd5104617741e4483cef49d5a975af7b",
+      "trimmed": {
+        "startSeconds": 9.75,
+        "endSeconds": 342.55,
+        "sourceSeconds": 361.85
+      }
+    },
+    "tadida": {
+      "songId": "tadida",
+      "objectKey": "audio/tadida.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tadida",
+      "artist": "",
+      "sourceFile": "TADIDA (Feat. EM XINH ＂SAY HI＂, 52Hz, Bích Phương, Lâm Bảo Ngọc, Bảo Anh) [9_kN-OLx1Jc].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 272,
+      "encoding": "cbr-160k",
+      "bytes": 5441280,
+      "md5": "cbb1876f2ee4600729b737221eae90d2"
+    },
+    "nang-tien-ca": {
+      "songId": "nang-tien-ca",
+      "objectKey": "audio/nang-tien-ca.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nàng Tiên Cá",
+      "artist": "",
+      "sourceFile": "Nàng Tiên Cá (NTC) - Hòa Minzy x Châu Đăng Khoa  ｜ Official Music Video [Vmh_LWV0KEc].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 250,
+      "encoding": "cbr-160k",
+      "bytes": 5009280,
+      "md5": "14b7a8c51312b48ab2c6206f8e866946",
+      "trimmed": {
+        "startSeconds": 4.35,
+        "endSeconds": 254.76,
+        "sourceSeconds": 254.76
+      }
+    },
+    "you-had-me-at-hello": {
+      "songId": "you-had-me-at-hello",
+      "objectKey": "audio/you-had-me-at-hello.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "You Had Me At Hello",
+      "artist": "",
+      "sourceFile": "YOU HAD ME AT HELLO (feat. PHẠM ĐÌNH THÁI NGÂN, LOU HOÀNG, HẢI ĐĂNG DOO, GIN TUẤN... [Z6_qCz7gpMk]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 218,
+      "encoding": "cbr-160k",
+      "bytes": 4367040,
+      "md5": "7d6751251b10dbe28144364b8200a291"
+    },
+    "airplane-mode": {
+      "songId": "airplane-mode",
+      "objectKey": "audio/airplane-mode.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Airplane Mode",
+      "artist": "",
+      "sourceFile": "AIRPLANE MODE (Feat. HURRYKNG, WEAN) [rgu8NpVzIUA]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 203,
+      "encoding": "cbr-160k",
+      "bytes": 4065120,
+      "md5": "d72e42f0bdb52ec7c717d1ead2a55fe5"
+    },
+    "thieu-than": {
+      "songId": "thieu-than",
+      "objectKey": "audio/thieu-than.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thiêu Thân",
+      "artist": "",
+      "sourceFile": "THIÊU THÂN - OFFICIAL AUDIO   Anh Trai  Say Hi  2025 [6b-ihjNJU58]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 223,
+      "encoding": "cbr-160k",
+      "bytes": 4460640,
+      "md5": "7a0f4ed2fd6ce83d41b2a117fa5c5607"
+    },
+    "da-tung": {
+      "songId": "da-tung",
+      "objectKey": "audio/da-tung.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đã Từng",
+      "artist": "",
+      "sourceFile": "ĐÃ TỪNG - OFFICIAL AUDIO   Anh Trai  Say Hi  2025 [civ9jiFZe9A]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 301,
+      "encoding": "cbr-160k",
+      "bytes": 6025920,
+      "md5": "41ed76d1c3f52017ba979c00e9efc52d"
+    },
+    "bad-liar": {
+      "songId": "bad-liar",
+      "objectKey": "audio/bad-liar.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Bad Liar",
+      "artist": "",
+      "sourceFile": "BAD LIAR (Feat. EM XINH  SAY HI , Lâm Bảo Ngọc, Phương Mỹ Chi, Pháo, Saabirose, Liu... [Vjyj4_orqGI]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 249,
+      "encoding": "cbr-160k",
+      "bytes": 4987200,
+      "md5": "4b2b24a339e23dfca069580cd580d39e"
+    },
+    "anh-dung-di-nhe": {
+      "songId": "anh-dung-di-nhe",
+      "objectKey": "audio/anh-dung-di-nhe.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Anh Đừng Đi Nhé",
+      "artist": "",
+      "sourceFile": "Anh Đừng Đi Nhé [r7d7oFDw4fM]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 213,
+      "encoding": "cbr-160k",
+      "bytes": 4253280,
+      "md5": "aac7e518113fe59627417afa4f024557"
+    },
+    "nang-am-cua-anh": {
+      "songId": "nang-am-cua-anh",
+      "objectKey": "audio/nang-am-cua-anh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nắng Ấm Của Anh",
+      "artist": "",
+      "sourceFile": "Ánh nắng của anh ❤️ Đức Phúc [3UyotSd-Cp4].mp3",
+      "matchMethod": "local-override-uploaded-2026-12",
+      "durationSeconds": 263,
+      "encoding": "cbr-160k",
+      "bytes": 5270400,
+      "md5": "d45bd49d3275c5c7ea94bdf095a60c85"
+    },
+    "sau-dem-nay": {
+      "songId": "sau-dem-nay",
+      "objectKey": "audio/sau-dem-nay.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Sau Đêm Nay",
+      "artist": "",
+      "sourceFile": "SAU ĐÊM NAY - Erik, Quân A.P, Jsol, Đức Phúc, Hùng Huỳnh   Anh Trai Say Hi [Mv Lyrics] [T3dVXLbIlrA]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 290,
+      "encoding": "cbr-160k",
+      "bytes": 5802240,
+      "md5": "3128b69d0760f26e088abf5ebf2c7a25",
+      "trimmed": {
+        "startSeconds": 9.85,
+        "endSeconds": 299.9,
+        "sourceSeconds": 321.6
+      }
+    },
+    "starlight": {
+      "songId": "starlight",
+      "objectKey": "audio/starlight.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Starlight",
+      "artist": "Anh Trai Say Hi",
+      "sourceFile": "STARLIGHT - Muộii, Ngô Lan Hương, Yeolan, Ánh Sáng AZA   Em Xinh Say Hi [Performance] [xjLmBsHSU3I]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 223,
+      "encoding": "cbr-160k",
+      "bytes": 4456320,
+      "md5": "0d10074a8f667859c34e43507f212471",
+      "trimmed": {
+        "startSeconds": 1.25,
+        "endSeconds": 224,
+        "sourceSeconds": 242.4
+      }
     }
   }
 }

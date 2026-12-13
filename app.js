@@ -1335,7 +1335,17 @@ async function refreshLyricsFromAppFile(song, requestId) {
   if (['user-input', 'user-lrc'].includes(session.source)) return; // lời người dùng tự dán thì giữ nguyên
   try {
     const response = await fetch(`${KARAOKE_LYRICS_DIR}${encodeURIComponent(song.songId)}.txt`, { cache: 'no-store' });
-    if (!response.ok || /text\/html/i.test(response.headers.get('content-type') || '')) return;
+    // Máy chủ trả 404 hoặc trang mặc định (HTML) nghĩa là app không còn file lời cho bài này.
+    const removed = response.status === 404 || (response.ok && /text\/html/i.test(response.headers.get('content-type') || ''));
+    if (removed && session.source === 'public-file' && session.requestId === requestId && !session.editing) {
+      // Bản nhớ trong máy lấy từ file đã bị gỡ (lời của bài khác trùng tên): bỏ đi, đừng hiện tiếp.
+      Object.assign(session, { text: '', syncedLyrics: '', wordSyncLines: [], source: '', sourceName: '', loading: false });
+      delete state.karaokeLyrics[song.songId];
+      saveKaraokeLyrics();
+      renderKaraokeLyricsModal();
+      return;
+    }
+    if (removed || !response.ok) return;
     const text = await response.text();
     if (!text.trim() || session.requestId !== requestId || session.editing) return;
     if (karaokeStaticLyricsText({ text }) === karaokeStaticLyricsText(session)) return;

@@ -362,6 +362,8 @@ def main() -> int:
     parser.add_argument("--candidates", nargs="*", type=Path, default=[], help="thư mục lời ứng viên (chưa đưa vào app)")
     parser.add_argument("--device", default="cuda", choices=["cpu", "cuda"])
     parser.add_argument("--force", action="store_true", help="canh lại dù đã có kết quả cho đúng lời này")
+    parser.add_argument("--asr-language", choices=["vi", "en"],
+                        help="ép ngôn ngữ cho bước nhận dạng (mặc định đoán theo lời; bài Việt tên tiếng Anh hay bị đoán sai)")
     parser.add_argument("--stage", default="all", choices=["all", "vocals", "align", "asr"])
     parser.add_argument("--batch", type=int, default=0, help="thoát sau ngần này bài để giải phóng bộ nhớ (0 = không giới hạn)")
     args = parser.parse_args()
@@ -454,7 +456,7 @@ def main() -> int:
                     whisper = WhisperModel("small", device=args.device, compute_type="float16" if args.device == "cuda" else "int8")
                 from align_lyrics import transcribe
 
-                asr = transcribe(whisper, vocals_path, language, 1)
+                asr = transcribe(whisper, vocals_path, args.asr_language or language, 1)
                 asr["model"] = "small-vocals"
                 asr_path.write_text(json.dumps(asr, ensure_ascii=False), encoding="utf-8")
                 succeeded += 1

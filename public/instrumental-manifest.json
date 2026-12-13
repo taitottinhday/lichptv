@@ -8,6 +8,12 @@
    "md5": "4925e2c0edaadc6cab0bb1731e9241cb",
    "durationSeconds": 375.943
   },
+  "10-10": {
+   "objectKey": "instrumental/10-10.mp3",
+   "bytes": 3456983,
+   "md5": "428b8fd78e9bc169b3d1f4ba18fe6be9",
+   "durationSeconds": 216
+  },
   "25-do-freestyle": {
    "objectKey": "instrumental/25-do-freestyle.mp3",
    "bytes": 3298994,
@@ -50,11 +56,11 @@
    "md5": "bc6482fbb7b4c08791925d56df8dfb1e",
    "durationSeconds": 314.445
   },
-  "airplane-mode": {
-   "objectKey": "instrumental/airplane-mode.mp3",
-   "bytes": 2697133,
-   "md5": "53acdaa16babda7206f3475e5ed309a5",
-   "durationSeconds": 168.507
+  "alone": {
+   "objectKey": "instrumental/alone.mp3",
+   "bytes": 2613541,
+   "md5": "ac14286287cff385005e185f69014276",
+   "durationSeconds": 163.283
   },
   "anh-biet": {
    "objectKey": "instrumental/anh-biet.mp3",
@@ -74,11 +80,23 @@
    "md5": "006bc3cce766a26a135424269e7c4fcf",
    "durationSeconds": 307.769
   },
+  "anh-chieu-tan-lofi-version": {
+   "objectKey": "instrumental/anh-chieu-tan-lofi-version.mp3",
+   "bytes": 2817505,
+   "md5": "8d33e522d1f01f28ebfc2085e1f4a26d",
+   "durationSeconds": 176.03
+  },
   "anh-chua-thuong-em-den-vay-dau": {
    "objectKey": "instrumental/anh-chua-thuong-em-den-vay-dau.mp3",
    "bytes": 4685783,
    "md5": "be4bbbaa96b1fdbe6fb893caa428c312",
    "durationSeconds": 292.804
+  },
+  "anh-dung-di-nhe": {
+   "objectKey": "instrumental/anh-dung-di-nhe.mp3",
+   "bytes": 3402648,
+   "md5": "cf1373fc6e69bdb9af79e0c9a945e0bc",
+   "durationSeconds": 212.6
   },
   "anh-em-goi-la-co-mat-ngay": {
    "objectKey": "instrumental/anh-em-goi-la-co-mat-ngay.mp3",
@@ -104,6 +122,12 @@
    "md5": "c0f73feae543375944aea5cc8ae02a57",
    "durationSeconds": 294.429
   },
+  "anh-nang-cua-anh": {
+   "objectKey": "instrumental/anh-nang-cua-anh.mp3",
+   "bytes": 4216415,
+   "md5": "b88588cf3bac28ada481907e9940fdaf",
+   "durationSeconds": 263.465
+  },
   "anh-sao-va-bau-troi": {
    "objectKey": "instrumental/anh-sao-va-bau-troi.mp3",
    "bytes": 4126972,
@@ -128,11 +152,11 @@
    "md5": "98410c67c81256d11638a0a9d97e5279",
    "durationSeconds": 348.16
   },
-  "bad-liar": {
-   "objectKey": "instrumental/bad-liar.mp3",
-   "bytes": 4544513,
-   "md5": "445e05b3e801dfb3e3ae8e57b52371a3",
-   "durationSeconds": 283.957
+  "bac-bling": {
+   "objectKey": "instrumental/bac-bling.mp3",
+   "bytes": 3892496,
+   "md5": "de2624d308fee837f3ae52bad3b733c4",
+   "durationSeconds": 243.21
   },
   "bad-night": {
    "objectKey": "instrumental/bad-night.mp3",
@@ -157,6 +181,12 @@
    "bytes": 3089597,
    "md5": "33cd0658b49d2ffdfc5f809e24a4f542",
    "durationSeconds": 193.028
+  },
+  "bang-quo-lofi": {
+   "objectKey": "instrumental/bang-quo-lofi.mp3",
+   "bytes": 3728656,
+   "md5": "14d353a6234257bc2e49a8017ef07430",
+   "durationSeconds": 232.966
   },
   "banh-mi-khong": {
    "objectKey": "instrumental/banh-mi-khong.mp3",
@@ -188,6 +218,12 @@
    "md5": "4db1669c73e54a43f23073ed4418a312",
    "durationSeconds": 219.498
   },
+  "bay": {
+   "objectKey": "instrumental/bay.mp3",
+   "bytes": 5278031,
+   "md5": "7e7db6daffdcd1e3585137ef340ca243",
+   "durationSeconds": 329.808
+  },
   "ben-tren-tang-lau": {
    "objectKey": "instrumental/ben-tren-tang-lau.mp3",
    "bytes": 3052398,
@@ -212,17 +248,41 @@
    "md5": "7e6f8f7688cb81e7a651551f05817a23",
    "durationSeconds": 316.732
   },
+  "bong-bong-bang-bang": {
+   "objectKey": "instrumental/bong-bong-bang-bang.mp3",
+   "bytes": 4251523,
+   "md5": "33a964fc5e786716a789f91b8128dc07",
+   "durationSeconds": 265.64
+  },
+  "bounce": {
+   "objectKey": "instrumental/bounce.mp3",
+   "bytes": 3738687,
+   "md5": "7a9e67249e873b1c2045621ea03c3b2d",
+   "durationSeconds": 233.6
+  },
   "bui-bay-vao-mat": {
    "objectKey": "instrumental/bui-bay-vao-mat.mp3",
    "bytes": 4622671,
    "md5": "606ecd7a9ef55b836e9fb361a4309392",
    "durationSeconds": 288.845
   },
+  "buoc-qua-doi-nhau": {
+   "objectKey": "instrumental/buoc-qua-doi-nhau.mp3",
+   "bytes": 4398227,
+   "md5": "f8ffeb21c5ab3935214eeec0198539ce",
+   "durationSeconds": 274.81
+  },
   "buoc-qua-nhau": {
    "objectKey": "instrumental/buoc-qua-nhau.mp3",
    "bytes": 5392970,
    "md5": "d74347591300aa6a467d63d0761dca80",
    "durationSeconds": 337.003
+  },
+  "buon-lan-cuoi-cung": {
+   "objectKey": "instrumental/buon-lan-cuoi-cung.mp3",
+   "bytes": 3464506,
+   "md5": "ed8d9e5f557061b0d59fa2175a1622bb",
+   "durationSeconds": 216.468
   },
   "buon-thi-cu-khoc-di": {
    "objectKey": "instrumental/buon-thi-cu-khoc-di.mp3",
@@ -235,6 +295,12 @@
    "bytes": 3534723,
    "md5": "d3f4a9bb5e778ed71d7fa43ad67e7802",
    "durationSeconds": 220.857
+  },
+  "cach-yeu-dung-dieu": {
+   "objectKey": "instrumental/cach-yeu-dung-dieu.mp3",
+   "bytes": 4120284,
+   "md5": "fa598bb17da5d66179cea89bb19de778",
+   "durationSeconds": 257.44
   },
   "can-i-get-your-love": {
    "objectKey": "instrumental/can-i-get-your-love.mp3",
@@ -260,6 +326,12 @@
    "md5": "44f43cf1ed2a59b880cb6aca879e5081",
    "durationSeconds": 315.002
   },
+  "cham": {
+   "objectKey": "instrumental/cham.mp3",
+   "bytes": 3912976,
+   "md5": "a5c15fe09d47d3bd030e08d7fdef830a",
+   "durationSeconds": 244.5
+  },
   "cham-khe-tim-anh-mot-chut-thoi": {
    "objectKey": "instrumental/cham-khe-tim-anh-mot-chut-thoi.mp3",
    "bytes": 5565169,
@@ -271,6 +343,12 @@
    "bytes": 5242923,
    "md5": "e7a5b34350c48f98c4f57fe7c0e1a0ca",
    "durationSeconds": 327.61
+  },
+  "chang-buon-tha-thiet-meme-lofi": {
+   "objectKey": "instrumental/chang-buon-tha-thiet-meme-lofi.mp3",
+   "bytes": 4510658,
+   "md5": "d61865e2cc4af3a0a56e339cb483a45a",
+   "durationSeconds": 281.85
   },
   "chang-kho-thuy-cung": {
    "objectKey": "instrumental/chang-kho-thuy-cung.mp3",
@@ -308,6 +386,12 @@
    "md5": "042e7acb298871d77c761b3a814d6e7d",
    "durationSeconds": 262.2
   },
+  "chim-trang-mo-coi": {
+   "objectKey": "instrumental/chim-trang-mo-coi.mp3",
+   "bytes": 5751997,
+   "md5": "9ef4c1d5e1d00d4d05724bd3e10868f4",
+   "durationSeconds": 359.43
+  },
   "cho-anh-ve": {
    "objectKey": "instrumental/cho-anh-ve.mp3",
    "bytes": 4317561,
@@ -319,6 +403,18 @@
    "bytes": 5195693,
    "md5": "9a47df3a26a72a4f3be03f0c4d42d740",
    "durationSeconds": 324.65
+  },
+  "cho-em-gan-anh-them-chut-nua": {
+   "objectKey": "instrumental/cho-em-gan-anh-them-chut-nua.mp3",
+   "bytes": 5313140,
+   "md5": "076ced55ff2220784d577f227cdecdf2",
+   "durationSeconds": 332
+  },
+  "cho-nguoi-tinh-nho": {
+   "objectKey": "instrumental/cho-nguoi-tinh-nho.mp3",
+   "bytes": 4293737,
+   "md5": "5992f7d65efa0c3af6924ad584d89e87",
+   "durationSeconds": 268.289
   },
   "cho-vua-long-em": {
    "objectKey": "instrumental/cho-vua-long-em.mp3",
@@ -404,6 +500,12 @@
    "md5": "c08ac0f03ea417d4c182a47509a14f34",
    "durationSeconds": 383.768
   },
+  "co-la": {
+   "objectKey": "instrumental/co-la.mp3",
+   "bytes": 2629006,
+   "md5": "7070df317a29e8003e4b05d3f799682d",
+   "durationSeconds": 164.232
+  },
   "co-le-qua-kho-de-quen-mot-nguoi": {
    "objectKey": "instrumental/co-le-qua-kho-de-quen-mot-nguoi.mp3",
    "bytes": 4620581,
@@ -415,6 +517,12 @@
    "bytes": 3824787,
    "md5": "451ea9ee5e91cad7c047d23b329ad793",
    "durationSeconds": 238.991
+  },
+  "con-gi-dep-hon": {
+   "objectKey": "instrumental/con-gi-dep-hon.mp3",
+   "bytes": 4519017,
+   "md5": "f8c4abf44e13e43dc1c8ff351037f498",
+   "durationSeconds": 282.366
   },
   "con-la-gi-cua-nhau": {
    "objectKey": "instrumental/con-la-gi-cua-nhau.mp3",
@@ -434,6 +542,12 @@
    "md5": "b225448279044cc0322cf453285579d3",
    "durationSeconds": 275.075
   },
+  "crazy": {
+   "objectKey": "instrumental/crazy.mp3",
+   "bytes": 3159814,
+   "md5": "1d235def634c97d3b41f6593febf17b3",
+   "durationSeconds": 197.419
+  },
   "cu-do-tai-con-mua": {
    "objectKey": "instrumental/cu-do-tai-con-mua.mp3",
    "bytes": 5448141,
@@ -445,6 +559,12 @@
    "bytes": 6611739,
    "md5": "3c1ba56581e65eda658c0956d8f78caa",
    "durationSeconds": 413.164
+  },
+  "cung-anh": {
+   "objectKey": "instrumental/cung-anh.mp3",
+   "bytes": 3161486,
+   "md5": "1b08fe73efa5f8a25a694e2387c66ca6",
+   "durationSeconds": 197.513
   },
   "cung-may-la-e": {
    "objectKey": "instrumental/cung-may-la-e.mp3",
@@ -464,11 +584,11 @@
    "md5": "753b077b0748361ca9b395857eae93a0",
    "durationSeconds": 347.556
   },
-  "da-tung": {
-   "objectKey": "instrumental/da-tung.mp3",
-   "bytes": 4669901,
-   "md5": "116b9b073ce27bd6cc44b2388f2a49b2",
-   "durationSeconds": 291.794
+  "dam-chim": {
+   "objectKey": "instrumental/dam-chim.mp3",
+   "bytes": 3605358,
+   "md5": "5233ce786c44b437b5b5a00fa3ed17cc",
+   "durationSeconds": 225.26
   },
   "dan-ban-tay": {
    "objectKey": "instrumental/dan-ban-tay.mp3",
@@ -523,6 +643,12 @@
    "bytes": 5911657,
    "md5": "c3faa02fb5671fd61ad001375fc25d27",
    "durationSeconds": 369.406
+  },
+  "de-mi-noi-cho-ma-nghe": {
+   "objectKey": "instrumental/de-mi-noi-cho-ma-nghe.mp3",
+   "bytes": 4017466,
+   "md5": "c8e40b9353dbd75aac4d2f36f38237e9",
+   "durationSeconds": 251.02
   },
   "dem": {
    "objectKey": "instrumental/dem.mp3",
@@ -608,6 +734,12 @@
    "md5": "3c5e6e293c2f7da0807cb42b9bfa3692",
    "durationSeconds": 305.401
   },
+  "doan-xem": {
+   "objectKey": "instrumental/doan-xem.mp3",
+   "bytes": 3193251,
+   "md5": "af765da1544456f075901ca0e8ef9154",
+   "durationSeconds": 199.51
+  },
   "doi-giay-chua-bao-gio-dung-size-thi-chac-gio-nay": {
    "objectKey": "instrumental/doi-giay-chua-bao-gio-dung-size-thi-chac-gio-nay.mp3",
    "bytes": 5099981,
@@ -625,6 +757,12 @@
    "bytes": 6498054,
    "md5": "0d64e53640a1469c98941a4150ef911c",
    "durationSeconds": 406.071
+  },
+  "don-t-care": {
+   "objectKey": "instrumental/don-t-care.mp3",
+   "bytes": 4667393,
+   "md5": "c8485f857177a6f97aa07bcb006ca702",
+   "durationSeconds": 291.643
   },
   "dong-mau-lac-hong": {
    "objectKey": "instrumental/dong-mau-lac-hong.mp3",
@@ -710,6 +848,12 @@
    "md5": "114d4ad181173c7f07d97c44f8042698",
    "durationSeconds": 192.001
   },
+  "em-da-cho-anh-bao-lau": {
+   "objectKey": "instrumental/em-da-cho-anh-bao-lau.mp3",
+   "bytes": 5605711,
+   "md5": "6fbd44ee5e5510506fc4ffe1fcaa64e3",
+   "durationSeconds": 350.285
+  },
   "em-gai-mua": {
    "objectKey": "instrumental/em-gai-mua.mp3",
    "bytes": 8932248,
@@ -727,6 +871,12 @@
    "bytes": 4628523,
    "md5": "9431a20041c400484d5a5b6f86c18069",
    "durationSeconds": 289.216
+  },
+  "em-khong-muon-mot-minh": {
+   "objectKey": "instrumental/em-khong-muon-mot-minh.mp3",
+   "bytes": 3034844,
+   "md5": "960a569a68b967717d213a695ded3fd0",
+   "durationSeconds": 189.6
   },
   "em-thich-la-duoc": {
    "objectKey": "instrumental/em-thich-la-duoc.mp3",
@@ -770,17 +920,41 @@
    "md5": "ec3d6da9ce4b51d37baa1a9c703cb408",
    "durationSeconds": 200.261
   },
+  "gia-tu": {
+   "objectKey": "instrumental/gia-tu.mp3",
+   "bytes": 4310874,
+   "md5": "9c6f116a02f3deceea212668aa6dea74",
+   "durationSeconds": 269.351
+  },
+  "giac-mong-vo": {
+   "objectKey": "instrumental/giac-mong-vo.mp3",
+   "bytes": 4473878,
+   "md5": "8d87644ab5a53a13962515f0da502024",
+   "durationSeconds": 279.56
+  },
   "gieo-que": {
    "objectKey": "instrumental/gieo-que.mp3",
    "bytes": 4152885,
    "md5": "f8f7a883bee3d57a5d7fbd9ef251b6f7",
    "durationSeconds": 259.483
   },
+  "goi-cho-anh": {
+   "objectKey": "instrumental/goi-cho-anh.mp3",
+   "bytes": 4296663,
+   "md5": "7790e9d9a7edcdec863a2cc09f734e57",
+   "durationSeconds": 268.475
+  },
   "goi-ten-em-trong-dem": {
    "objectKey": "instrumental/goi-ten-em-trong-dem.mp3",
    "bytes": 4557052,
    "md5": "b2d47bfcfaa7cd2baa651960877a34c9",
    "durationSeconds": 284.735
+  },
+  "gui-anh-xa-nho": {
+   "objectKey": "instrumental/gui-anh-xa-nho.mp3",
+   "bytes": 4798214,
+   "md5": "f5688b091284544a67a87bf1c32a49c5",
+   "durationSeconds": 299.816
   },
   "hanh-phuc-moi": {
    "objectKey": "instrumental/hanh-phuc-moi.mp3",
@@ -818,6 +992,18 @@
    "md5": "202784ded97990a71ba9be4daf39f5b4",
    "durationSeconds": 245.412
   },
+  "hermosa": {
+   "objectKey": "instrumental/hermosa.mp3",
+   "bytes": 3935964,
+   "md5": "cb49be802a7d0b6c78aa2f5e25053c65",
+   "durationSeconds": 245.92
+  },
+  "hoa-muoi-gio": {
+   "objectKey": "instrumental/hoa-muoi-gio.mp3",
+   "bytes": 5920852,
+   "md5": "1ddef4ff9d8d02adad41b01a51a17c4c",
+   "durationSeconds": 369.984
+  },
   "hoa-no-khong-mau": {
    "objectKey": "instrumental/hoa-no-khong-mau.mp3",
    "bytes": 5455246,
@@ -842,17 +1028,53 @@
    "md5": "b9bbf096a7094183215bfe1bbf9c1d40",
    "durationSeconds": 343.017
   },
+  "hong-nhan": {
+   "objectKey": "instrumental/hong-nhan.mp3",
+   "bytes": 3059504,
+   "md5": "29cbafde76e917ea654ddac337eff1ac",
+   "durationSeconds": 191.15
+  },
   "huh": {
    "objectKey": "instrumental/huh.mp3",
    "bytes": 3034844,
    "md5": "8f4d1bf691ea8d4bb20d906c31531fd1",
    "durationSeconds": 189.603
   },
+  "hut": {
+   "objectKey": "instrumental/hut.mp3",
+   "bytes": 3315713,
+   "md5": "e40da2934cbcf7c85feb7af6162bfdcd",
+   "durationSeconds": 207.16
+  },
+  "i-ll-be-there": {
+   "objectKey": "instrumental/i-ll-be-there.mp3",
+   "bytes": 5481995,
+   "md5": "cedbc78310c5134c20a495316d7743af",
+   "durationSeconds": 342.564
+  },
+  "it-s-gon-be-alright": {
+   "objectKey": "instrumental/it-s-gon-be-alright.mp3",
+   "bytes": 4355177,
+   "md5": "9cab401f0b4845cb75dd3d2647f4c78f",
+   "durationSeconds": 272.126
+  },
   "ke-hai-loi": {
    "objectKey": "instrumental/ke-hai-loi.mp3",
    "bytes": 4521943,
    "md5": "02c1646b9e92d71e047ddfa1f56a649d",
    "durationSeconds": 282.56
+  },
+  "khat-vong-tuoi-tre": {
+   "objectKey": "instrumental/khat-vong-tuoi-tre.mp3",
+   "bytes": 4356431,
+   "md5": "b1cfccbd8cfdc61071b87b2174a31a71",
+   "durationSeconds": 272.2
+  },
+  "khi-em-lon": {
+   "objectKey": "instrumental/khi-em-lon.mp3",
+   "bytes": 3627510,
+   "md5": "2bfeec5c07edc1f8c27d5a741148518d",
+   "durationSeconds": 226.65
   },
   "kho-bau": {
    "objectKey": "instrumental/kho-bau.mp3",
@@ -878,6 +1100,12 @@
    "md5": "1e7462da5abb94ff6111695a9dcbd9c7",
    "durationSeconds": 308.001
   },
+  "khong-dap-an": {
+   "objectKey": "instrumental/khong-dap-an.mp3",
+   "bytes": 3672232,
+   "md5": "0e25c86909945cec7ae56bc24c0735af",
+   "durationSeconds": 229.46
+  },
   "khong-gio-roi": {
    "objectKey": "instrumental/khong-gio-roi.mp3",
    "bytes": 4918168,
@@ -889,6 +1117,12 @@
    "bytes": 3346642,
    "md5": "ef89b0da557030a44f0842952446d461",
    "durationSeconds": 209.084
+  },
+  "khong-phai-tai-chung-minh": {
+   "objectKey": "instrumental/khong-phai-tai-chung-minh.mp3",
+   "bytes": 4674498,
+   "md5": "6e9d8e67c0b7f7d160f48948f188e648",
+   "durationSeconds": 292.09
   },
   "khong-sao-ma-em-day-roi": {
    "objectKey": "instrumental/khong-sao-ma-em-day-roi.mp3",
@@ -913,6 +1147,12 @@
    "bytes": 5041884,
    "md5": "369e0b545706b111e8a4bc57dcaecaff",
    "durationSeconds": 315.049
+  },
+  "kim-tu-thap": {
+   "objectKey": "instrumental/kim-tu-thap.mp3",
+   "bytes": 4388196,
+   "md5": "6bdcd1851bfa2e1ed631f3063b584c79",
+   "durationSeconds": 274.181
   },
   "lan-dau-tien": {
    "objectKey": "instrumental/lan-dau-tien.mp3",
@@ -956,11 +1196,23 @@
    "md5": "cc8b807debd27ea0321ab01c162c73d5",
    "durationSeconds": 319.808
   },
+  "love-sand": {
+   "objectKey": "instrumental/love-sand.mp3",
+   "bytes": 3763765,
+   "md5": "99f412386b3d5d611aa05597c2338386",
+   "durationSeconds": 235.179
+  },
   "luu-so-em-di": {
    "objectKey": "instrumental/luu-so-em-di.mp3",
    "bytes": 4833323,
    "md5": "4424c6170ccbb5e7de4a70ed0d3b798b",
    "durationSeconds": 302.01
+  },
+  "mai-mai-la-bao-xa": {
+   "objectKey": "instrumental/mai-mai-la-bao-xa.mp3",
+   "bytes": 4215997,
+   "md5": "80d34d836b34c0335e0a78119bc09057",
+   "durationSeconds": 263.442
   },
   "mai-mai-se-het-vao-ngay-mai": {
    "objectKey": "instrumental/mai-mai-se-het-vao-ngay-mai.mp3",
@@ -979,6 +1231,12 @@
    "bytes": 3320728,
    "md5": "ffa47ad1bdeb1081e345bf9f9d9eebd8",
    "durationSeconds": 207.482
+  },
+  "mat-la-ban": {
+   "objectKey": "instrumental/mat-la-ban.mp3",
+   "bytes": 5437274,
+   "md5": "a3ba2eb4078d44b692b003ee7bcb1283",
+   "durationSeconds": 339.75
   },
   "mat-nai-cha-cha-cha": {
    "objectKey": "instrumental/mat-nai-cha-cha-cha.mp3",
@@ -1003,6 +1261,12 @@
    "bytes": 2669966,
    "md5": "64d35217ec7ea33d1f9dcaa81423bbb2",
    "durationSeconds": 166.801
+  },
+  "minh-anh-thoi": {
+   "objectKey": "instrumental/minh-anh-thoi.mp3",
+   "bytes": 3488748,
+   "md5": "d8749f0bbe7dbbaa4ea0f27c1155da30",
+   "durationSeconds": 217.97
   },
   "minh-yeu-nhau-di": {
    "objectKey": "instrumental/minh-yeu-nhau-di.mp3",
@@ -1064,6 +1328,12 @@
    "md5": "c836f628e8ff6f18ef584416469ddabf",
    "durationSeconds": 266.252
   },
+  "mrt": {
+   "objectKey": "instrumental/mrt.mp3",
+   "bytes": 5299765,
+   "md5": "95f93a416c21dfa096c5bb9d77b50544",
+   "durationSeconds": 331.175
+  },
   "mua-dong-khong-lanh": {
    "objectKey": "instrumental/mua-dong-khong-lanh.mp3",
    "bytes": 4778570,
@@ -1082,6 +1352,12 @@
    "md5": "030c20dc099eeb87123c4ade9d08992c",
    "durationSeconds": 295.102
   },
+  "nang-am-cua-anh": {
+   "objectKey": "instrumental/nang-am-cua-anh.mp3",
+   "bytes": 4216415,
+   "md5": "7a7d0b35be62608a42adf82c14ae11dd",
+   "durationSeconds": 263.465
+  },
   "nang-tho": {
    "objectKey": "instrumental/nang-tho.mp3",
    "bytes": 4886821,
@@ -1093,6 +1369,18 @@
    "bytes": 4295409,
    "md5": "08bd938cea6ff26dd1fabb6ce773d021",
    "durationSeconds": 268.388
+  },
+  "nang-tien-ca": {
+   "objectKey": "instrumental/nang-tien-ca.mp3",
+   "bytes": 4007853,
+   "md5": "eeaa999a863b0e2d4dbdbdc64ec9fac5",
+   "durationSeconds": 250.41
+  },
+  "ngao-nghe": {
+   "objectKey": "instrumental/ngao-nghe.mp3",
+   "bytes": 3115928,
+   "md5": "85180af1084e09f123d11e9f34497f34",
+   "durationSeconds": 194.667
   },
   "ngao-ngo": {
    "objectKey": "instrumental/ngao-ngo.mp3",
@@ -1136,6 +1424,18 @@
    "md5": "fe8c8f2825ac5bdc383d91999397e15d",
    "durationSeconds": 289.1
   },
+  "nguoi-gieo-mam-xanh": {
+   "objectKey": "instrumental/nguoi-gieo-mam-xanh.mp3",
+   "bytes": 3579445,
+   "md5": "6d2e889d75f713b6a53d8f7a640d158f",
+   "durationSeconds": 223.637
+  },
+  "nguoi-im-lang-gap-nguoi-hay-noi": {
+   "objectKey": "instrumental/nguoi-im-lang-gap-nguoi-hay-noi.mp3",
+   "bytes": 4083922,
+   "md5": "7b831af3689d11ebdc226b7e42ae8ff3",
+   "durationSeconds": 255.176
+  },
   "nguoi-la-oi": {
    "objectKey": "instrumental/nguoi-la-oi.mp3",
    "bytes": 4609714,
@@ -1178,6 +1478,24 @@
    "md5": "90800704113bbc0eed6b9070bc18ea1e",
    "durationSeconds": 266.32
   },
+  "nguoi-yeu-cu": {
+   "objectKey": "instrumental/nguoi-yeu-cu.mp3",
+   "bytes": 3828967,
+   "md5": "a54b63ee8f4d6092a1c5357511750cf8",
+   "durationSeconds": 239.247
+  },
+  "nguyen-cau-den-50-nam-ve-sau": {
+   "objectKey": "instrumental/nguyen-cau-den-50-nam-ve-sau.mp3",
+   "bytes": 4684111,
+   "md5": "7058e3d65199e32c3f502c452a915b93",
+   "durationSeconds": 292.696
+  },
+  "nha-anh-o-dau-the": {
+   "objectKey": "instrumental/nha-anh-o-dau-the.mp3",
+   "bytes": 3475373,
+   "md5": "bc7ad4937cb5bebeaab0e3b19ae6742a",
+   "durationSeconds": 217.143
+  },
   "nhan-tam-lo-fi": {
    "objectKey": "instrumental/nhan-tam-lo-fi.mp3",
    "bytes": 3766273,
@@ -1207,6 +1525,12 @@
    "bytes": 5217427,
    "md5": "d5d380fb408ee7038dbdd9d783c39627",
    "durationSeconds": 326.008
+  },
+  "noi-anh-khong-thuoc-ve": {
+   "objectKey": "instrumental/noi-anh-khong-thuoc-ve.mp3",
+   "bytes": 4338041,
+   "md5": "97f0b1387762c70e8ee63432257f9a7a",
+   "durationSeconds": 271.047
   },
   "noi-anh-nghe-duoc-khong": {
    "objectKey": "instrumental/noi-anh-nghe-duoc-khong.mp3",
@@ -1238,6 +1562,12 @@
    "md5": "525f0e7694ce7ae49c12338848a61739",
    "durationSeconds": 278.245
   },
+  "noi-tinh-yeu-bat-dau": {
+   "objectKey": "instrumental/noi-tinh-yeu-bat-dau.mp3",
+   "bytes": 4355595,
+   "md5": "4f4ab679cd0287b569290da58f765f88",
+   "durationSeconds": 272.15
+  },
   "nuoc-mat-ca-sau": {
    "objectKey": "instrumental/nuoc-mat-ca-sau.mp3",
    "bytes": 3394707,
@@ -1262,17 +1592,47 @@
    "md5": "824f97beaad8004e95b02d15c0014ca0",
    "durationSeconds": 197.73
   },
+  "perfect": {
+   "objectKey": "instrumental/perfect.mp3",
+   "bytes": 5263821,
+   "md5": "022a193851a7045a55de7c91ec0402bf",
+   "durationSeconds": 328.91
+  },
   "phia-sau-mot-co-gai": {
    "objectKey": "instrumental/phia-sau-mot-co-gai.mp3",
    "bytes": 5277613,
    "md5": "5d09b9a98f1195d85a89a7897830f4a0",
    "durationSeconds": 329.793
   },
+  "qua-chin-qua": {
+   "objectKey": "instrumental/qua-chin-qua.mp3",
+   "bytes": 6363471,
+   "md5": "2a9d89a1b14f6484bfc980c98631dcb9",
+   "durationSeconds": 397.65
+  },
   "qua-khu-chi-nen-la-qua-khu": {
    "objectKey": "instrumental/qua-khu-chi-nen-la-qua-khu.mp3",
    "bytes": 4833323,
    "md5": "44d11d9d477c562670eddb4a23b518d6",
    "durationSeconds": 302.016
+  },
+  "quay-di-quay-lai": {
+   "objectKey": "instrumental/quay-di-quay-lai.mp3",
+   "bytes": 4651928,
+   "md5": "091fff461b4f2569b4d6913cfb8f0f95",
+   "durationSeconds": 290.691
+  },
+  "red-flag": {
+   "objectKey": "instrumental/red-flag.mp3",
+   "bytes": 3716954,
+   "md5": "f3ce5c2eea794d5f7f04c6dd4954c42f",
+   "durationSeconds": 232.25
+  },
+  "regret": {
+   "objectKey": "instrumental/regret.mp3",
+   "bytes": 4517345,
+   "md5": "1598a5270b4f3cb3a673af3b86bce68c",
+   "durationSeconds": 282.261
   },
   "roi-em-se-gap-mot-chang-trai-khac": {
    "objectKey": "instrumental/roi-em-se-gap-mot-chang-trai-khac.mp3",
@@ -1292,6 +1652,12 @@
    "md5": "e94a07a7b19532a884745de19a56506d",
    "durationSeconds": 282.564
   },
+  "sai-gon-dau-long-qua": {
+   "objectKey": "instrumental/sai-gon-dau-long-qua.mp3",
+   "bytes": 4883060,
+   "md5": "27e74afada4dbe84c9c2cd18b6efcd51",
+   "durationSeconds": 305.13
+  },
   "sao-anh-chua-ve-nha": {
    "objectKey": "instrumental/sao-anh-chua-ve-nha.mp3",
    "bytes": 4420379,
@@ -1304,11 +1670,17 @@
    "md5": "d73f778550e94fb81c536987a1594a22",
    "durationSeconds": 276.213
   },
+  "sao-hang-a": {
+   "objectKey": "instrumental/sao-hang-a.mp3",
+   "bytes": 4042962,
+   "md5": "a6b80e0b00627fc22033e25b6b1a722f",
+   "durationSeconds": 252.625
+  },
   "sau-dem-nay": {
    "objectKey": "instrumental/sau-dem-nay.mp3",
-   "bytes": 3888317,
-   "md5": "3bb3ef68906ff8a089a0a6fb5a865118",
-   "durationSeconds": 242.962
+   "bytes": 4641897,
+   "md5": "59f0992cf9f95bda9e27d87f8e0fadda",
+   "durationSeconds": 290.05
   },
   "sau-lung-anh-co-ai-kia": {
    "objectKey": "instrumental/sau-lung-anh-co-ai-kia.mp3",
@@ -1382,6 +1754,12 @@
    "md5": "4311888897a0b591f89b006ef9e0a093",
    "durationSeconds": 348.288
   },
+  "sunday-hiphop-cypher": {
+   "objectKey": "instrumental/sunday-hiphop-cypher.mp3",
+   "bytes": 2802459,
+   "md5": "5e350c8b1981f6638a4fd57058924217",
+   "durationSeconds": 175.09
+  },
   "suy-nghi-trong-anh": {
    "objectKey": "instrumental/suy-nghi-trong-anh.mp3",
    "bytes": 4113597,
@@ -1400,11 +1778,23 @@
    "md5": "cbe96559af314900cd42c07fdf0857c6",
    "durationSeconds": 273.009
   },
+  "tai-sinh": {
+   "objectKey": "instrumental/tai-sinh.mp3",
+   "bytes": 3841087,
+   "md5": "c210fcb0314aa04b07254f7595d4df2b",
+   "durationSeconds": 240.001
+  },
   "tan-cung-noi-nho": {
    "objectKey": "instrumental/tan-cung-noi-nho.mp3",
    "bytes": 4663631,
    "md5": "12f42cd6890c7dcdfee317ded320c3ee",
    "durationSeconds": 291.411
+  },
+  "tet-tinh": {
+   "objectKey": "instrumental/tet-tinh.mp3",
+   "bytes": 3827295,
+   "md5": "7f3cfb680ff0917c6acaed5554bbe4b8",
+   "durationSeconds": 239.13
   },
   "tham-vong": {
    "objectKey": "instrumental/tham-vong.mp3",
@@ -1448,11 +1838,23 @@
    "md5": "6e499e9149b4f0984adcb1be41cda33b",
    "durationSeconds": 206.251
   },
-  "thieu-than": {
-   "objectKey": "instrumental/thieu-than.mp3",
-   "bytes": 3866583,
-   "md5": "25f6cc9bdeebc4c1ed6c9720ca388e34",
-   "durationSeconds": 241.592
+  "thi-si": {
+   "objectKey": "instrumental/thi-si.mp3",
+   "bytes": 4590488,
+   "md5": "a5154b305b4864d081c721d960722a5d",
+   "durationSeconds": 286.84
+  },
+  "thich-em-the-ma": {
+   "objectKey": "instrumental/thich-em-the-ma.mp3",
+   "bytes": 3953101,
+   "md5": "3c4fd1c4f8f82351deab5d5ae9651eb9",
+   "durationSeconds": 247.002
+  },
+  "thich-em-the-ma-remix": {
+   "objectKey": "instrumental/thich-em-the-ma-remix.mp3",
+   "bytes": 3953101,
+   "md5": "3c4fd1c4f8f82351deab5d5ae9651eb9",
+   "durationSeconds": 247.002
   },
   "tho-er": {
    "objectKey": "instrumental/tho-er.mp3",
@@ -1592,6 +1994,12 @@
    "md5": "57fe184b55e5811036e30a2bdd1aa9f3",
    "durationSeconds": 282.529
   },
+  "troi-em-lai": {
+   "objectKey": "instrumental/troi-em-lai.mp3",
+   "bytes": 4193427,
+   "md5": "c1d3a4c05a114f3f98a48ee2f900c437",
+   "durationSeconds": 262.026
+  },
   "troi-giau-troi-mang-di": {
    "objectKey": "instrumental/troi-giau-troi-mang-di.mp3",
    "bytes": 4919840,
@@ -1615,6 +2023,12 @@
    "bytes": 4641897,
    "md5": "1fffddc34f2eeb4e8c84a88f4cf1a904",
    "durationSeconds": 290.052
+  },
+  "tu-nguyen": {
+   "objectKey": "instrumental/tu-nguyen.mp3",
+   "bytes": 4851713,
+   "md5": "c5790c5a106d53d9fc204e1d8d9222f7",
+   "durationSeconds": 303.17
   },
   "tu-thich-thich-thanh-thuong-thuong": {
    "objectKey": "instrumental/tu-thich-thich-thanh-thuong-thuong.mp3",
@@ -1675,6 +2089,12 @@
    "bytes": 8345434,
    "md5": "16ce1244c13f5d17b1947f84a391e0ae",
    "durationSeconds": 521.509
+  },
+  "vo-cung": {
+   "objectKey": "instrumental/vo-cung.mp3",
+   "bytes": 5222443,
+   "md5": "702c6053f8443f75e73a12a1a568ff92",
+   "durationSeconds": 326.34
   },
   "vo-so-lan-tinh-co": {
    "objectKey": "instrumental/vo-so-lan-tinh-co.mp3",
@@ -1765,6 +2185,18 @@
    "bytes": 3995314,
    "md5": "1406d3dde8d521459c8fc504c3fa1b30",
    "durationSeconds": 249.649
+  },
+  "you": {
+   "objectKey": "instrumental/you.mp3",
+   "bytes": 4340131,
+   "md5": "c01244ffa3928ff6d9f1420361d3ce90",
+   "durationSeconds": 271.19
+  },
+  "you-had-me-at-hello": {
+   "objectKey": "instrumental/you-had-me-at-hello.mp3",
+   "bytes": 3493763,
+   "md5": "f7d78e5964a6bba449ffc5b0fd87562d",
+   "durationSeconds": 218.286
   }
  }
 }

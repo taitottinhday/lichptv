@@ -26,3 +26,6 @@ __pycache__/
 /.align-ctc/
 /.instrumentals/
 /.audio-cbr/
+
+# Lời ứng viên chưa được xác minh (không đưa vào app)
+/.lyrics-candidates*/

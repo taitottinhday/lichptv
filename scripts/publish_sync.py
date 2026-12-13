@@ -157,7 +157,9 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="ghi vào app (mặc định chỉ thống kê)")
     parser.add_argument("--candidates", nargs="*", type=Path, default=[], help="thư mục lời ứng viên chưa có trong app")
     parser.add_argument("--report", type=Path, help="ghi chi tiết từng bài ra file JSON")
+    parser.add_argument("--songs", nargs="*", help="chỉ chấm/xuất các songId này (mặc định: mọi bài đã canh)")
     args = parser.parse_args()
+    only = set(args.songs or [])
 
     from vocal_align import lyrics_hash, resolve_lyrics
 
@@ -169,6 +171,8 @@ def main() -> int:
         ctc = load_json(ctc_path)
         asr = load_json(ROOT / ".align-cache" / ctc_path.name)
         song_id = ctc_path.stem
+        if only and song_id not in only:
+            continue
         lyrics_path = resolve_lyrics(song_id, args.candidates)
         if not ctc or not asr or not lyrics_path:
             continue
