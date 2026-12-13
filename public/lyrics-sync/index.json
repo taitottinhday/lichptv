@@ -1,384 +1,408 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-12T18:51:36Z",
+ "generatedAt": "2026-12-13T06:56:58Z",
  "songs": {
   "1-cay-vang": {
    "status": "partial",
-   "lineCoverage": 0.655,
-   "tokenCoverage": 0.498,
+   "goodLines": 0.709,
+   "agreement": 0.778,
    "audioDuration": 210.129
   },
   "1-phut": {
    "status": "verified",
-   "lineCoverage": 0.859,
-   "tokenCoverage": 0.632,
+   "goodLines": 0.969,
+   "agreement": 0.945,
    "audioDuration": 375.943
   },
   "2000-cau-hoi-vi-sao": {
    "status": "partial",
-   "lineCoverage": 0.58,
-   "tokenCoverage": 0.566,
+   "goodLines": 0.66,
+   "agreement": 0.931,
    "audioDuration": 216.445
+  },
+  "25-do-freestyle": {
+   "status": "verified",
+   "goodLines": 0.877,
+   "agreement": 0.986,
+   "audioDuration": 206.124
   },
   "50-cuoc-goi-nho": {
    "status": "verified",
-   "lineCoverage": 0.935,
-   "tokenCoverage": 0.671,
-   "audioDuration": 255.733
+   "goodLines": 0.837,
+   "agreement": 1.0,
+   "audioDuration": 260.029
+  },
+  "7-ty-nguoi-piano-version": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.98,
+   "audioDuration": 256.0
   },
   "ai-chung-tinh-duoc-mai": {
    "status": "verified",
-   "lineCoverage": 0.926,
-   "tokenCoverage": 0.741,
+   "goodLines": 0.985,
+   "agreement": 0.825,
    "audioDuration": 341.682
   },
   "ai-dang-o-trong-guong": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.79,
+   "goodLines": 0.957,
+   "agreement": 0.783,
    "audioDuration": 316.203
   },
   "ai-ky": {
    "status": "verified",
-   "lineCoverage": 0.778,
-   "tokenCoverage": 0.585,
+   "goodLines": 0.968,
+   "agreement": 1.0,
    "audioDuration": 320.853
   },
   "ai-yeu-anh-nhat": {
    "status": "verified",
-   "lineCoverage": 0.91,
-   "tokenCoverage": 0.679,
+   "goodLines": 0.852,
+   "agreement": 0.901,
    "audioDuration": 314.445
   },
   "airplane-mode": {
-   "status": "unsynced",
-   "lineCoverage": 0.05,
-   "tokenCoverage": 0.044,
+   "status": "verified",
+   "goodLines": 0.814,
+   "agreement": 0.829,
    "audioDuration": 168.507
   },
   "anh-biet": {
    "status": "verified",
-   "lineCoverage": 0.885,
-   "tokenCoverage": 0.754,
+   "goodLines": 0.934,
+   "agreement": 1.0,
    "audioDuration": 183.082
   },
   "anh-biet-roi": {
    "status": "verified",
-   "lineCoverage": 0.771,
-   "tokenCoverage": 0.544,
-   "audioDuration": 328.051
+   "goodLines": 0.771,
+   "agreement": 0.891,
+   "audioDuration": 328.052
   },
   "anh-cam-giac-minh-sap-chia-tay": {
    "status": "verified",
-   "lineCoverage": 0.988,
-   "tokenCoverage": 0.872,
-   "audioDuration": 291.819
+   "goodLines": 0.988,
+   "agreement": 0.974,
+   "audioDuration": 307.769
   },
   "anh-chua-thuong-em-den-vay-dau": {
    "status": "verified",
-   "lineCoverage": 0.852,
-   "tokenCoverage": 0.678,
+   "goodLines": 0.951,
+   "agreement": 0.904,
    "audioDuration": 292.804
   },
   "anh-em-goi-la-co-mat-ngay": {
    "status": "verified",
-   "lineCoverage": 0.897,
-   "tokenCoverage": 0.648,
+   "goodLines": 0.907,
+   "agreement": 0.823,
    "audioDuration": 353.895
   },
   "anh-khong-den-de-roi-di": {
    "status": "verified",
-   "lineCoverage": 0.952,
-   "tokenCoverage": 0.775,
+   "goodLines": 0.968,
+   "agreement": 0.967,
    "audioDuration": 266.495
   },
   "anh-khong-doi-qua": {
    "status": "verified",
-   "lineCoverage": 0.906,
-   "tokenCoverage": 0.748,
-   "audioDuration": 167.033
+   "goodLines": 0.962,
+   "agreement": 0.974,
+   "audioDuration": 199.042
   },
   "anh-muon-em-song-sao": {
    "status": "verified",
-   "lineCoverage": 0.98,
-   "tokenCoverage": 0.835,
+   "goodLines": 1.0,
+   "agreement": 0.918,
    "audioDuration": 294.429
   },
   "anh-nang-cua-anh": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.82,
+   "goodLines": 0.981,
+   "agreement": 0.868,
    "audioDuration": 263.465
   },
   "anh-sao-va-bau-troi": {
    "status": "verified",
-   "lineCoverage": 0.826,
-   "tokenCoverage": 0.662,
+   "goodLines": 0.826,
+   "agreement": 0.895,
    "audioDuration": 257.869
   },
   "anh-trai-nuoc-viet": {
    "status": "verified",
-   "lineCoverage": 0.934,
-   "tokenCoverage": 0.68,
+   "goodLines": 0.943,
+   "agreement": 0.909,
    "audioDuration": 385.289
   },
   "ao-anh": {
    "status": "verified",
-   "lineCoverage": 0.722,
-   "tokenCoverage": 0.498,
+   "goodLines": 0.822,
+   "agreement": 0.954,
    "audioDuration": 296.89
   },
   "ao-em-chua-mac-mot-lan": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.835,
+   "goodLines": 1.0,
+   "agreement": 0.6,
    "audioDuration": 348.16
   },
   "bad-liar": {
    "status": "verified",
-   "lineCoverage": 0.944,
-   "tokenCoverage": 0.719,
+   "goodLines": 0.833,
+   "agreement": 0.745,
    "audioDuration": 283.957
   },
   "bad-night": {
    "status": "verified",
-   "lineCoverage": 0.819,
-   "tokenCoverage": 0.663,
+   "goodLines": 0.894,
+   "agreement": 0.948,
    "audioDuration": 249.324
+  },
+  "bai-ca-khong-quen": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.814,
+   "audioDuration": 374.805
   },
   "ban-thiet-ke": {
    "status": "verified",
-   "lineCoverage": 0.798,
-   "tokenCoverage": 0.607,
+   "goodLines": 0.917,
+   "agreement": 0.955,
    "audioDuration": 303.589
+  },
+  "bang-qua-canh-cang": {
+   "status": "verified",
+   "goodLines": 0.855,
+   "agreement": 0.984,
+   "audioDuration": 193.028
   },
   "banh-mi-khong": {
    "status": "verified",
-   "lineCoverage": 0.976,
-   "tokenCoverage": 0.796,
+   "goodLines": 0.988,
+   "agreement": 0.928,
    "audioDuration": 272.045
   },
   "banh-ze": {
    "status": "verified",
-   "lineCoverage": 0.84,
-   "tokenCoverage": 0.507,
+   "goodLines": 0.83,
+   "agreement": 0.989,
    "audioDuration": 314.77
   },
   "bao-loi-con-chua-noi": {
    "status": "verified",
-   "lineCoverage": 0.9,
-   "tokenCoverage": 0.805,
+   "goodLines": 0.975,
+   "agreement": 0.963,
    "audioDuration": 363.845
   },
   "bao-tien-mot-mo-binh-yen": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.798,
+   "goodLines": 1.0,
+   "agreement": 0.944,
    "audioDuration": 300.013
   },
   "bat-tinh-yeu-len": {
    "status": "verified",
-   "lineCoverage": 0.981,
-   "tokenCoverage": 0.77,
+   "goodLines": 0.981,
+   "agreement": 0.961,
    "audioDuration": 219.498
   },
   "ben-tren-tang-lau": {
    "status": "verified",
-   "lineCoverage": 0.898,
-   "tokenCoverage": 0.764,
+   "goodLines": 0.959,
+   "agreement": 0.932,
    "audioDuration": 190.694
   },
   "bi-mat-nho": {
    "status": "unsynced",
-   "lineCoverage": 0.123,
-   "tokenCoverage": 0.129,
+   "goodLines": 0.07,
+   "agreement": 0.0,
    "audioDuration": 234.324
   },
   "binh-minh-roi-dang-tay": {
    "status": "verified",
-   "lineCoverage": 0.941,
-   "tokenCoverage": 0.792,
+   "goodLines": 1.0,
+   "agreement": 0.75,
    "audioDuration": 221.704
   },
   "binh-minh-roi-dang-tay-acoustic": {
    "status": "verified",
-   "lineCoverage": 0.939,
-   "tokenCoverage": 0.761,
+   "goodLines": 0.939,
+   "agreement": 0.774,
    "audioDuration": 221.704
   },
   "bon-chu-lam": {
    "status": "verified",
-   "lineCoverage": 0.934,
-   "tokenCoverage": 0.822,
+   "goodLines": 0.984,
+   "agreement": 0.947,
    "audioDuration": 316.732
   },
   "bong-bong-bang-bang-tam-cam-chuyen-chua-ke-ost": {
    "status": "partial",
-   "lineCoverage": 0.472,
-   "tokenCoverage": 0.374,
+   "goodLines": 0.667,
+   "agreement": 0.882,
    "audioDuration": 272.823
   },
   "bong-phu-hoa": {
-   "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.643,
-   "audioDuration": 274.611
+   "status": "partial",
+   "goodLines": 0.644,
+   "agreement": 0.75,
+   "audioDuration": 286.302
   },
   "bua-yeu": {
    "status": "partial",
-   "lineCoverage": 0.569,
-   "tokenCoverage": 0.486,
+   "goodLines": 0.679,
+   "agreement": 0.886,
    "audioDuration": 268.341
   },
   "bui-bay-vao-mat": {
    "status": "verified",
-   "lineCoverage": 0.917,
-   "tokenCoverage": 0.8,
+   "goodLines": 0.969,
+   "agreement": 1.0,
    "audioDuration": 288.845
   },
   "buoc-di-nan-lai": {
    "status": "unsynced",
-   "lineCoverage": 0.231,
-   "tokenCoverage": 0.226,
+   "goodLines": 0.269,
+   "agreement": 0.667,
    "audioDuration": 240.884
   },
   "buoc-qua-nhau": {
    "status": "verified",
-   "lineCoverage": 0.981,
-   "tokenCoverage": 0.747,
+   "goodLines": 0.962,
+   "agreement": 0.804,
    "audioDuration": 337.003
   },
   "buon-thi-cu-khoc-di": {
    "status": "verified",
-   "lineCoverage": 0.909,
-   "tokenCoverage": 0.781,
+   "goodLines": 0.922,
+   "agreement": 0.943,
    "audioDuration": 234.046
   },
   "business-mode": {
    "status": "verified",
-   "lineCoverage": 0.895,
-   "tokenCoverage": 0.633,
+   "goodLines": 0.905,
+   "agreement": 1.0,
    "audioDuration": 220.857
   },
   "cach-yeu-dung-dieu": {
-   "status": "partial",
-   "lineCoverage": 0.697,
-   "tokenCoverage": 0.566,
+   "status": "verified",
+   "goodLines": 0.929,
+   "agreement": 0.971,
    "audioDuration": 259.672
   },
   "can-i-get-your-love": {
    "status": "verified",
-   "lineCoverage": 0.977,
-   "tokenCoverage": 0.765,
-   "audioDuration": 303.04
+   "goodLines": 0.954,
+   "agreement": 0.952,
+   "audioDuration": 335.691
   },
   "cat-doi-noi-sau": {
    "status": "verified",
-   "lineCoverage": 0.854,
-   "tokenCoverage": 0.765,
-   "audioDuration": 182.0
+   "goodLines": 1.0,
+   "agreement": 0.979,
+   "audioDuration": 203.244
   },
   "catch-me-if-you-can": {
    "status": "unsynced",
-   "lineCoverage": 0.436,
-   "tokenCoverage": 0.283,
+   "goodLines": 0.077,
+   "agreement": 0.118,
    "audioDuration": 329.967
   },
   "cau-vong-khuyet": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.912,
+   "goodLines": 1.0,
+   "agreement": 0.8,
    "audioDuration": 251.844
   },
   "chac-ai-do-se-ve": {
    "status": "verified",
-   "lineCoverage": 0.973,
-   "tokenCoverage": 0.802,
+   "goodLines": 0.973,
+   "agreement": 0.958,
    "audioDuration": 315.002
   },
   "cham-khe-tim-anh-mot-chut-thoi": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.831,
+   "goodLines": 1.0,
+   "agreement": 0.845,
    "audioDuration": 347.754
   },
   "chan-thanh": {
-   "status": "unsynced",
-   "lineCoverage": 0.326,
-   "tokenCoverage": 0.183,
+   "status": "verified",
+   "goodLines": 0.853,
+   "agreement": 0.966,
    "audioDuration": 327.61
   },
   "chang-kho-thuy-cung": {
    "status": "verified",
-   "lineCoverage": 0.758,
-   "tokenCoverage": 0.633,
+   "goodLines": 0.779,
+   "agreement": 0.931,
    "audioDuration": 337.409
   },
   "chang-trai-bat-tu": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.841,
+   "goodLines": 1.0,
+   "agreement": 0.938,
    "audioDuration": 226.592
   },
   "chao-em-co-gai-lam-hong": {
    "status": "verified",
-   "lineCoverage": 0.914,
-   "tokenCoverage": 0.682,
-   "audioDuration": 273.485
+   "goodLines": 0.903,
+   "agreement": 0.912,
+   "audioDuration": 249.127
   },
   "chap-nhan": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.711,
+   "goodLines": 0.92,
+   "agreement": 0.92,
    "audioDuration": 247.177
   },
   "chi-mot-cau-than-chu": {
-   "status": "partial",
-   "lineCoverage": 0.5,
-   "tokenCoverage": 0.206,
+   "status": "unsynced",
+   "goodLines": 0.542,
+   "agreement": 0.417,
    "audioDuration": 214.208
   },
   "chien": {
-   "status": "partial",
-   "lineCoverage": 0.701,
-   "tokenCoverage": 0.536,
+   "status": "verified",
+   "goodLines": 0.792,
+   "agreement": 0.981,
    "audioDuration": 259.422
   },
   "chill-guys-ngon-zai": {
    "status": "verified",
-   "lineCoverage": 0.856,
-   "tokenCoverage": 0.65,
-   "audioDuration": 249.451
+   "goodLines": 0.76,
+   "agreement": 0.945,
+   "audioDuration": 262.2
   },
   "chim-trang-mo-coi": {
    "status": "verified",
-   "lineCoverage": 0.986,
-   "tokenCoverage": 0.826,
+   "goodLines": 0.971,
+   "agreement": 0.926,
    "audioDuration": 362.08
   },
   "cho-anh-ve": {
    "status": "verified",
-   "lineCoverage": 0.979,
-   "tokenCoverage": 0.734,
-   "audioDuration": 234.127
+   "goodLines": 0.979,
+   "agreement": 1.0,
+   "audioDuration": 269.769
   },
   "cho-doi-co-dang-so": {
    "status": "verified",
-   "lineCoverage": 0.976,
-   "tokenCoverage": 0.744,
+   "goodLines": 0.905,
+   "agreement": 0.854,
    "audioDuration": 324.65
   },
   "cho-vua-long-em": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.821,
+   "goodLines": 0.977,
+   "agreement": 0.659,
    "audioDuration": 456.922
   },
   "chu-ky-moi": {
    "status": "verified",
-   "lineCoverage": 0.741,
-   "tokenCoverage": 0.622,
-   "audioDuration": 300.0
+   "goodLines": 0.862,
+   "agreement": 0.833,
+   "audioDuration": 401.09
   },
   "chua-quen-nguoi-yeu-cu": {
    "status": "verified",
@@ -388,230 +412,242 @@
   },
   "chuyen-gian-thien-ly": {
    "status": "partial",
-   "lineCoverage": 0.652,
-   "tokenCoverage": 0.554,
+   "goodLines": 0.652,
+   "agreement": 0.5,
    "audioDuration": 529.67
   },
   "chuyen-nang-va-mua": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.736,
+   "goodLines": 0.935,
+   "agreement": 0.774,
    "audioDuration": 230.041
   },
   "chuyen-nhu-chua-bat-dau": {
    "status": "verified",
-   "lineCoverage": 0.963,
-   "tokenCoverage": 0.843,
+   "goodLines": 0.963,
+   "agreement": 0.923,
    "audioDuration": 281.995
   },
   "co-ay-cua-anh-ay": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.768,
+   "goodLines": 1.0,
+   "agreement": 0.932,
    "audioDuration": 273.984
   },
   "co-ay-khong-yeu-anh": {
    "status": "verified",
-   "lineCoverage": 0.886,
-   "tokenCoverage": 0.73,
+   "goodLines": 0.932,
+   "agreement": 0.962,
    "audioDuration": 340.73
   },
   "co-dai-va-hoa-danh-danh": {
    "status": "verified",
-   "lineCoverage": 0.836,
-   "tokenCoverage": 0.708,
+   "goodLines": 0.94,
+   "agreement": 0.875,
    "audioDuration": 264.185
   },
   "co-dieu-gi-sao-khong-noi-cung-anh": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.878,
+   "goodLines": 1.0,
+   "agreement": 0.816,
    "audioDuration": 302.521
   },
   "co-don-anh-cung-vui": {
    "status": "verified",
-   "lineCoverage": 0.959,
-   "tokenCoverage": 0.785,
-   "audioDuration": 349.727
+   "goodLines": 0.959,
+   "agreement": 0.92,
+   "audioDuration": 387.413
   },
   "co-don-tren-sofa": {
    "status": "verified",
-   "lineCoverage": 0.958,
-   "tokenCoverage": 0.763,
-   "audioDuration": 276.526
+   "goodLines": 0.917,
+   "agreement": 0.926,
+   "audioDuration": 283.434
   },
   "co-em-cho": {
    "status": "partial",
-   "lineCoverage": 0.647,
-   "tokenCoverage": 0.483,
+   "goodLines": 0.691,
+   "agreement": 0.773,
    "audioDuration": 243.566
   },
   "co-gai-mo-duong": {
    "status": "unsynced",
-   "lineCoverage": 0.38,
-   "tokenCoverage": 0.261,
+   "goodLines": 0.348,
+   "agreement": 0.6,
    "audioDuration": 271.488
   },
   "co-gi-dau-ma-cay": {
    "status": "verified",
-   "lineCoverage": 0.77,
-   "tokenCoverage": 0.563,
+   "goodLines": 0.784,
+   "agreement": 0.916,
    "audioDuration": 321.56
   },
   "co-hen-voi-thanh-xuan": {
    "status": "verified",
-   "lineCoverage": 0.886,
-   "tokenCoverage": 0.722,
+   "goodLines": 0.932,
+   "agreement": 0.949,
    "audioDuration": 268.051
   },
   "co-khong-giu-mat-dung-tim": {
-   "status": "unsynced",
-   "lineCoverage": 0.204,
-   "tokenCoverage": 0.196,
+   "status": "verified",
+   "goodLines": 0.889,
+   "agreement": 0.767,
    "audioDuration": 383.768
   },
   "co-le-qua-kho-de-quen-mot-nguoi": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.834,
+   "goodLines": 1.0,
+   "agreement": 0.989,
    "audioDuration": 288.725
   },
   "con-buom-xuan": {
    "status": "verified",
-   "lineCoverage": 0.965,
-   "tokenCoverage": 0.759,
+   "goodLines": 0.988,
+   "agreement": 1.0,
    "audioDuration": 238.991
   },
   "con-la-gi-cua-nhau": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.89,
+   "goodLines": 1.0,
+   "agreement": 1.0,
    "audioDuration": 291.627
   },
   "con-mua-tinh-yeu": {
    "status": "verified",
-   "lineCoverage": 0.925,
-   "tokenCoverage": 0.757,
+   "goodLines": 0.95,
+   "agreement": 0.946,
    "audioDuration": 295.915
   },
   "cong-chua-bong-bong": {
-   "status": "partial",
-   "lineCoverage": 0.682,
-   "tokenCoverage": 0.578,
+   "status": "verified",
+   "goodLines": 0.841,
+   "agreement": 0.978,
    "audioDuration": 275.075
   },
   "cu-do-tai-con-mua": {
    "status": "verified",
-   "lineCoverage": 0.77,
-   "tokenCoverage": 0.619,
-   "audioDuration": 294.307
+   "goodLines": 0.874,
+   "agreement": 0.966,
+   "audioDuration": 340.451
   },
   "cu-moi-sang-anh-lai": {
    "status": "verified",
-   "lineCoverage": 0.855,
-   "tokenCoverage": 0.71,
+   "goodLines": 0.957,
+   "agreement": 0.881,
    "audioDuration": 413.164
   },
   "cung-may-la-e": {
    "status": "verified",
-   "lineCoverage": 0.837,
-   "tokenCoverage": 0.675,
-   "audioDuration": 222.713
+   "goodLines": 0.978,
+   "agreement": 0.978,
+   "audioDuration": 272.614
   },
   "cuoc-goi-luc-nua-dem": {
-   "status": "partial",
-   "lineCoverage": 0.536,
-   "tokenCoverage": 0.418,
+   "status": "verified",
+   "goodLines": 0.786,
+   "agreement": 1.0,
    "audioDuration": 182.602
   },
   "cuoc-song-em-on-khong": {
    "status": "verified",
-   "lineCoverage": 0.961,
-   "tokenCoverage": 0.813,
+   "goodLines": 0.974,
+   "agreement": 0.726,
    "audioDuration": 347.556
   },
   "da-nghi": {
-   "status": "verified",
-   "lineCoverage": 0.761,
-   "tokenCoverage": 0.549,
-   "audioDuration": 277.687
+   "status": "partial",
+   "goodLines": 0.717,
+   "agreement": 0.958,
+   "audioDuration": 286.56
   },
   "da-tung": {
    "status": "verified",
-   "lineCoverage": 0.953,
-   "tokenCoverage": 0.778,
+   "goodLines": 0.953,
+   "agreement": 0.805,
    "audioDuration": 291.794
   },
   "dam-chim": {
    "status": "verified",
-   "lineCoverage": 0.856,
-   "tokenCoverage": 0.602,
+   "goodLines": 0.897,
+   "agreement": 1.0,
    "audioDuration": 245.568
   },
   "dan-ban-tay": {
    "status": "verified",
-   "lineCoverage": 0.844,
-   "tokenCoverage": 0.607,
+   "goodLines": 0.909,
+   "agreement": 1.0,
    "audioDuration": 351.841
+  },
+  "dancin-my-way": {
+   "status": "verified",
+   "goodLines": 0.88,
+   "agreement": 0.981,
+   "audioDuration": 261.445
   },
   "danh-trao-khai-niem": {
    "status": "verified",
-   "lineCoverage": 0.867,
-   "tokenCoverage": 0.645,
-   "audioDuration": 188.383
+   "goodLines": 0.888,
+   "agreement": 0.988,
+   "audioDuration": 188.384
   },
   "dap-vo-cay-dan": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.839,
-   "audioDuration": 304.053
+   "goodLines": 0.986,
+   "agreement": 0.771,
+   "audioDuration": 610.813
   },
   "dat-nuoc-tron-niem-vui": {
-   "status": "partial",
-   "lineCoverage": 0.671,
-   "tokenCoverage": 0.498,
+   "status": "verified",
+   "goodLines": 0.908,
+   "agreement": 1.0,
    "audioDuration": 273.28
   },
   "dau-co-den-dau": {
    "status": "verified",
-   "lineCoverage": 0.89,
-   "tokenCoverage": 0.681,
-   "audioDuration": 261.805
+   "goodLines": 0.927,
+   "agreement": 0.97,
+   "audioDuration": 255.88
   },
   "dau-de-truong-thanh": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.879,
+   "goodLines": 0.92,
+   "agreement": 0.44,
    "audioDuration": 330.769
   },
   "dau-doi-sung": {
    "status": "verified",
-   "lineCoverage": 0.915,
-   "tokenCoverage": 0.681,
+   "goodLines": 0.883,
+   "agreement": 0.942,
    "audioDuration": 282.169
   },
   "dau-meo-duoi-chuot": {
    "status": "verified",
-   "lineCoverage": 0.734,
-   "tokenCoverage": 0.539,
-   "audioDuration": 231.724
+   "goodLines": 0.888,
+   "agreement": 0.975,
+   "audioDuration": 369.406
   },
   "de-mi-noi-cho-ma-nghe": {
    "status": "verified",
-   "lineCoverage": 0.846,
-   "tokenCoverage": 0.66,
+   "goodLines": 0.877,
+   "agreement": 0.964,
    "audioDuration": 281.867
+  },
+  "dem": {
+   "status": "verified",
+   "goodLines": 0.963,
+   "agreement": 0.986,
+   "audioDuration": 221.263
   },
   "dem-giang-sinh-mua-ha": {
    "status": "verified",
-   "lineCoverage": 0.971,
-   "tokenCoverage": 0.789,
-   "audioDuration": 347.011
+   "goodLines": 0.904,
+   "agreement": 0.905,
+   "audioDuration": 360.885
   },
   "den-da-khong-duong": {
    "status": "partial",
-   "lineCoverage": 0.588,
-   "tokenCoverage": 0.375,
+   "goodLines": 0.706,
+   "agreement": 0.9,
    "audioDuration": 167.59
   },
   "den-da-khong-duong-remastered": {
@@ -622,170 +658,176 @@
   },
   "den-luc-nay-thi": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.804,
+   "goodLines": 1.0,
+   "agreement": 0.976,
    "audioDuration": 232.467
   },
   "deu-la-cua-em": {
    "status": "verified",
-   "lineCoverage": 0.897,
-   "tokenCoverage": 0.749,
-   "audioDuration": 238.065
+   "goodLines": 0.948,
+   "agreement": 0.946,
+   "audioDuration": 342.378
+  },
+  "di-du-dua-di": {
+   "status": "verified",
+   "goodLines": 0.9,
+   "agreement": 0.929,
+   "audioDuration": 223.481
   },
   "di-giua-troi-ruc-ro": {
    "status": "verified",
-   "lineCoverage": 0.763,
-   "tokenCoverage": 0.637,
+   "goodLines": 0.763,
+   "agreement": 0.956,
    "audioDuration": 220.822
   },
   "di-ve": {
    "status": "verified",
-   "lineCoverage": 0.816,
-   "tokenCoverage": 0.598,
-   "audioDuration": 300.965
+   "goodLines": 0.913,
+   "agreement": 0.94,
+   "audioDuration": 300.966
   },
   "dieu-em-luon-mong-muon": {
    "status": "verified",
-   "lineCoverage": 0.843,
-   "tokenCoverage": 0.568,
+   "goodLines": 0.871,
+   "agreement": 0.983,
    "audioDuration": 273.09
   },
   "dieu-uoc-gian-don": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.93,
+   "goodLines": 1.0,
+   "agreement": 0.824,
    "audioDuration": 291.318
   },
   "do-anh-si": {
    "status": "verified",
-   "lineCoverage": 0.728,
-   "tokenCoverage": 0.567,
+   "goodLines": 0.859,
+   "agreement": 1.0,
    "audioDuration": 206.646
   },
   "doa-hong-choi-voi": {
    "status": "verified",
-   "lineCoverage": 0.972,
-   "tokenCoverage": 0.831,
+   "goodLines": 0.972,
+   "agreement": 0.929,
    "audioDuration": 392.371
   },
   "doa-phu-dung-cuoi-cung": {
    "status": "verified",
-   "lineCoverage": 0.984,
-   "tokenCoverage": 0.818,
+   "goodLines": 1.0,
+   "agreement": 0.952,
    "audioDuration": 320.238
   },
   "doan-kich-cam": {
    "status": "verified",
-   "lineCoverage": 0.864,
-   "tokenCoverage": 0.662,
+   "goodLines": 0.807,
+   "agreement": 0.895,
    "audioDuration": 305.401
   },
   "doan-xem": {
    "status": "verified",
-   "lineCoverage": 0.845,
-   "tokenCoverage": 0.743,
+   "goodLines": 0.893,
+   "agreement": 1.0,
    "audioDuration": 218.21
   },
   "doc-nhat-vo-nhi": {
-   "status": "verified",
-   "lineCoverage": 0.761,
-   "tokenCoverage": 0.639,
-   "audioDuration": 279.731
+   "status": "partial",
+   "goodLines": 0.699,
+   "agreement": 0.951,
+   "audioDuration": 289.52
   },
   "doi-giay-chua-bao-gio-dung-size-thi-chac-gio-nay": {
    "status": "verified",
-   "lineCoverage": 0.982,
-   "tokenCoverage": 0.821,
+   "goodLines": 1.0,
+   "agreement": 0.926,
    "audioDuration": 318.671
   },
   "doi-prod-rio": {
    "status": "verified",
-   "lineCoverage": 0.867,
-   "tokenCoverage": 0.504,
+   "goodLines": 0.867,
+   "agreement": 1.0,
    "audioDuration": 196.998
   },
   "doi-thong-hai-mo": {
    "status": "verified",
-   "lineCoverage": 0.942,
-   "tokenCoverage": 0.825,
+   "goodLines": 0.957,
+   "agreement": 0.954,
    "audioDuration": 406.071
   },
   "dong-mau-lac-hong": {
    "status": "verified",
-   "lineCoverage": 0.941,
-   "tokenCoverage": 0.851,
+   "goodLines": 0.971,
+   "agreement": 0.859,
    "audioDuration": 338.466
   },
   "du-cho-tan-the": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.802,
-   "audioDuration": 233.279
+   "goodLines": 0.974,
+   "agreement": 0.757,
+   "audioDuration": 300.803
   },
   "dung-bien-mat-hom-nay": {
-   "status": "partial",
-   "lineCoverage": 0.676,
-   "tokenCoverage": 0.549,
-   "audioDuration": 257.126
+   "status": "verified",
+   "goodLines": 0.971,
+   "agreement": 1.0,
+   "audioDuration": 276.248
   },
   "dung-nguoi-dung-thoi-diem": {
    "status": "verified",
-   "lineCoverage": 0.976,
-   "tokenCoverage": 0.882,
+   "goodLines": 1.0,
+   "agreement": 0.976,
    "audioDuration": 337.216
   },
   "dung-nhu-thoi-quen": {
    "status": "verified",
-   "lineCoverage": 0.911,
-   "tokenCoverage": 0.745,
+   "goodLines": 0.75,
+   "agreement": 0.706,
    "audioDuration": 269.56
   },
   "dung-roi-xa-nhau": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.856,
+   "goodLines": 1.0,
+   "agreement": 0.957,
    "audioDuration": 254.456
   },
   "dung-yeu-nguoi-noi-tieng": {
    "status": "verified",
-   "lineCoverage": 0.842,
-   "tokenCoverage": 0.67,
+   "goodLines": 1.0,
+   "agreement": 0.969,
    "audioDuration": 254.293
   },
   "duoc-tin-em-lay-chong": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.843,
+   "goodLines": 1.0,
+   "agreement": 0.933,
    "audioDuration": 287.339
   },
   "duong-chan-troi": {
-   "status": "partial",
-   "lineCoverage": 0.5,
-   "tokenCoverage": 0.254,
+   "status": "verified",
+   "goodLines": 0.985,
+   "agreement": 0.985,
    "audioDuration": 341.008
   },
   "duong-gian": {
    "status": "partial",
-   "lineCoverage": 0.674,
-   "tokenCoverage": 0.448,
-   "audioDuration": 229.614
+   "goodLines": 0.618,
+   "agreement": 0.925,
+   "audioDuration": 311.658
   },
   "duong-tinh-doi-nga": {
    "status": "verified",
-   "lineCoverage": 0.985,
-   "tokenCoverage": 0.883,
+   "goodLines": 1.0,
+   "agreement": 0.938,
    "audioDuration": 343.829
   },
   "duong-ve-hai-thon": {
    "status": "partial",
-   "lineCoverage": 0.719,
-   "tokenCoverage": 0.603,
+   "goodLines": 0.719,
+   "agreement": 0.793,
    "audioDuration": 264.673
   },
   "duyen": {
    "status": "verified",
-   "lineCoverage": 0.894,
-   "tokenCoverage": 0.648,
+   "goodLines": 0.862,
+   "agreement": 0.94,
    "audioDuration": 340.045
   },
   "easy-on-me": {
@@ -796,267 +838,285 @@
   },
   "ech-ngoai-day-gieng": {
    "status": "verified",
-   "lineCoverage": 0.987,
-   "tokenCoverage": 0.775,
-   "audioDuration": 232.759
+   "goodLines": 1.0,
+   "agreement": 0.937,
+   "audioDuration": 371.125
   },
   "em-be": {
    "status": "verified",
-   "lineCoverage": 0.815,
-   "tokenCoverage": 0.658,
+   "goodLines": 0.796,
+   "agreement": 0.909,
    "audioDuration": 192.001
   },
   "em-cua-ngay-hom-qua": {
    "status": "partial",
-   "lineCoverage": 0.583,
-   "tokenCoverage": 0.416,
+   "goodLines": 0.657,
+   "agreement": 0.952,
    "audioDuration": 294.069
   },
   "em-gai-mua": {
    "status": "verified",
-   "lineCoverage": 0.975,
-   "tokenCoverage": 0.725,
-   "audioDuration": 297.553
+   "goodLines": 0.987,
+   "agreement": 0.756,
+   "audioDuration": 558.184
   },
   "em-khong-co-ua": {
    "status": "verified",
-   "lineCoverage": 0.817,
-   "tokenCoverage": 0.582,
+   "goodLines": 0.768,
+   "agreement": 0.925,
    "audioDuration": 329.004
   },
   "em-khong-la-duy-nhat": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.778,
-   "audioDuration": 281.096
+   "goodLines": 0.984,
+   "agreement": 0.932,
+   "audioDuration": 289.216
   },
   "em-thich-la-duoc": {
    "status": "verified",
-   "lineCoverage": 0.899,
-   "tokenCoverage": 0.676,
-   "audioDuration": 275.748
+   "goodLines": 0.873,
+   "agreement": 0.887,
+   "audioDuration": 275.749
   },
   "ex-s-hate-me": {
    "status": "verified",
-   "lineCoverage": 0.915,
-   "tokenCoverage": 0.746,
+   "goodLines": 0.915,
+   "agreement": 0.796,
    "audioDuration": 258.125
   },
   "exit-sign": {
    "status": "verified",
-   "lineCoverage": 0.902,
-   "tokenCoverage": 0.764,
+   "goodLines": 0.935,
+   "agreement": 1.0,
    "audioDuration": 201.631
   },
   "forever-say-hi": {
    "status": "verified",
-   "lineCoverage": 0.879,
-   "tokenCoverage": 0.694,
+   "goodLines": 0.939,
+   "agreement": 0.92,
    "audioDuration": 323.048
   },
   "ga-san-ca": {
-   "status": "partial",
-   "lineCoverage": 0.683,
-   "tokenCoverage": 0.489,
-   "audioDuration": 232.615
+   "status": "verified",
+   "goodLines": 0.817,
+   "agreement": 0.988,
+   "audioDuration": 298.16
   },
   "gap-em-luc-tan-vo": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.869,
+   "goodLines": 1.0,
+   "agreement": 0.945,
    "audioDuration": 292.804
   },
   "gia-dinh": {
    "status": "verified",
-   "lineCoverage": 0.985,
-   "tokenCoverage": 0.895,
+   "goodLines": 0.956,
+   "agreement": 0.94,
    "audioDuration": 200.261
   },
   "giac-mong-vo": {
    "status": "verified",
-   "lineCoverage": 0.891,
-   "tokenCoverage": 0.643,
+   "goodLines": 0.953,
+   "agreement": 0.982,
    "audioDuration": 301.568
   },
   "gieo-que": {
-   "status": "partial",
-   "lineCoverage": 0.614,
-   "tokenCoverage": 0.529,
+   "status": "verified",
+   "goodLines": 0.964,
+   "agreement": 0.941,
    "audioDuration": 259.483
   },
+  "goi-ten-em-trong-dem": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.714,
+   "audioDuration": 284.735
+  },
   "hanh-phuc-moi": {
-   "status": "partial",
-   "lineCoverage": 0.64,
-   "tokenCoverage": 0.613,
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.875,
    "audioDuration": 342.274
   },
   "hao-khi-viet-nam": {
-   "status": "partial",
-   "lineCoverage": 0.535,
-   "tokenCoverage": 0.445,
+   "status": "verified",
+   "goodLines": 0.791,
+   "agreement": 0.913,
    "audioDuration": 211.267
   },
   "hao-quang": {
-   "status": "verified",
-   "lineCoverage": 0.849,
-   "tokenCoverage": 0.635,
-   "audioDuration": 242.022
+   "status": "partial",
+   "goodLines": 0.736,
+   "agreement": 0.842,
+   "audioDuration": 349.762
   },
   "hat-mai-khuc-quan-hanh": {
    "status": "verified",
-   "lineCoverage": 0.977,
-   "tokenCoverage": 0.73,
+   "goodLines": 1.0,
+   "agreement": 0.93,
    "audioDuration": 214.576
   },
   "he": {
-   "status": "partial",
-   "lineCoverage": 0.66,
-   "tokenCoverage": 0.547,
+   "status": "verified",
+   "goodLines": 0.83,
+   "agreement": 0.957,
    "audioDuration": 396.69
   },
   "hen-gap-em-duoi-anh-trang": {
    "status": "verified",
-   "lineCoverage": 0.976,
-   "tokenCoverage": 0.723,
+   "goodLines": 0.988,
+   "agreement": 1.0,
    "audioDuration": 232.002
   },
   "hen-uoc-tu-hu-vo": {
    "status": "verified",
-   "lineCoverage": 0.984,
-   "tokenCoverage": 0.766,
+   "goodLines": 1.0,
+   "agreement": 0.867,
    "audioDuration": 245.412
   },
   "hermosa": {
    "status": "verified",
-   "lineCoverage": 0.741,
-   "tokenCoverage": 0.553,
+   "goodLines": 0.824,
+   "agreement": 0.963,
    "audioDuration": 266.008
   },
   "hoa-muoi-gio": {
    "status": "verified",
-   "lineCoverage": 0.934,
-   "tokenCoverage": 0.782,
+   "goodLines": 0.978,
+   "agreement": 0.906,
    "audioDuration": 369.984
   },
   "hoa-no-khong-mau": {
    "status": "verified",
-   "lineCoverage": 0.957,
-   "tokenCoverage": 0.821,
+   "goodLines": 0.986,
+   "agreement": 0.742,
    "audioDuration": 340.881
   },
   "hoa-no-ve-dem": {
    "status": "verified",
-   "lineCoverage": 0.746,
-   "tokenCoverage": 0.645,
+   "goodLines": 0.814,
+   "agreement": 0.773,
    "audioDuration": 270.025
   },
   "hom-nay-toi-buon": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.892,
-   "audioDuration": 822.091
+   "goodLines": 0.983,
+   "agreement": 0.966,
+   "audioDuration": 279.417
   },
   "hon-ca-yeu": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.879,
+   "goodLines": 0.98,
+   "agreement": 0.78,
    "audioDuration": 343.017
   },
   "hourglass": {
    "status": "partial",
-   "lineCoverage": 0.58,
-   "tokenCoverage": 0.449,
+   "goodLines": 0.598,
+   "agreement": 0.846,
    "audioDuration": 311.844
   },
   "how-can-i-love-the-heartbreak-you-re-the-one-i-love": {
-   "status": "partial",
-   "lineCoverage": 0.5,
-   "tokenCoverage": 0.25,
+   "status": "unsynced",
+   "goodLines": 0.5,
+   "agreement": 0.0,
    "audioDuration": 299.816
+  },
+  "huh": {
+   "status": "verified",
+   "goodLines": 0.772,
+   "agreement": 0.974,
+   "audioDuration": 189.603
   },
   "huong-dem-bay-xa": {
    "status": "partial",
-   "lineCoverage": 0.642,
-   "tokenCoverage": 0.509,
+   "goodLines": 0.731,
+   "agreement": 0.907,
    "audioDuration": 222.199
   },
   "ke-hai-loi": {
    "status": "verified",
-   "lineCoverage": 0.946,
-   "tokenCoverage": 0.725,
+   "goodLines": 0.982,
+   "agreement": 1.0,
    "audioDuration": 282.56
   },
   "khi-em-lon": {
    "status": "verified",
-   "lineCoverage": 0.98,
-   "tokenCoverage": 0.872,
+   "goodLines": 0.98,
+   "agreement": 0.959,
    "audioDuration": 235.253
   },
   "kho-bau": {
    "status": "verified",
-   "lineCoverage": 0.828,
-   "tokenCoverage": 0.595,
+   "goodLines": 0.75,
+   "agreement": 0.868,
    "audioDuration": 218.001
   },
   "khoa-ly-biet": {
    "status": "verified",
-   "lineCoverage": 0.934,
-   "tokenCoverage": 0.798,
+   "goodLines": 0.967,
+   "agreement": 0.86,
    "audioDuration": 326.043
   },
   "khoc-cung-em": {
    "status": "verified",
-   "lineCoverage": 0.875,
-   "tokenCoverage": 0.536,
-   "audioDuration": 251.426
+   "goodLines": 0.8,
+   "agreement": 0.871,
+   "audioDuration": 397.282
   },
   "khong-biet-phai-noi-gi-khong-biet-phai-lam-sao": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.807,
+   "goodLines": 0.976,
+   "agreement": 0.939,
    "audioDuration": 308.001
   },
   "khong-gio-roi": {
    "status": "verified",
-   "lineCoverage": 0.87,
-   "tokenCoverage": 0.704,
+   "goodLines": 0.891,
+   "agreement": 0.875,
    "audioDuration": 307.305
   },
   "khong-phai-loi-to-tinh": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.788,
+   "goodLines": 1.0,
+   "agreement": 0.857,
    "audioDuration": 209.084
   },
   "khong-phai-tai-chung-minh": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.883,
+   "goodLines": 1.0,
+   "agreement": 0.945,
    "audioDuration": 299.038
   },
   "khong-sao-ma-em-day-roi": {
    "status": "verified",
-   "lineCoverage": 0.878,
-   "tokenCoverage": 0.772,
+   "goodLines": 0.973,
+   "agreement": 0.8,
    "audioDuration": 325.927
   },
   "khong-the-cung-nhau-suot-kiep": {
    "status": "verified",
-   "lineCoverage": 0.934,
-   "tokenCoverage": 0.693,
-   "audioDuration": 300.072
+   "goodLines": 0.934,
+   "agreement": 0.793,
+   "audioDuration": 536.009
   },
   "khong-thoi-gian": {
    "status": "verified",
-   "lineCoverage": 0.898,
-   "tokenCoverage": 0.75,
+   "goodLines": 0.898,
+   "agreement": 0.962,
    "audioDuration": 217.792
   },
   "kiem-che-doi-tay-di-nao": {
    "status": "unsynced",
-   "lineCoverage": 0.441,
-   "tokenCoverage": 0.286,
+   "goodLines": 0.441,
+   "agreement": 0.733,
    "audioDuration": 237.969
+  },
+  "kim-phut-kim-gio": {
+   "status": "verified",
+   "goodLines": 0.988,
+   "agreement": 0.987,
+   "audioDuration": 315.049
   },
   "kim-tu-thap": {
    "status": "verified",
@@ -1066,56 +1126,56 @@
   },
   "lan-dau-tien": {
    "status": "verified",
-   "lineCoverage": 0.96,
-   "tokenCoverage": 0.85,
+   "goodLines": 0.987,
+   "agreement": 0.903,
    "audioDuration": 213.693
   },
   "lan-uu-tien": {
    "status": "verified",
-   "lineCoverage": 0.907,
-   "tokenCoverage": 0.775,
+   "goodLines": 0.933,
+   "agreement": 0.941,
    "audioDuration": 208.968
   },
   "late-night-ride": {
    "status": "verified",
-   "lineCoverage": 0.973,
-   "tokenCoverage": 0.767,
+   "goodLines": 0.973,
+   "agreement": 0.986,
    "audioDuration": 232.107
   },
   "lau-dai-tinh-ai": {
    "status": "verified",
-   "lineCoverage": 0.906,
-   "tokenCoverage": 0.851,
+   "goodLines": 0.976,
+   "agreement": 0.896,
    "audioDuration": 299.201
   },
   "lau-khong-gap": {
    "status": "partial",
-   "lineCoverage": 0.633,
-   "tokenCoverage": 0.492,
+   "goodLines": 0.733,
+   "agreement": 0.877,
    "audioDuration": 280.323
   },
   "like-a-horse": {
-   "status": "verified",
-   "lineCoverage": 0.725,
-   "tokenCoverage": 0.504,
-   "audioDuration": 251.051
+   "status": "partial",
+   "goodLines": 0.735,
+   "agreement": 0.972,
+   "audioDuration": 259.12
   },
   "live-my-way": {
    "status": "verified",
-   "lineCoverage": 0.972,
-   "tokenCoverage": 0.735,
+   "goodLines": 0.958,
+   "agreement": 0.971,
    "audioDuration": 339.371
   },
   "loi-nguoc-dong": {
    "status": "verified",
-   "lineCoverage": 0.889,
-   "tokenCoverage": 0.757,
-   "audioDuration": 241.56
+   "goodLines": 0.889,
+   "agreement": 1.0,
+   "audioDuration": 320.691
   },
   "loi-that-long-khi-say": {
    "status": "verified",
-   "lineCoverage": 0.891,
-   "tokenCoverage": 0.673,
+   "goodLines": 0.891,
+   "agreement": 0.98,
    "audioDuration": 319.808
   },
   "loi-thi-tham": {
@@ -1126,338 +1186,386 @@
   },
   "love-sand": {
    "status": "verified",
-   "lineCoverage": 0.916,
-   "tokenCoverage": 0.776,
+   "goodLines": 0.964,
+   "agreement": 0.961,
    "audioDuration": 235.179
+  },
+  "luu-so-em-di": {
+   "status": "verified",
+   "goodLines": 0.833,
+   "agreement": 0.788,
+   "audioDuration": 302.01
   },
   "mai-mai-la-bao-xa": {
    "status": "unsynced",
-   "lineCoverage": 0.279,
-   "tokenCoverage": 0.185,
+   "goodLines": 0.164,
+   "agreement": 0.118,
    "audioDuration": 263.442
   },
   "mai-mai-se-het-vao-ngay-mai": {
    "status": "verified",
-   "lineCoverage": 0.977,
-   "tokenCoverage": 0.801,
+   "goodLines": 0.932,
+   "agreement": 0.907,
    "audioDuration": 293.227
   },
   "make-up": {
    "status": "verified",
-   "lineCoverage": 0.914,
-   "tokenCoverage": 0.659,
+   "goodLines": 0.914,
+   "agreement": 1.0,
    "audioDuration": 249.754
   },
   "mama-boy": {
    "status": "unsynced",
-   "lineCoverage": 0.339,
-   "tokenCoverage": 0.242,
+   "goodLines": 0.5,
+   "agreement": 0.842,
    "audioDuration": 222.848
   },
   "mat-ket-noi": {
    "status": "verified",
-   "lineCoverage": 0.972,
-   "tokenCoverage": 0.807,
-   "audioDuration": 198.043
+   "goodLines": 0.972,
+   "agreement": 0.986,
+   "audioDuration": 207.482
   },
   "mat-la-ban": {
    "status": "verified",
-   "lineCoverage": 0.93,
-   "tokenCoverage": 0.739,
+   "goodLines": 0.96,
+   "agreement": 0.968,
    "audioDuration": 366.6
   },
   "mat-nai-cha-cha-cha": {
    "status": "verified",
-   "lineCoverage": 0.948,
-   "tokenCoverage": 0.836,
-   "audioDuration": 280.729
+   "goodLines": 1.0,
+   "agreement": 0.989,
+   "audioDuration": 284.491
   },
   "mat-troi-cua-em": {
    "status": "verified",
-   "lineCoverage": 0.978,
-   "tokenCoverage": 0.839,
-   "audioDuration": 249.333
+   "goodLines": 0.91,
+   "agreement": 0.92,
+   "audioDuration": 303.613
   },
   "may-bay-giay": {
    "status": "verified",
-   "lineCoverage": 0.915,
-   "tokenCoverage": 0.781,
+   "goodLines": 0.894,
+   "agreement": 0.837,
    "audioDuration": 259.646
   },
   "mien-mong-mi": {
    "status": "verified",
-   "lineCoverage": 0.905,
-   "tokenCoverage": 0.749,
+   "goodLines": 0.952,
+   "agreement": 0.947,
    "audioDuration": 166.801
   },
   "minh-yeu-nhau-di": {
-   "status": "partial",
-   "lineCoverage": 0.481,
-   "tokenCoverage": 0.245,
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.962,
    "audioDuration": 232.316
   },
   "minh-yeu-nhau-tu-kiep-nao": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.881,
+   "goodLines": 1.0,
+   "agreement": 0.839,
    "audioDuration": 324.998
   },
   "moi-doan-minh-len-san": {
    "status": "partial",
-   "lineCoverage": 0.703,
-   "tokenCoverage": 0.562,
-   "audioDuration": 241.963
+   "goodLines": 0.743,
+   "agreement": 0.925,
+   "audioDuration": 264.011
   },
   "mong-duyen": {
    "status": "verified",
-   "lineCoverage": 0.757,
-   "tokenCoverage": 0.583,
+   "goodLines": 0.766,
+   "agreement": 0.975,
    "audioDuration": 312.088
   },
   "mong-yu": {
-   "status": "partial",
-   "lineCoverage": 0.551,
-   "tokenCoverage": 0.482,
+   "status": "unsynced",
+   "goodLines": 0.536,
+   "agreement": 0.974,
    "audioDuration": 202.792
   },
   "mot-doi": {
    "status": "verified",
-   "lineCoverage": 0.936,
-   "tokenCoverage": 0.774,
+   "goodLines": 0.979,
+   "agreement": 0.841,
    "audioDuration": 328.249
   },
   "mot-nguoi-nhu-the": {
    "status": "verified",
-   "lineCoverage": 0.8,
-   "tokenCoverage": 0.622,
+   "goodLines": 0.933,
+   "agreement": 0.917,
    "audioDuration": 240.21
   },
   "mot-nha": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.817,
+   "goodLines": 1.0,
+   "agreement": 1.0,
    "audioDuration": 185.678
   },
   "mot-nua-su-that": {
    "status": "verified",
-   "lineCoverage": 0.942,
-   "tokenCoverage": 0.779,
+   "goodLines": 0.99,
+   "agreement": 0.99,
    "audioDuration": 259.634
   },
   "mot-tam-hon-binh-than": {
    "status": "verified",
-   "lineCoverage": 0.745,
-   "tokenCoverage": 0.508,
+   "goodLines": 0.806,
+   "agreement": 0.976,
    "audioDuration": 295.613
+  },
+  "mot-thoi-khac-khac": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.667,
+   "audioDuration": 253.597
+  },
+  "mot-thoi-khac-khac-hoang-tu-quy-ost": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.909,
+   "audioDuration": 266.252
   },
   "mrt": {
    "status": "verified",
-   "lineCoverage": 0.977,
-   "tokenCoverage": 0.767,
+   "goodLines": 0.977,
+   "agreement": 0.988,
    "audioDuration": 331.175
   },
   "mua-dong-khong-lanh": {
    "status": "verified",
-   "lineCoverage": 0.97,
-   "tokenCoverage": 0.859,
+   "goodLines": 1.0,
+   "agreement": 0.781,
    "audioDuration": 298.597
   },
   "muon-ruou-to-tinh": {
    "status": "verified",
-   "lineCoverage": 0.87,
-   "tokenCoverage": 0.753,
+   "goodLines": 0.9,
+   "agreement": 0.989,
    "audioDuration": 205.485
   },
   "nam-anh-em-tren-mot-chiec-xe-tang": {
    "status": "verified",
-   "lineCoverage": 0.839,
-   "tokenCoverage": 0.613,
+   "goodLines": 0.839,
+   "agreement": 0.745,
    "audioDuration": 295.102
   },
   "nang-am-xa-dan": {
    "status": "partial",
-   "lineCoverage": 0.651,
-   "tokenCoverage": 0.545,
+   "goodLines": 0.736,
+   "agreement": 0.913,
    "audioDuration": 191.983
   },
   "nang-tho": {
    "status": "verified",
-   "lineCoverage": 0.904,
-   "tokenCoverage": 0.729,
-   "audioDuration": 254.476
+   "goodLines": 0.923,
+   "agreement": 0.896,
+   "audioDuration": 305.36
   },
   "nang-tho-troi-giau-troi-mang-di": {
    "status": "verified",
-   "lineCoverage": 0.769,
-   "tokenCoverage": 0.653,
+   "goodLines": 0.981,
+   "agreement": 0.975,
    "audioDuration": 268.388
   },
   "nang-tien-ca": {
    "status": "verified",
-   "lineCoverage": 0.826,
-   "tokenCoverage": 0.623,
+   "goodLines": 0.848,
+   "agreement": 0.895,
    "audioDuration": 254.763
   },
   "ngao-ngo": {
    "status": "verified",
-   "lineCoverage": 0.893,
-   "tokenCoverage": 0.72,
-   "audioDuration": 252.429
+   "goodLines": 0.959,
+   "agreement": 0.98,
+   "audioDuration": 335.761
   },
   "ngat-ngay-con-ga-tay": {
    "status": "verified",
-   "lineCoverage": 0.967,
-   "tokenCoverage": 0.817,
-   "audioDuration": 234.56
+   "goodLines": 0.911,
+   "agreement": 0.959,
+   "audioDuration": 254.76
+  },
+  "ngay-mai-em-di": {
+   "status": "verified",
+   "goodLines": 0.935,
+   "agreement": 0.86,
+   "audioDuration": 226.882
   },
   "ngoai-truyen": {
    "status": "verified",
-   "lineCoverage": 0.873,
-   "tokenCoverage": 0.72,
+   "goodLines": 0.855,
+   "agreement": 0.938,
    "audioDuration": 314.99
   },
   "ngoi-sao-hy-vong": {
    "status": "verified",
-   "lineCoverage": 0.979,
-   "tokenCoverage": 0.737,
-   "audioDuration": 263.659
+   "goodLines": 0.895,
+   "agreement": 0.927,
+   "audioDuration": 277.36
   },
   "nguoi-dau-tien": {
    "status": "verified",
-   "lineCoverage": 0.932,
-   "tokenCoverage": 0.809,
-   "audioDuration": 3739.922
+   "goodLines": 0.905,
+   "agreement": 1.0,
+   "audioDuration": 219.788
   },
   "nguoi-den-sau": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.896,
+   "goodLines": 1.0,
+   "agreement": 0.966,
    "audioDuration": 289.1
   },
   "nguoi-im-lang-gap-nguoi-hay-noi": {
    "status": "verified",
-   "lineCoverage": 0.99,
-   "tokenCoverage": 0.799,
+   "goodLines": 0.99,
+   "agreement": 0.989,
    "audioDuration": 255.176
   },
   "nguoi-la-oi": {
    "status": "verified",
-   "lineCoverage": 0.948,
-   "tokenCoverage": 0.745,
+   "goodLines": 0.948,
+   "agreement": 0.989,
    "audioDuration": 288.044
   },
   "nguoi-nhu-anh-xung-dang-co-don": {
    "status": "verified",
-   "lineCoverage": 0.931,
-   "tokenCoverage": 0.775,
-   "audioDuration": 336.643
+   "goodLines": 0.951,
+   "agreement": 0.989,
+   "audioDuration": 333.2
+  },
+  "nguoi-nhu-anh-xung-dang-co-don-vct-solo": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.981,
+   "audioDuration": 275.423
+  },
+  "nguoi-theo-gio-may": {
+   "status": "verified",
+   "goodLines": 0.899,
+   "agreement": 0.962,
+   "audioDuration": 239.189
   },
   "nguoi-tinh-cua-nang": {
    "status": "verified",
-   "lineCoverage": 0.787,
-   "tokenCoverage": 0.617,
+   "goodLines": 0.798,
+   "agreement": 0.943,
    "audioDuration": 329.41
   },
   "nguoi-tot-nhat-cho-em": {
    "status": "verified",
-   "lineCoverage": 0.912,
-   "tokenCoverage": 0.776,
+   "goodLines": 0.912,
+   "agreement": 0.981,
    "audioDuration": 264.417
   },
   "nguoi-tren-day": {
-   "status": "verified",
-   "lineCoverage": 0.722,
-   "tokenCoverage": 0.524,
-   "audioDuration": 471.04
+   "status": "partial",
+   "goodLines": 0.656,
+   "agreement": 0.92,
+   "audioDuration": 247.24
   },
   "nguoi-yeu-chua-sinh-ra": {
    "status": "verified",
-   "lineCoverage": 0.774,
-   "tokenCoverage": 0.521,
-   "audioDuration": 254.526
+   "goodLines": 0.858,
+   "agreement": 0.978,
+   "audioDuration": 266.32
+  },
+  "nhan-tam-lo-fi": {
+   "status": "verified",
+   "goodLines": 0.929,
+   "agreement": 0.833,
+   "audioDuration": 235.311
   },
   "nhin-ve-phia-anh": {
    "status": "verified",
-   "lineCoverage": 0.97,
-   "tokenCoverage": 0.766,
-   "audioDuration": 235.926
+   "goodLines": 0.985,
+   "agreement": 0.97,
+   "audioDuration": 247.525
+  },
+  "nho-nhung": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.925,
+   "audioDuration": 261.004
   },
   "nhu-co-bac-ho-trong-ngay-vui-dai-thang": {
    "status": "partial",
-   "lineCoverage": 0.614,
-   "tokenCoverage": 0.392,
+   "goodLines": 0.591,
+   "agreement": 0.926,
    "audioDuration": 191.762
   },
   "no-far-no-star": {
    "status": "verified",
-   "lineCoverage": 0.822,
-   "tokenCoverage": 0.646,
-   "audioDuration": 252.308
+   "goodLines": 0.864,
+   "agreement": 1.0,
+   "audioDuration": 339.406
   },
   "no-long-dong-y": {
    "status": "verified",
-   "lineCoverage": 0.935,
-   "tokenCoverage": 0.801,
-   "audioDuration": 289.96
+   "goodLines": 0.968,
+   "agreement": 0.96,
+   "audioDuration": 326.008
   },
   "noi-anh-nghe-duoc-khong": {
    "status": "verified",
-   "lineCoverage": 0.949,
-   "tokenCoverage": 0.814,
+   "goodLines": 1.0,
+   "agreement": 0.946,
    "audioDuration": 220.241
   },
   "noi-ay-con-tim-ve": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.864,
-   "audioDuration": 3806.912
+   "goodLines": 1.0,
+   "agreement": 0.792,
+   "audioDuration": 281.089
   },
   "noi-dau-giua-hoa-binh": {
    "status": "verified",
-   "lineCoverage": 0.967,
-   "tokenCoverage": 0.777,
-   "audioDuration": 319.054
+   "goodLines": 0.883,
+   "agreement": 0.727,
+   "audioDuration": 453.3
   },
   "noi-dau-ngay-dai": {
    "status": "verified",
-   "lineCoverage": 0.969,
-   "tokenCoverage": 0.815,
-   "audioDuration": 258.592
+   "goodLines": 0.922,
+   "agreement": 0.92,
+   "audioDuration": 358.69
   },
   "noi-nay-co-anh": {
    "status": "verified",
-   "lineCoverage": 0.747,
-   "tokenCoverage": 0.503,
+   "goodLines": 0.791,
+   "agreement": 0.941,
    "audioDuration": 278.245
   },
   "nuoc-mat-ca-sau": {
    "status": "verified",
-   "lineCoverage": 0.986,
-   "tokenCoverage": 0.876,
+   "goodLines": 0.986,
+   "agreement": 0.972,
    "audioDuration": 212.091
   },
   "nuoc-mat-dau-the-roi-duoc": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.659,
+   "goodLines": 1.0,
+   "agreement": 0.982,
    "audioDuration": 213.357
   },
   "o-day-ai-cung-thuong-con": {
    "status": "verified",
-   "lineCoverage": 0.84,
-   "tokenCoverage": 0.736,
-   "audioDuration": 294.766
+   "goodLines": 0.973,
+   "agreement": 0.902,
+   "audioDuration": 309.522
   },
   "o-nha-mot-minh": {
-   "status": "partial",
-   "lineCoverage": 0.674,
-   "tokenCoverage": 0.485,
+   "status": "verified",
+   "goodLines": 0.783,
+   "agreement": 0.968,
    "audioDuration": 197.73
   },
   "phia-sau-mot-co-gai": {
    "status": "verified",
-   "lineCoverage": 0.941,
-   "tokenCoverage": 0.849,
+   "goodLines": 0.971,
+   "agreement": 0.906,
    "audioDuration": 329.793
   },
   "qua-chin-qua": {
@@ -1468,560 +1576,584 @@
   },
   "qua-khu-chi-nen-la-qua-khu": {
    "status": "verified",
-   "lineCoverage": 0.976,
-   "tokenCoverage": 0.69,
+   "goodLines": 0.833,
+   "agreement": 0.732,
    "audioDuration": 302.016
   },
   "regret": {
    "status": "unsynced",
-   "lineCoverage": 0.021,
-   "tokenCoverage": 0.085,
+   "goodLines": 0.0,
+   "agreement": 0.0,
    "audioDuration": 282.261
   },
   "roi-em-se-gap-mot-chang-trai-khac": {
    "status": "verified",
-   "lineCoverage": 0.935,
-   "tokenCoverage": 0.723,
+   "goodLines": 1.0,
+   "agreement": 0.93,
    "audioDuration": 333.764
   },
   "roi-toi-luon": {
    "status": "verified",
-   "lineCoverage": 0.816,
-   "tokenCoverage": 0.522,
+   "goodLines": 0.882,
+   "agreement": 0.952,
    "audioDuration": 242.811
   },
   "roi-tu-do": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.83,
-   "audioDuration": 204.405
+   "goodLines": 0.984,
+   "agreement": 0.968,
+   "audioDuration": 282.564
   },
   "run-to-you": {
-   "status": "verified",
-   "lineCoverage": 0.776,
-   "tokenCoverage": 0.506,
-   "audioDuration": 316.604
+   "status": "partial",
+   "goodLines": 0.618,
+   "agreement": 0.894,
+   "audioDuration": 311.72
   },
   "sai-gon-dau-long-qua": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.832,
+   "goodLines": 0.986,
+   "agreement": 0.959,
    "audioDuration": 308.689
   },
   "sao-anh-chua-ve-nha": {
    "status": "verified",
-   "lineCoverage": 0.75,
-   "tokenCoverage": 0.601,
+   "goodLines": 0.883,
+   "agreement": 0.889,
    "audioDuration": 276.213
   },
   "sao-anh-chua-ve-nha-remastered": {
    "status": "verified",
-   "lineCoverage": 0.943,
-   "tokenCoverage": 0.766,
+   "goodLines": 0.957,
+   "agreement": 0.985,
    "audioDuration": 276.213
   },
   "sau-dem-nay": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.843,
+   "goodLines": 1.0,
+   "agreement": 0.986,
    "audioDuration": 242.962
   },
   "sau-lung-anh-co-ai-kia": {
    "status": "verified",
-   "lineCoverage": 0.873,
-   "tokenCoverage": 0.673,
+   "goodLines": 0.968,
+   "agreement": 1.0,
    "audioDuration": 313.11
   },
   "sau-tat-ca": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.852,
-   "audioDuration": 234.603
+   "goodLines": 1.0,
+   "agreement": 0.848,
+   "audioDuration": 287.591
   },
   "sau-tim-thiep-hong": {
    "status": "verified",
-   "lineCoverage": 0.918,
-   "tokenCoverage": 0.819,
-   "audioDuration": 3845.422
+   "goodLines": 1.0,
+   "agreement": 0.926,
+   "audioDuration": 290.691
   },
   "say-hi-never-say-goodbye": {
-   "status": "partial",
-   "lineCoverage": 0.718,
-   "tokenCoverage": 0.565,
+   "status": "verified",
+   "goodLines": 0.859,
+   "agreement": 0.922,
    "audioDuration": 293.802
   },
   "secret": {
    "status": "verified",
-   "lineCoverage": 0.911,
-   "tokenCoverage": 0.788,
+   "goodLines": 0.967,
+   "agreement": 0.951,
    "audioDuration": 305.029
   },
   "see-tinh": {
    "status": "verified",
-   "lineCoverage": 0.823,
-   "tokenCoverage": 0.707,
-   "audioDuration": 185.003
+   "goodLines": 0.952,
+   "agreement": 0.956,
+   "audioDuration": 236.53
   },
   "shay-nanggg": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.842,
+   "goodLines": 1.0,
+   "agreement": 1.0,
    "audioDuration": 208.585
   },
   "so-dam": {
    "status": "verified",
-   "lineCoverage": 0.861,
-   "tokenCoverage": 0.544,
+   "goodLines": 0.759,
+   "agreement": 0.824,
    "audioDuration": 304.971
   },
   "so-good": {
-   "status": "partial",
-   "lineCoverage": 0.703,
-   "tokenCoverage": 0.561,
-   "audioDuration": 262.656
+   "status": "verified",
+   "goodLines": 0.762,
+   "agreement": 0.973,
+   "audioDuration": 323.56
   },
   "som-muon-thi": {
    "status": "verified",
-   "lineCoverage": 0.764,
-   "tokenCoverage": 0.554,
-   "audioDuration": 340.521
+   "goodLines": 0.804,
+   "agreement": 0.983,
+   "audioDuration": 353.768
   },
   "someone-like-you": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.818,
-   "audioDuration": 284.92
+   "goodLines": 0.814,
+   "agreement": 0.721,
+   "audioDuration": 284.921
   },
   "song-vo-vo-bo": {
    "status": "verified",
-   "lineCoverage": 0.893,
-   "tokenCoverage": 0.718,
+   "goodLines": 0.947,
+   "agreement": 0.925,
    "audioDuration": 348.288
   },
   "suy-nghi-trong-anh": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.919,
-   "audioDuration": 259.297
+   "goodLines": 1.0,
+   "agreement": 0.955,
+   "audioDuration": 257.022
   },
   "suyt-nua-thi-chuyen-di-cua-thanh-xuan-ost": {
    "status": "verified",
-   "lineCoverage": 0.938,
-   "tokenCoverage": 0.698,
+   "goodLines": 0.969,
+   "agreement": 0.9,
    "audioDuration": 286.0
   },
   "ta-da-vat-va-roi-ma": {
    "status": "verified",
-   "lineCoverage": 0.827,
-   "tokenCoverage": 0.757,
+   "goodLines": 0.942,
+   "agreement": 0.93,
    "audioDuration": 273.009
   },
   "tadida": {
-   "status": "partial",
-   "lineCoverage": 0.496,
-   "tokenCoverage": 0.308,
+   "status": "unsynced",
+   "goodLines": 0.487,
+   "agreement": 0.754,
    "audioDuration": 272.0
   },
   "tan-cung-noi-nho": {
    "status": "verified",
-   "lineCoverage": 0.75,
-   "tokenCoverage": 0.609,
-   "audioDuration": 291.41
+   "goodLines": 0.75,
+   "agreement": 0.778,
+   "audioDuration": 291.411
+  },
+  "tham-vong": {
+   "status": "verified",
+   "goodLines": 0.96,
+   "agreement": 1.0,
+   "audioDuration": 180.032
   },
   "thao-tung-tam-ly": {
    "status": "verified",
-   "lineCoverage": 0.924,
-   "tokenCoverage": 0.687,
+   "goodLines": 0.911,
+   "agreement": 0.959,
    "audioDuration": 316.604
   },
   "that-tuyet-voi-khi-o-ben-em-that-tuyet-voi-khi-o-ben-em-ost": {
    "status": "verified",
-   "lineCoverage": 0.906,
-   "tokenCoverage": 0.75,
+   "goodLines": 0.925,
+   "agreement": 0.854,
    "audioDuration": 314.923
   },
   "thay-moi-co-gai-yeu-anh": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.797,
+   "goodLines": 0.974,
+   "agreement": 0.921,
    "audioDuration": 216.2
   },
   "thay-toi-yeu-co-ay": {
    "status": "verified",
-   "lineCoverage": 0.939,
-   "tokenCoverage": 0.758,
+   "goodLines": 1.0,
+   "agreement": 0.935,
    "audioDuration": 328.934
   },
   "the-gioi-cua-anh": {
    "status": "verified",
-   "lineCoverage": 0.899,
-   "tokenCoverage": 0.708,
+   "goodLines": 0.978,
+   "agreement": 0.975,
    "audioDuration": 284.32
   },
   "the-real-aura": {
    "status": "partial",
-   "lineCoverage": 0.621,
-   "tokenCoverage": 0.412,
+   "goodLines": 0.621,
+   "agreement": 0.909,
    "audioDuration": 389.004
   },
   "the-spectre": {
    "status": "verified",
-   "lineCoverage": 0.969,
-   "tokenCoverage": 0.857,
+   "goodLines": 0.906,
+   "agreement": 0.871,
    "audioDuration": 206.251
   },
   "thi-si": {
    "status": "verified",
-   "lineCoverage": 0.931,
-   "tokenCoverage": 0.742,
+   "goodLines": 0.977,
+   "agreement": 0.938,
    "audioDuration": 288.0
   },
   "thieu-than": {
    "status": "verified",
-   "lineCoverage": 0.755,
-   "tokenCoverage": 0.587,
+   "goodLines": 0.891,
+   "agreement": 1.0,
    "audioDuration": 241.592
   },
   "tho-er": {
    "status": "verified",
-   "lineCoverage": 0.815,
-   "tokenCoverage": 0.675,
+   "goodLines": 0.852,
+   "agreement": 0.955,
    "audioDuration": 186.005
   },
   "thoat-ra-khoi-em": {
    "status": "verified",
-   "lineCoverage": 0.964,
-   "tokenCoverage": 0.755,
-   "audioDuration": 279.68
+   "goodLines": 0.973,
+   "agreement": 0.99,
+   "audioDuration": 292.13
   },
   "thu-cuoi": {
    "status": "verified",
-   "lineCoverage": 0.919,
-   "tokenCoverage": 0.778,
+   "goodLines": 0.965,
+   "agreement": 0.981,
    "audioDuration": 301.058
   },
   "thuc": {
    "status": "verified",
-   "lineCoverage": 0.953,
-   "tokenCoverage": 0.803,
-   "audioDuration": 339.697
+   "goodLines": 0.953,
+   "agreement": 0.959,
+   "audioDuration": 355.242
+  },
+  "thuc-vct-solo": {
+   "status": "verified",
+   "goodLines": 0.977,
+   "agreement": 0.949,
+   "audioDuration": 345.014
   },
   "thuong": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.82,
+   "goodLines": 1.0,
+   "agreement": 0.958,
    "audioDuration": 217.211
   },
   "thuong-em": {
    "status": "unsynced",
-   "lineCoverage": 0.378,
-   "tokenCoverage": 0.156,
+   "goodLines": 0.133,
+   "agreement": 0.0,
    "audioDuration": 327.854
   },
   "thuy-trieu": {
    "status": "verified",
-   "lineCoverage": 0.981,
-   "tokenCoverage": 0.729,
+   "goodLines": 1.0,
+   "agreement": 1.0,
    "audioDuration": 186.131
   },
   "tiec-vui-co-ban-hien": {
    "status": "verified",
-   "lineCoverage": 0.985,
-   "tokenCoverage": 0.823,
-   "audioDuration": 221.843
+   "goodLines": 1.0,
+   "agreement": 0.985,
+   "audioDuration": 221.844
   },
   "tieng-ru-then-original-soundtrack-from-phi-phong-quy-mau-rung-thieng": {
    "status": "verified",
-   "lineCoverage": 0.778,
-   "tokenCoverage": 0.64,
-   "audioDuration": 215.411
+   "goodLines": 0.75,
+   "agreement": 0.929,
+   "audioDuration": 215.412
   },
   "tim-em": {
    "status": "verified",
-   "lineCoverage": 0.931,
-   "tokenCoverage": 0.678,
+   "goodLines": 0.943,
+   "agreement": 0.988,
    "audioDuration": 272.091
   },
   "tim-lai-bau-troi": {
    "status": "verified",
-   "lineCoverage": 0.92,
-   "tokenCoverage": 0.752,
+   "goodLines": 0.987,
+   "agreement": 0.986,
    "audioDuration": 328.771
   },
   "tin-hieu-yeu": {
-   "status": "verified",
-   "lineCoverage": 0.945,
-   "tokenCoverage": 0.747,
-   "audioDuration": 3726.016
+   "status": "partial",
+   "goodLines": 0.644,
+   "agreement": 0.939,
+   "audioDuration": 268.527
   },
   "tinh-ban-dieu-ky": {
    "status": "verified",
-   "lineCoverage": 0.762,
-   "tokenCoverage": 0.594,
+   "goodLines": 0.867,
+   "agreement": 0.988,
    "audioDuration": 192.203
   },
   "tinh-cuoi-cung": {
-   "status": "partial",
-   "lineCoverage": 0.648,
-   "tokenCoverage": 0.436,
+   "status": "verified",
+   "goodLines": 0.846,
+   "agreement": 0.864,
    "audioDuration": 315.083
   },
   "tinh-dau-qua-chen": {
    "status": "verified",
-   "lineCoverage": 0.881,
-   "tokenCoverage": 0.67,
+   "goodLines": 0.921,
+   "agreement": 0.978,
    "audioDuration": 370.858
   },
   "tinh-yeu-mau-nang": {
    "status": "verified",
-   "lineCoverage": 0.896,
-   "tokenCoverage": 0.738,
+   "goodLines": 0.939,
+   "agreement": 0.932,
    "audioDuration": 308.477
+  },
+  "tinh-yeu-rewind": {
+   "status": "verified",
+   "goodLines": 0.917,
+   "agreement": 1.0,
+   "audioDuration": 224.449
   },
   "to-quoc-goi-ten-minh": {
    "status": "verified",
-   "lineCoverage": 0.981,
-   "tokenCoverage": 0.857,
+   "goodLines": 0.981,
+   "agreement": 0.849,
    "audioDuration": 365.563
   },
   "to-your-ex": {
    "status": "verified",
-   "lineCoverage": 0.744,
-   "tokenCoverage": 0.695,
+   "goodLines": 0.756,
+   "agreement": 0.948,
    "audioDuration": 296.937
   },
   "together-we-shine": {
    "status": "verified",
-   "lineCoverage": 0.837,
-   "tokenCoverage": 0.605,
-   "audioDuration": 316.518
+   "goodLines": 0.804,
+   "agreement": 0.972,
+   "audioDuration": 386.283
   },
   "toi-va-em": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.811,
+   "goodLines": 1.0,
+   "agreement": 0.625,
    "audioDuration": 258.837
   },
   "toi-yeu-viet-nam": {
    "status": "unsynced",
-   "lineCoverage": 0.123,
-   "tokenCoverage": 0.088,
+   "goodLines": 0.077,
+   "agreement": 0.0,
    "audioDuration": 230.574
   },
   "tran-bo-nho": {
    "status": "partial",
-   "lineCoverage": 0.588,
-   "tokenCoverage": 0.416,
+   "goodLines": 0.725,
+   "agreement": 0.9,
    "audioDuration": 208.689
   },
   "trap-boy": {
    "status": "verified",
-   "lineCoverage": 0.851,
-   "tokenCoverage": 0.499,
+   "goodLines": 0.782,
+   "agreement": 0.905,
    "audioDuration": 208.538
   },
   "trinh": {
    "status": "verified",
-   "lineCoverage": 0.866,
-   "tokenCoverage": 0.711,
+   "goodLines": 0.941,
+   "agreement": 0.983,
    "audioDuration": 277.049
   },
   "tro-thanh-nguoi-em-muon": {
    "status": "verified",
-   "lineCoverage": 0.918,
-   "tokenCoverage": 0.757,
+   "goodLines": 0.959,
+   "agreement": 0.97,
    "audioDuration": 282.529
   },
   "troi-giau-troi-mang-di": {
    "status": "verified",
-   "lineCoverage": 0.945,
-   "tokenCoverage": 0.752,
+   "goodLines": 0.964,
+   "agreement": 0.942,
    "audioDuration": 307.432
   },
   "troi-sao": {
-   "status": "partial",
-   "lineCoverage": 0.556,
-   "tokenCoverage": 0.47,
+   "status": "verified",
+   "goodLines": 0.794,
+   "agreement": 0.914,
    "audioDuration": 429.801
   },
   "truc-giac": {
    "status": "verified",
-   "lineCoverage": 0.87,
-   "tokenCoverage": 0.629,
-   "audioDuration": 331.84
+   "goodLines": 0.852,
+   "agreement": 0.957,
+   "audioDuration": 360.769
   },
   "truong-son-dong-truong-son-tay": {
    "status": "verified",
-   "lineCoverage": 0.88,
-   "tokenCoverage": 0.746,
+   "goodLines": 0.976,
+   "agreement": 0.986,
    "audioDuration": 290.052
   },
   "tu-thich-thich-thanh-thuong-thuong": {
-   "status": "partial",
-   "lineCoverage": 0.628,
-   "tokenCoverage": 0.546,
+   "status": "verified",
+   "goodLines": 0.86,
+   "agreement": 0.815,
    "audioDuration": 201.34
   },
   "tung": {
-   "status": "unsynced",
-   "lineCoverage": 0.121,
-   "tokenCoverage": 0.099,
-   "audioDuration": 265.973
+   "status": "verified",
+   "goodLines": 0.824,
+   "agreement": 0.854,
+   "audioDuration": 327.448
   },
   "tup-leu-ly-tuong": {
    "status": "partial",
-   "lineCoverage": 0.615,
-   "tokenCoverage": 0.496,
+   "goodLines": 0.615,
+   "agreement": 0.78,
    "audioDuration": 215.644
   },
   "u-thi-chia-tay": {
    "status": "verified",
-   "lineCoverage": 0.785,
-   "tokenCoverage": 0.6,
+   "goodLines": 0.862,
+   "agreement": 0.961,
    "audioDuration": 276.492
   },
   "ung-qua-chung": {
    "status": "partial",
-   "lineCoverage": 0.5,
-   "tokenCoverage": 0.575,
+   "goodLines": 0.562,
+   "agreement": 1.0,
    "audioDuration": 79.97
   },
   "van": {
    "status": "verified",
-   "lineCoverage": 0.738,
-   "tokenCoverage": 0.633,
+   "goodLines": 0.787,
+   "agreement": 1.0,
    "audioDuration": 260.005
   },
   "van-ly-doc-hanh": {
    "status": "verified",
-   "lineCoverage": 0.871,
-   "tokenCoverage": 0.64,
-   "audioDuration": 254.851
+   "goodLines": 0.943,
+   "agreement": 0.968,
+   "audioDuration": 271.012
   },
   "ve-dau-mai-toc-nguoi-thuong": {
    "status": "verified",
-   "lineCoverage": 0.981,
-   "tokenCoverage": 0.862,
-   "audioDuration": 279.464
+   "goodLines": 0.981,
+   "agreement": 0.958,
+   "audioDuration": 277.525
   },
   "vi-me-anh-bat-chia-tay": {
    "status": "verified",
-   "lineCoverage": 0.796,
-   "tokenCoverage": 0.731,
+   "goodLines": 0.867,
+   "agreement": 0.974,
    "audioDuration": 269.769
   },
   "vi-yeu-cu-dam-dau": {
    "status": "verified",
-   "lineCoverage": 0.786,
-   "tokenCoverage": 0.564,
+   "goodLines": 0.786,
+   "agreement": 0.945,
    "audioDuration": 241.534
   },
   "viet-nam-trong-toi-la": {
    "status": "verified",
-   "lineCoverage": 0.927,
-   "tokenCoverage": 0.772,
+   "goodLines": 0.964,
+   "agreement": 0.961,
    "audioDuration": 258.635
   },
   "viet-tiep-cau-chuyen-hoa-binh": {
    "status": "verified",
-   "lineCoverage": 0.952,
-   "tokenCoverage": 0.809,
+   "goodLines": 0.984,
+   "agreement": 0.847,
    "audioDuration": 521.509
   },
   "vo-so-lan-tinh-co": {
-   "status": "partial",
-   "lineCoverage": 0.636,
-   "tokenCoverage": 0.5,
+   "status": "verified",
+   "goodLines": 0.818,
+   "agreement": 0.952,
    "audioDuration": 253.6
   },
   "vo-tay": {
    "status": "verified",
-   "lineCoverage": 0.737,
-   "tokenCoverage": 0.644,
-   "audioDuration": 293.13
+   "goodLines": 0.873,
+   "agreement": 0.949,
+   "audioDuration": 319.611
   },
   "vu-dieu-cong-chieng": {
    "status": "verified",
-   "lineCoverage": 0.919,
-   "tokenCoverage": 0.581,
+   "goodLines": 0.784,
+   "agreement": 0.824,
    "audioDuration": 354.371
   },
   "waiting-for-you": {
    "status": "verified",
-   "lineCoverage": 0.795,
-   "tokenCoverage": 0.632,
-   "audioDuration": 268.481
+   "goodLines": 0.784,
+   "agreement": 0.985,
+   "audioDuration": 265.207
   },
   "walk": {
    "status": "unsynced",
-   "lineCoverage": 0.065,
-   "tokenCoverage": 0.086,
+   "goodLines": 0.033,
+   "agreement": 0.0,
    "audioDuration": 252.139
   },
   "walk-on-da-street": {
    "status": "verified",
-   "lineCoverage": 0.877,
-   "tokenCoverage": 0.63,
+   "goodLines": 0.84,
+   "agreement": 0.873,
    "audioDuration": 218.21
   },
   "who-i-am": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.752,
+   "goodLines": 0.881,
+   "agreement": 0.833,
    "audioDuration": 211.371
+  },
+  "xin-dung-lang-im": {
+   "status": "verified",
+   "goodLines": 0.97,
+   "agreement": 0.906,
+   "audioDuration": 268.376
   },
   "xin-dung-roi-xa-anh": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.951,
+   "goodLines": 1.0,
+   "agreement": 0.824,
    "audioDuration": 266.762
   },
   "xoay-vong": {
    "status": "verified",
-   "lineCoverage": 0.887,
-   "tokenCoverage": 0.633,
-   "audioDuration": 205.76
+   "goodLines": 0.9,
+   "agreement": 0.972,
+   "audioDuration": 221.565
   },
   "xoay-vong-prod-by-41": {
    "status": "verified",
-   "lineCoverage": 0.87,
-   "tokenCoverage": 0.683,
+   "goodLines": 0.778,
+   "agreement": 0.787,
    "audioDuration": 215.979
   },
   "xuan-ha-thu-dong-roi-lai-xuan": {
    "status": "verified",
-   "lineCoverage": 0.935,
-   "tokenCoverage": 0.811,
+   "goodLines": 1.0,
+   "agreement": 0.907,
    "audioDuration": 294.162
   },
   "yeu-em-hon-moi-ngay": {
-   "status": "partial",
-   "lineCoverage": 0.696,
-   "tokenCoverage": 0.436,
+   "status": "verified",
+   "goodLines": 0.935,
+   "agreement": 0.844,
    "audioDuration": 298.075
   },
   "yeu-la-tha-thu": {
    "status": "verified",
-   "lineCoverage": 0.887,
-   "tokenCoverage": 0.741,
+   "goodLines": 0.93,
+   "agreement": 0.794,
    "audioDuration": 337.514
   },
   "yeu-mot-nguoi-vo-tam": {
    "status": "verified",
-   "lineCoverage": 0.963,
-   "tokenCoverage": 0.838,
+   "goodLines": 0.963,
+   "agreement": 0.923,
    "audioDuration": 327.146
   },
   "yeu-yeu-yeu-thuong-thuong-thuong": {
    "status": "verified",
-   "lineCoverage": 1.0,
-   "tokenCoverage": 0.84,
+   "goodLines": 1.0,
+   "agreement": 0.985,
    "audioDuration": 249.649
   },
   "you-had-me-at-hello": {
    "status": "unsynced",
-   "lineCoverage": 0.064,
-   "tokenCoverage": 0.062,
+   "goodLines": 0.064,
+   "agreement": 0.0,
    "audioDuration": 196.949
   }
  }
