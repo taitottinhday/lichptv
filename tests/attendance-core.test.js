@@ -17,7 +17,7 @@ import { ALARM_TONES, buildFallbackCalendar, readSavedTone } from '../attendance
 
 const DAY = '2026-12-14'; // Thứ Hai
 const at = (hh, mm, ss = 0, day = DAY) => slotStartMs(day, 'checkin') - (7 * 3600 + 30 * 60) * 1000 + ((hh * 60 + mm) * 60 + ss) * 1000;
-const settings = normalizeAttendanceSettings({}, 'vy');
+const settings = normalizeAttendanceSettings({ urgent: false }, 'vy'); // nhịp 2 phút
 
 test('mốc 07:30 và 16:30 theo giờ Việt Nam nằm đúng ở 00:30Z và 09:30Z', () => {
   assert.equal(new Date(slotStartMs(DAY, 'checkin')).toISOString(), '2026-12-14T00:30:00.000Z');

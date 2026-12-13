@@ -1,0 +1,40 @@
+/* Chấm điểm karaoke: thanh điểm lúc hát và màn công bố. */
+.kr-hud { position: absolute; z-index: 3; top: 8px; right: 14px; left: 14px; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+.kr-hud[hidden] { display: none; }
+.kr-hud-score { display: flex; width: min(420px, 100%); align-items: center; gap: 10px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; background: rgba(20, 10, 40, .55); }
+.kr-hud-score b { min-width: 34px; color: #ffe27a; font-size: 22px; font-variant-numeric: tabular-nums; }
+.kr-hud-score span { flex: 1; height: 10px; overflow: hidden; border-radius: 10px; background: rgba(255, 255, 255, .15); }
+.kr-hud-score i { display: block; width: 0; height: 100%; border-radius: 10px; background: linear-gradient(90deg, #7ee0c2, #ffd23f, #ff5fa2); transition: width .5s; }
+.kr-hud p { margin: 0; color: #fff; font-size: 22px; font-weight: 900; text-shadow: 0 3px 16px rgba(255, 95, 162, .9); }
+.kr-hud p.is-pop { animation: ks-pop .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ks-pop { from { opacity: 0; transform: scale(.4) rotate(-8deg); } }
+
+.ks-backdrop { position: fixed; z-index: 160; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); background: rgba(30, 12, 48, .82); }
+.ks-backdrop[hidden] { display: none; }
+.ks-backdrop canvas { position: fixed; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ks-card { position: relative; width: min(380px, 100%); padding: 22px 20px 18px; border: 4px solid #fff; border-radius: 34px; background: linear-gradient(165deg, #fff0f7, #efe8ff 60%, #e4f3ff); color: #4a1f3d; text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); animation: ks-pop .45s cubic-bezier(.3, 1.5, .5, 1); }
+.ks-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: #a4487c; font-size: 22px; }
+.ks-kicker { font-size: 11px; font-weight: 900; letter-spacing: .12em; color: #c23c80; }
+.ks-song { margin: 4px 0 8px; font-weight: 700; }
+.ks-ring { display: grid; width: 150px; height: 150px; margin: 0 auto; place-content: center; border-radius: 50%; background: radial-gradient(circle, #fff 58%, transparent 59%), conic-gradient(#ff5fa2, #ffd23f, #7ee0c2, #8ac6ff, #9d7bff, #ff5fa2); }
+.ks-ring strong { font-size: 62px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ks-ring span { font-size: 12px; font-weight: 800; color: #96647f; }
+.ks-stars { display: flex; justify-content: center; gap: 4px; margin: 10px 0 2px; font-size: 30px; }
+.ks-stars i { color: #e4d3e0; font-style: normal; }
+.ks-card.is-revealed .ks-stars i.is-on { color: #ffc22e; animation: ks-pop .5s cubic-bezier(.3, 1.8, .5, 1) both; animation-delay: calc(var(--i) * .12s); }
+.ks-card h3 { margin: 4px 0; font-size: 22px; }
+.ks-comment { margin: 0 0 10px; color: #7d5573; font-size: 13px; }
+.ks-parts { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 12px; font-weight: 700; }
+.ks-parts li { display: grid; grid-template-columns: 96px 1fr 28px; align-items: center; gap: 8px; text-align: left; }
+.ks-parts b { height: 9px; overflow: hidden; border-radius: 9px; background: rgba(150, 70, 120, .16); }
+.ks-parts b i { display: block; width: 0; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #9d7bff, #ff5fa2); transition: width .8s ease .2s; }
+.ks-card.is-revealed .ks-parts b i { width: var(--w); }
+.ks-parts em { font-style: normal; text-align: right; }
+.ks-card:not(.is-revealed) :is(h3, .ks-comment, .ks-extra, .ks-record, .ks-parts em) { visibility: hidden; }
+.ks-extra { margin: 10px 0 2px; font-size: 12px; color: #96647f; }
+.ks-record { margin: 0 0 12px; font-size: 13px; font-weight: 800; color: #b9770e; }
+.ks-actions { display: flex; gap: 8px; }
+.ks-actions button { min-height: 46px; border-radius: 999px; font-weight: 800; }
+.ks-quiet { padding: 0 16px; border: 1px solid #f3cfe2; background: #fff; color: #8b4a70; }
+.ks-done { flex: 1; border: 0; background: linear-gradient(135deg, #ff5fa2, #9d7bff); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .ks-card, .ks-card * { animation: none !important; transition: none !important; } }

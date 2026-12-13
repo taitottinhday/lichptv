@@ -4,7 +4,8 @@
  */
 import { audioDurationMatches, normalizeLyricText, validateSyncPayload } from './lyric-sync.js';
 import { OFFSET_STEP_SECONDS, clampOffset, lineTokens, nextInLine, offsetLabel, stageAt, wordFill, wordTimes } from './karaoke-stage.js';
-import { karaokeJudgeCommentary, karaokeJudgeStats, karaokePitchFromBuffer } from './karaoke-judge.js';
+import { MIN_LINE_SAMPLES, karaokePitchFromBuffer, lineGrade, lineScore, summarizePerformance, voiceThreshold } from './karaoke-judge.js';
+import { showScore } from './karaoke-score.js';
 
 const NEXT_SONG_DELAY_MS = 2500;
 const JUDGE_LIMIT_SECONDS = 480;
@@ -67,6 +68,8 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   let wakeLock = null;
   let judge = null;
   let judgeRequest = 0;
+  let autoJudge = false; // đã bật chấm điểm thì bài sau tự chấm tiếp
+  let judgeContext = null; // tạo từ lần chạm đầu, dùng lại để iPhone không chặn
   let dragging = false;
   let opener = null;
   let historyEntry = false;
@@ -402,7 +405,8 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   function releaseJudge(session) {
     cancelAnimationFrame(session.frameId);
     session.stream.getTracks().forEach((track) => track.stop());
-    session.context.close().catch(() => {});
+    session.source.disconnect();
+    $('krHud').hidden = true;
   }
 
   function discardJudge() {
@@ -419,16 +423,62 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     judge = null;
     releaseJudge(session);
     renderJudgeButton();
-    if (session.samples < 10) {
-      setStatus('Hát thêm vài giây nữa ban giám khảo mới chấm được nha.');
+    const result = summarizePerformance([...session.lines.values()]);
+    if (!result) {
+      setStatus('Hát thêm vài câu nữa ban giám khảo mới chấm được nha.');
       return false;
     }
-    const stats = karaokeJudgeStats(session);
-    $('karaokeFinalScore').textContent = String(stats.total);
-    $('karaokeScoreComment').textContent = karaokeJudgeCommentary(stats.total);
-    $('karaokeScorePopup').hidden = false;
-    $('doneKaraokeScorePopup').focus();
+    showScore($('karaokeScorePopup'), result, { songId: current.song.songId, title: current.song.title, context: session.context });
+    $('doneKaraokeScorePopup').focus({ preventScroll: true });
     return true;
+  }
+
+  /** Khen chê ngay khi vừa hết một câu, cộng dồn lên thanh điểm. */
+  function praise(session, line) {
+    const score = lineScore(line);
+    const grade = lineGrade(score);
+    session.combo = grade.good ? session.combo + 1 : 0;
+    const summary = summarizePerformance([...session.lines.values()].filter((item) => item.graded));
+    $('krHudScore').textContent = String(summary?.total || 0);
+    $('krMeter').style.width = `${summary?.total || 0}%`;
+    const node = $('krPraise');
+    node.textContent = session.combo >= 3 ? `${grade.label} ×${session.combo}` : grade.label;
+    node.classList.remove('is-pop');
+    void node.offsetWidth;
+    node.classList.add('is-pop');
+  }
+
+  function listen(session) {
+    const { analyser, buffer, context } = session;
+    analyser.getFloatTimeDomainData(buffer);
+    let sum = 0;
+    for (let index = 0; index < buffer.length; index += 1) sum += buffer[index] * buffer[index];
+    const rms = Math.sqrt(sum / buffer.length);
+    const time = audio.currentTime - offset;
+    const at = current.lines.findIndex((item) => time >= item.start && time <= item.end);
+    // Câu vừa trôi qua thì chấm luôn.
+    session.lines.forEach((line, index) => {
+      if (line.graded || index === at || time < current.lines[index].end || line.total < MIN_LINE_SAMPLES) return;
+      line.graded = true;
+      praise(session, line);
+    });
+    if (at < 0) {
+      // Chỉ lấy tiếng ồn nền ở chỗ cách xa câu hát, để giọng ngân không bị tính là ồn.
+      if (!current.lines.some((item) => time > item.start - 1.5 && time < item.end + 1.5)) {
+        session.quiet.push(rms);
+        if (session.quiet.length > 80) session.quiet.shift();
+      }
+      return;
+    }
+    if (!session.lines.has(at)) session.lines.set(at, { total: 0, active: 0, rms: 0, pitches: [], graded: false });
+    const line = session.lines.get(at);
+    line.total += 1;
+    if (rms >= voiceThreshold(session.quiet)) {
+      line.active += 1;
+      line.rms += rms;
+      const pitch = karaokePitchFromBuffer(buffer, context.sampleRate);
+      if (pitch) line.pitches.push(pitch);
+    }
   }
 
   async function startJudge() {
@@ -441,46 +491,39 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     $('krJudge').disabled = true;
     setStatus('Đang bật mic…');
     let stream;
-    let context;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      judgeContext ||= new AudioContextClass();
+      judgeContext.resume().catch(() => {});
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       if (id !== judgeRequest || !isOpen()) { stream.getTracks().forEach((track) => track.stop()); return; }
-      context = new AudioContextClass();
-      await context.resume();
-      const analyser = context.createAnalyser();
+      const analyser = judgeContext.createAnalyser();
       analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0.2;
-      context.createMediaStreamSource(stream).connect(analyser);
+      const source = judgeContext.createMediaStreamSource(stream);
+      source.connect(analyser);
       const session = judge = {
-        stream, context, analyser, buffer: new Float32Array(analyser.fftSize),
-        samples: 0, activeSamples: 0, activeRms: 0, pitches: [], frameId: 0, lastSampleAt: 0
+        stream, source, context: judgeContext, analyser, buffer: new Float32Array(analyser.fftSize),
+        lines: new Map(), quiet: [], combo: 0, frameId: 0, lastSampleAt: 0
       };
+      autoJudge = true;
+      $('krHud').hidden = false;
+      $('krHudScore').textContent = '0';
+      $('krMeter').style.width = '0%';
+      $('krPraise').textContent = 'Hát thôi nào 🎤';
       const sample = (now) => {
         if (judge !== session) return;
         // Chỉ tính lúc nhạc đang chạy: tạm dừng không bị trừ điểm.
-        if (now - session.lastSampleAt >= 120 && !audio.paused) {
+        if (now - session.lastSampleAt >= 120 && !audio.paused && current?.ready) {
           session.lastSampleAt = now;
-          analyser.getFloatTimeDomainData(session.buffer);
-          let sum = 0;
-          for (let index = 0; index < session.buffer.length; index += 1) sum += session.buffer[index] * session.buffer[index];
-          const rms = Math.sqrt(sum / session.buffer.length);
-          session.samples += 1;
-          if (rms >= 0.009) {
-            session.activeSamples += 1;
-            session.activeRms += rms;
-            const pitch = karaokePitchFromBuffer(session.buffer, context.sampleRate);
-            if (pitch) session.pitches.push(pitch);
-          }
-          if (session.samples * 0.12 >= JUDGE_LIMIT_SECONDS) { finishJudge(); return; }
+          listen(session);
         }
         session.frameId = requestAnimationFrame(sample);
       };
       session.frameId = requestAnimationFrame(sample);
-      setStatus(audio.paused ? 'Mic đã bật · chạm ▶ rồi hát nhé.' : 'Mic đã bật, hát thôi!');
+      setStatus(audio.paused ? 'Mic đã bật · chạm ▶ rồi hát nhé.' : 'Mic đã bật, hát thôi! Đeo tai nghe thì chấm chuẩn hơn.');
       renderJudgeButton();
     } catch (error) {
       stream?.getTracks().forEach((track) => track.stop());
-      context?.close().catch(() => {});
       setStatus(error.name === 'NotAllowedError'
         ? 'Mic đang bị từ chối quyền. Cho phép dùng mic trong cài đặt rồi thử lại nha.'
         : 'Chưa bật được mic, thử lại nhé.');
@@ -548,6 +591,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     if (!isOpen()) return;
     requestId += 1;
     window.clearTimeout(nextTimer);
+    autoJudge = false;
     discardJudge();
     hideScore();
     stopAudio();
@@ -655,6 +699,8 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   if (volumeIsAdjustable()) volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
   else volume.closest('.kr-volume').hidden = true;
   $('krJudge').addEventListener('click', () => (judge ? finishJudge() : startJudge()));
+  audio.addEventListener('playing', () => { if (autoJudge && !judge) startJudge(); });
+  $('stopAutoScore').addEventListener('click', () => { autoJudge = false; closeScore(); });
   $('closeKaraokeScorePopup').addEventListener('click', closeScore);
   $('doneKaraokeScorePopup').addEventListener('click', closeScore);
   $('karaokeScorePopup').addEventListener('click', (event) => { if (event.target === $('karaokeScorePopup')) closeScore(); });

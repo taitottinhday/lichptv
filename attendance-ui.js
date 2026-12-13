@@ -2,7 +2,7 @@
  * Giao diện nhắc điểm danh trong app: thẻ cài đặt, màn hình báo thức toàn màn hình (chuông + rung + giữ sáng màn hình)
  * và vòng kiểm tra trạng thái với máy chủ. Máy chủ là nguồn sự thật: chuông chỉ dừng khi máy chủ ghi nhận đã chấm công.
  */
-import { ATTENDANCE_SLOTS, ATTENDANCE_SLOT_IDS } from './attendance-core.js';
+import { ATTENDANCE_SLOTS, ATTENDANCE_SLOT_IDS, isValidTime, slotTime } from './attendance-core.js';
 
 const TONE_STORAGE_KEY = 'lich-cua-vy-attendance-tone-v1';
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';
@@ -41,7 +41,7 @@ export const ALARM_TONES = {
 export function readSavedTone(storage = globalThis.localStorage) {
   try {
     const saved = storage?.getItem(TONE_STORAGE_KEY);
-    return saved && ALARM_TONES[saved] ? saved : 'classic';
+    return saved && (saved === 'custom' || ALARM_TONES[saved]) ? saved : 'classic';
   } catch {
     return 'classic';
   }
@@ -70,17 +70,48 @@ const DISPLAY_LABELS = {
   snoozed: ['💤', 'Đang báo lại', 'is-snoozed'],
   upcoming: ['⏳', 'Sắp tới', 'is-upcoming'],
   skipped: ['🌙', 'Hôm nay không áp dụng', 'is-off'],
-  off: ['⏸', 'Đang tắt', 'is-off']
+  off: ['⏸', 'Đang tắt', 'is-off'],
+  later: ['🗓', 'Giờ mới áp dụng từ lần sau', 'is-off']
 };
 
-/** Bộ phát chuông bằng WebAudio (không cần file âm thanh, dùng được offline). */
-export function createAlarmSound() {
+/** Bộ phát chuông bằng WebAudio: giai điệu có sẵn, hoặc đoạn nhạc người dùng tự cắt (dùng được offline). */
+export function createAlarmSound({ loadRingtone } = {}) {
   let context = null;
   let master = null;
   let timer = 0;
   let startedAt = 0;
   let gradual = true;
   let tone = 'classic';
+  let source = null;
+  let generation = 0;
+  let patternAt = -10;
+
+  // Để chuông vẫn kêu khi iPhone đang gạt nút im lặng (Safari 16.4 trở lên).
+  const setAudioSession = (type) => { try { if (globalThis.navigator?.audioSession) navigator.audioSession.type = type; } catch { /* Không bắt buộc. */ } };
+
+  function stopSource() {
+    try { source?.stop(); } catch { /* Chưa phát. */ }
+    source = null;
+  }
+
+  async function startClip(audio, mine) {
+    const record = await loadRingtone?.();
+    if (!record?.blob) return false;
+    let buffer;
+    try { buffer = await audio.decodeAudioData(await record.blob.arrayBuffer()); } catch { return false; }
+    if (mine !== generation) return true;
+    stopSource();
+    source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(master);
+    const now = audio.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(gradual ? 0.35 : 1, now);
+    if (gradual) master.gain.linearRampToValueAtTime(1, now + 15);
+    source.start();
+    return true;
+  }
 
   function ensureContext() {
     const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -95,6 +126,7 @@ export function createAlarmSound() {
 
   function schedulePattern() {
     if (!context || context.state !== 'running') return;
+    patternAt = context.currentTime;
     const pattern = ALARM_TONES[tone] || ALARM_TONES.classic;
     // Âm lượng tăng dần trong 20 giây đầu để không giật mình; tắt tùy chọn này thì kêu to ngay.
     const level = gradual ? Math.min(1, 0.35 + ((context.currentTime - startedAt) / 20) * 0.65) : 1;
@@ -119,12 +151,19 @@ export function createAlarmSound() {
   return {
     /** Trả về true nếu chuông đang thật sự kêu (false khi trình duyệt chặn tự phát, cần một lần chạm). */
     async start(selectedTone = 'classic', { gradualVolume = true } = {}) {
-      tone = ALARM_TONES[selectedTone] ? selectedTone : 'classic';
       gradual = gradualVolume;
       const audio = ensureContext();
       if (!audio) return false;
-      try { await audio.resume(); } catch { /* Cần thao tác của người dùng. */ }
+      const mine = ++generation;
+      setAudioSession('playback');
+      // Không chờ resume(): khi bị chặn tự phát, Safari giữ promise đến lần chạm đầu tiên.
+      audio.resume().catch(() => {});
       window.clearInterval(timer);
+      timer = 0;
+      stopSource();
+      if (selectedTone === 'custom' && await startClip(audio, mine)) return audio.state === 'running';
+      if (mine !== generation) return false;
+      tone = ALARM_TONES[selectedTone] ? selectedTone : 'classic';
       startedAt = audio.currentTime;
       const period = ALARM_TONES[tone].period * 1000;
       schedulePattern();
@@ -134,15 +173,22 @@ export function createAlarmSound() {
     async resume() {
       if (!context) return false;
       try { await context.resume(); } catch { /* Giữ nguyên trạng thái. */ }
-      if (context.state === 'running') schedulePattern();
+      // Một lần chạm sinh nhiều sự kiện: không xếp chồng cùng một hồi chuông.
+      if (context.state === 'running' && !source && context.currentTime - patternAt > 0.5) schedulePattern();
       return context.state === 'running';
     },
     stop() {
+      generation += 1;
       window.clearInterval(timer);
       timer = 0;
-      if (master && context) master.gain.setTargetAtTime(0, context.currentTime, 0.05);
+      stopSource();
+      if (master && context) {
+        master.gain.cancelScheduledValues(context.currentTime);
+        master.gain.setTargetAtTime(0, context.currentTime, 0.05);
+      }
+      setAudioSession('auto');
     },
-    get running() { return timer !== 0 && context?.state === 'running'; }
+    get running() { return (timer !== 0 || source !== null) && context?.state === 'running'; }
   };
 }
 
@@ -151,9 +197,12 @@ export function createAlarmSound() {
  * @param {(role: string, extra?: object) => Record<string, string>} options.headers  header xác thực của app
  * @param {(message: string) => void} options.toast
  * @param {(role: string) => Promise<void>} options.enablePush                        bật thông báo nền cho tài khoản
+ * @param {{ load: Function, pick: Function, share: Function }} [options.ringtone]     nhạc chuông cắt từ bài hát
  */
-export function createAttendanceController({ headers, toast, enablePush }) {
-  const sound = createAlarmSound();
+export function createAttendanceController({ headers, toast, enablePush, ringtone }) {
+  const sound = createAlarmSound({ loadRingtone: ringtone?.load });
+  let clip = null; // đoạn nhạc đã chọn làm chuông
+  let draftTimes = {}; // giờ đang gõ dở, chưa bấm Lưu
   let role = null;
   let overview = null;
   let pollTimer = 0;
@@ -212,7 +261,7 @@ export function createAttendanceController({ headers, toast, enablePush }) {
     const slot = ATTENDANCE_SLOTS[alarm.slot];
     node.querySelector('[data-alarm-emoji]').textContent = slot.emoji;
     node.querySelector('[data-alarm-title]').textContent = alarm.test ? `[Thử] ${slot.label}` : slot.label;
-    node.querySelector('[data-alarm-slot-time]').textContent = `Mốc ${slot.time}`;
+    node.querySelector('[data-alarm-slot-time]').textContent = `Mốc ${slotTime(alarm.slot, overview?.settings)}`;
     node.querySelector('[data-alarm-clock]').textContent = formatClock();
     node.querySelector('[data-alarm-note]').textContent = alarm.test
       ? 'Đây là báo thức thử. Bấm “Tắt báo thức” để dừng.'
@@ -231,8 +280,9 @@ export function createAttendanceController({ headers, toast, enablePush }) {
     renderOverlay();
     node.hidden = false;
     document.body.classList.add('attendance-alarm-open');
-    if (same && sound.running) return;
     const hint = node.querySelector('[data-alarm-sound-hint]');
+    // Đang kêu rồi, hoặc đang chờ một lần chạm: đừng khởi động lại ở mỗi lần hỏi máy chủ.
+    if (same && (sound.running || !hint.hidden)) return;
     hint.hidden = true;
     // Tạm dừng nhạc đang nghe/đang hát để chuông nghe rõ, không bị nhạc át.
     document.querySelectorAll('audio[data-music]').forEach((music) => { if (!music.paused) music.pause(); });
@@ -243,13 +293,18 @@ export function createAttendanceController({ headers, toast, enablePush }) {
     }, 1000);
     startVibration();
     requestWakeLock();
-    const audible = await sound.start(readSavedTone(), { gradualVolume: true });
-    hint.hidden = audible;
-    if (!audible) {
-      // Trình duyệt chặn tự phát tiếng: chỉ cần một lần chạm bất kỳ trên màn hình báo thức.
-      const unlock = async () => { if (await sound.resume()) hint.hidden = true; };
-      node.addEventListener('pointerdown', unlock, { once: true });
-    }
+    // Bị chặn tự phát (mở app từ thông báo) thì hiện lời nhắc chạm; unlockSound lo phần còn lại.
+    hint.hidden = await sound.start(readSavedTone(), { gradualVolume: true });
+  }
+
+  /**
+   * iPhone chỉ cho phát tiếng ngay trong một thao tác thật. Chạm màn cảm ứng thì "pointerdown" không được tính,
+   * nên nghe cả touchend, pointerup, click và thử lại cho đến khi chuông kêu.
+   */
+  async function unlockSound() {
+    const hint = overlay()?.querySelector('[data-alarm-sound-hint]');
+    if (!alarm || !hint || hint.hidden) return;
+    if (await sound.resume()) hint.hidden = true;
   }
 
   function hideAlarm() {
@@ -336,7 +391,7 @@ export function createAttendanceController({ headers, toast, enablePush }) {
         <div class="attendance-slot-main">
           <span class="attendance-slot-emoji" aria-hidden="true">${item.emoji}</span>
           <div>
-            <strong>${escapeHtml(item.label)} · ${escapeHtml(item.time)}</strong>
+            <strong>${escapeHtml(item.label)} · <em>${escapeHtml(item.time)}</em></strong>
             <span class="attendance-slot-status">${icon} ${escapeHtml(label)}${item.display === 'done' ? escapeHtml(ackedAt) : ''}</span>
           </div>
         </div>
@@ -357,9 +412,15 @@ export function createAttendanceController({ headers, toast, enablePush }) {
 
   function render() {
     if (!overview) return;
+    // Đang mở bộ chọn giờ hay danh sách chuông thì đừng vẽ lại, iPhone sẽ đóng nó ngay.
+    const active = document.activeElement;
+    if (active?.matches?.('[data-attendance-time], [data-attendance-tone]') && mounts().some((mount) => mount.contains(active))) return;
     const notificationBlocked = 'Notification' in window && Notification.permission === 'denied';
     const pushOk = overview.pushSubscribed && !notificationBlocked;
     const tone = readSavedTone();
+    const timeOf = (slot) => draftTimes[slot] ?? slotTime(slot, overview.settings);
+    const tones = Object.entries(ALARM_TONES).map(([id, item]) => [id, item.label]);
+    if (clip) tones.push(['custom', `🎶 ${clip.title}`]);
     const html = `
       <div class="section-heading">
         <div>
@@ -371,32 +432,77 @@ export function createAttendanceController({ headers, toast, enablePush }) {
           <span aria-hidden="true"></span>
         </label>
       </div>
-      <p class="attendance-intro">Báo thức có chuông và rung, cứ ${overview.ringRepeatMinutes} phút kêu lại một lần cho đến khi bấm <b>Đã chấm công</b>.</p>
+      <p class="attendance-intro">Đến giờ là điện thoại được nhắc ${overview.settings.urgent ? `<b>${overview.burstSeconds || 30} giây một lần trong ${overview.burstMinutes || 10} phút đầu</b>, sau đó ${overview.ringRepeatMinutes} phút một lần` : `${overview.ringRepeatMinutes} phút một lần`} cho đến khi bấm <b>Đã chấm công</b>.</p>
       ${pushOk ? '' : `<div class="attendance-warning" role="alert">
-        <span>${notificationBlocked ? 'Thông báo đang bị chặn trong cài đặt điện thoại. Bật lại để chuông kêu khi đã đóng app.' : 'Chưa bật thông báo nền: chuông chỉ kêu khi đang mở app.'}</span>
+        <span>${notificationBlocked ? 'Thông báo đang bị chặn trong cài đặt điện thoại. Bật lại để được nhắc khi đã đóng app.' : 'Chưa bật thông báo nền: chuông chỉ kêu khi đang mở app.'}</span>
         ${notificationBlocked ? '' : '<button class="button button-dark" type="button" data-attendance-enable-push>Bật thông báo nền</button>'}
       </div>`}
       <div class="attendance-slots">${overview.slots.map(slotRow).join('')}</div>
+      <div class="attendance-times">
+        <strong>🕰 Giờ chấm công của em</strong>
+        <label>Vào ca <input type="time" data-attendance-time="checkin" value="${escapeHtml(timeOf('checkin'))}"></label>
+        <label>Ra ca <input type="time" data-attendance-time="checkout" value="${escapeHtml(timeOf('checkout'))}"></label>
+        <button class="button button-primary" type="button" data-attendance-save-times>Lưu giờ mới</button>
+      </div>
       <div class="attendance-options">
-        <label class="attendance-check"><input type="checkbox" data-attendance-toggle="skipDaysOff" ${overview.settings.skipDaysOff ? 'checked' : ''}> Bỏ qua ngày nghỉ và ca đêm; ca D không nhắc check out 16:30</label>
-        <label class="attendance-tone">Nhạc chuông trong app
+        <label class="attendance-check"><input type="checkbox" data-attendance-toggle="urgent" ${overview.settings.urgent ? 'checked' : ''}> Nhắc dồn dập mỗi ${overview.burstSeconds || 30} giây (khó bỏ lỡ hơn)</label>
+        <label class="attendance-check"><input type="checkbox" data-attendance-toggle="skipDaysOff" ${overview.settings.skipDaysOff ? 'checked' : ''}> Bỏ qua ngày nghỉ và ca đêm; ca D không nhắc check out</label>
+        <label class="attendance-tone">Nhạc chuông khi mở app
           <select data-attendance-tone aria-label="Chọn nhạc chuông">
-            ${Object.entries(ALARM_TONES).map(([id, item]) => `<option value="${id}" ${id === tone ? 'selected' : ''}>${escapeHtml(item.label)}</option>`).join('')}
+            ${tones.map(([id, label]) => `<option value="${id}" ${id === tone ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('')}
           </select>
         </label>
+        ${ringtone ? `<button class="attendance-pick" type="button" data-attendance-pick>🎀 Chọn đoạn nhạc yêu thích làm chuông
+          <small>${clip ? `Đang chọn: ${escapeHtml(clip.title)} · ${Math.round(clip.length)} giây` : 'Lấy từ các bài hát trong app'}</small></button>` : ''}
       </div>
       <div class="attendance-buttons">
         <button class="button button-dark" type="button" data-attendance-test>🔔 Thử báo thức</button>
         <button class="button button-light" type="button" data-attendance-ics>📅 Tải báo thức dự phòng</button>
       </div>
+      <details class="attendance-real">
+        <summary>⏰ Muốn điện thoại reo liên tục như báo thức?</summary>
+        <p>iPhone không cho web đã đóng tự reo liên tục. Báo thức của ứng dụng <b>Đồng hồ</b> thì reo đến khi tắt, và dùng được đoạn nhạc em chọn (iOS 26 trở lên):</p>
+        <ol>
+          <li>Chọn đoạn nhạc ở nút phía trên, rồi bấm <b>Lưu file chuông</b> → <b>Lưu vào Tệp</b>.</li>
+          <li>Mở app <b>Tệp</b>, chạm giữ file vừa lưu → <b>Chia sẻ</b> → <b>Dùng làm nhạc chuông</b>.</li>
+          <li>Mở <b>Đồng hồ</b> → <b>Báo thức</b> → thêm ${escapeHtml(timeOf('checkin'))} và ${escapeHtml(timeOf('checkout'))}, lặp các ngày đi làm, chọn âm thanh vừa thêm.</li>
+        </ol>
+        ${ringtone ? `<button class="button button-primary" type="button" data-attendance-share ${clip ? '' : 'disabled'}>📲 Lưu file chuông</button>` : ''}
+      </details>
       <details class="attendance-history">
         <summary>7 ngày gần đây</summary>
         <ul><li class="attendance-history-head"><span>Ngày</span><span>Vào ca</span><span>Ra ca</span></li>${overview.history.map(historyRow).join('')}</ul>
-      </details>
-      <p class="attendance-footnote">iPhone không cho web tự đặt nhạc chuông riêng hay rung liên tục khi đã đóng app, nên app gửi lại thông báo mỗi ${overview.ringRepeatMinutes} phút. Có thể tải báo thức dự phòng vào ứng dụng Lịch để có thêm một lớp bảo hiểm.</p>`;
+      </details>`;
     mounts().forEach((mount) => {
+      const open = [...mount.querySelectorAll('details[open]')].map((node) => node.className);
       mount.innerHTML = html;
+      open.forEach((name) => mount.querySelector(`details.${name}`)?.setAttribute('open', ''));
       mount.hidden = false;
+    });
+  }
+
+  async function saveTimes(button) {
+    const mount = button.closest('[data-attendance-mount]');
+    const patch = {};
+    for (const slot of ATTENDANCE_SLOT_IDS) {
+      const value = mount?.querySelector(`[data-attendance-time="${slot}"]`)?.value;
+      if (!isValidTime(value)) { toast('Em chọn đủ giờ vào ca và ra ca nhé.'); return; }
+      patch[`${slot}Time`] = value;
+    }
+    draftTimes = {};
+    button.blur();
+    await changeSettings(patch);
+    if (overview?.settings.checkinTime === patch.checkinTime && overview.settings.checkoutTime === patch.checkoutTime) {
+      toast(`Đã đổi giờ: vào ca ${patch.checkinTime}, ra ca ${patch.checkoutTime} 💗`);
+    }
+  }
+
+  function pickRingtone() {
+    ringtone.pick((record) => {
+      clip = record;
+      saveTone('custom');
+      render();
+      toast('Đã đặt đoạn nhạc làm chuông 🎶 Bấm “Thử báo thức” để nghe nhé.');
     });
   }
 
@@ -409,7 +515,11 @@ export function createAttendanceController({ headers, toast, enablePush }) {
       return enablePush(role).then(() => refresh()).catch((error) => toast(error.message || 'Chưa bật được thông báo.'));
     }
     if (target.closest('[data-attendance-test]')) return testAlarm();
-    if (target.closest('[data-attendance-ics]')) return downloadFallbackCalendar();
+    const save = target.closest('[data-attendance-save-times]');
+    if (save) return saveTimes(save);
+    if (target.closest('[data-attendance-pick]')) return pickRingtone();
+    if (target.closest('[data-attendance-share]') && clip) return ringtone.share(clip);
+    if (target.closest('[data-attendance-ics]')) return downloadFallbackCalendar(overview?.settings);
     return undefined;
   }
 
@@ -450,13 +560,21 @@ export function createAttendanceController({ headers, toast, enablePush }) {
     }
   }
 
+  function handleInput(event) {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.dataset.attendanceTime) draftTimes[target.dataset.attendanceTime] = target.value;
+  }
+
   let wired = false;
   function wire() {
     if (wired) return;
     wired = true;
+    ringtone?.load().then((record) => { clip = record; render(); });
+    document.addEventListener('input', handleInput);
     document.addEventListener('click', handleClick);
     document.addEventListener('change', handleChange);
     overlay()?.addEventListener('click', handleAlarmClick);
+    ['touchend', 'pointerup', 'click', 'keydown'].forEach((name) => document.addEventListener(name, unlockSound, true));
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onVisible);
     window.addEventListener('focus', onVisible);
@@ -479,6 +597,7 @@ export function createAttendanceController({ headers, toast, enablePush }) {
     document.querySelectorAll('[data-attendance-mount]').forEach((mount) => { mount.hidden = true; mount.innerHTML = ''; });
     role = null;
     overview = null;
+    draftTimes = {};
   }
 
   /** Mở từ thông báo (?attendance=checkin): lấy trạng thái mới nhất và hiện báo thức nếu đang kêu. */
@@ -494,11 +613,13 @@ export function createAttendanceController({ headers, toast, enablePush }) {
 }
 
 /** File lịch (.ics) dự phòng: nhắc ngay trong ứng dụng Lịch của điện thoại, kể cả khi app và mạng đều không dùng được. */
-export function buildFallbackCalendar(now = new Date()) {
+export function buildFallbackCalendar(now = new Date(), settings) {
   const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const events = ATTENDANCE_SLOT_IDS.map((id) => {
     const slot = ATTENDANCE_SLOTS[id];
-    const [hours, minutes] = slot.time.split(':');
+    const [hours, minutes] = slotTime(id, settings).split(':');
+    const endMinutes = Math.min(23 * 60 + 59, Number(hours) * 60 + Number(minutes) + 5);
+    const end = `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}${String(endMinutes % 60).padStart(2, '0')}`;
     // Nhắc ngay lúc bắt đầu, rồi lặp lại sau mỗi 2 phút trong 10 phút để khó bỏ lỡ.
     const alarms = [0, 2, 4, 6, 8, 10].map((after) => [
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${slot.label}`,
@@ -509,7 +630,7 @@ export function buildFallbackCalendar(now = new Date()) {
       `UID:diem-danh-${id}@lich-cua-vy`,
       `DTSTAMP:${stamp}`,
       `DTSTART:20260101T${hours}${minutes}00`,
-      `DTEND:20260101T${hours}${String(Number(minutes) + 5).padStart(2, '0')}00`,
+      `DTEND:20260101T${end}00`,
       'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA',
       `SUMMARY:${slot.emoji} ${slot.label}`,
       'DESCRIPTION:Mở app Lịch của Vy và bấm Đã chấm công.',
@@ -521,12 +642,12 @@ export function buildFallbackCalendar(now = new Date()) {
     'X-WR-CALNAME:Báo thức điểm danh', `X-WR-TIMEZONE:${TIME_ZONE}`, ...events, 'END:VCALENDAR'].join('\r\n');
 }
 
-function downloadFallbackCalendar() {
-  const blob = new Blob([buildFallbackCalendar()], { type: 'text/calendar;charset=utf-8' });
+function downloadFallbackCalendar(settings) {
+  const blob = new Blob([buildFallbackCalendar(new Date(), settings)], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'bao-thuc-diem-danh-07h30-16h30.ics';
+  link.download = 'bao-thuc-diem-danh.ics';
   document.body.appendChild(link);
   link.click();
   link.remove();

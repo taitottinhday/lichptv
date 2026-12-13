@@ -37,6 +37,8 @@ export const ATTENDANCE_SLOTS = {
 
 export const ATTENDANCE_RING = {
   repeatMinutes: 2, // Nhắc lại mỗi 2 phút cho đến khi bấm tắt.
+  burstSeconds: 30, // Bật "reo dồn dập": lúc đầu cứ 30 giây đẩy một thông báo...
+  burstMinutes: 10, // ...trong 10 phút đầu, sau đó mới giãn ra 2 phút.
   windowMinutes: 45, // Sau 45 phút không phản hồi thì ghi nhận là bỏ lỡ và dừng.
   snoozeMinutes: 5
 };
@@ -45,8 +47,20 @@ export const DEFAULT_ATTENDANCE_SETTINGS = {
   enabled: true,
   checkinEnabled: true,
   checkoutEnabled: true,
-  skipDaysOff: true
+  skipDaysOff: true,
+  urgent: true,
+  checkinTime: ATTENDANCE_SLOTS.checkin.time,
+  checkoutTime: ATTENDANCE_SLOTS.checkout.time
 };
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const isValidTime = (value) => typeof value === 'string' && TIME_PATTERN.test(value);
+
+/** Giờ của mốc theo thiết lập riêng; chưa đặt thì dùng giờ mặc định. */
+export function slotTime(slotId, settings) {
+  const custom = settings?.[`${slotId}Time`];
+  return isValidTime(custom) ? custom : ATTENDANCE_SLOTS[slotId]?.time;
+}
 
 const KNOWN_SHIFT_CODES = new Set(['HC', 'D', 'N', '18', '9', 'eAD']);
 const TERMINAL_STATUSES = new Set(['done', 'missed']);
@@ -60,7 +74,12 @@ export function normalizeAttendanceSettings(input, role = 'vy') {
   const base = defaultAttendanceSettings(role);
   const result = { ...base };
   for (const key of Object.keys(base)) {
-    if (typeof input?.[key] === 'boolean') result[key] = input[key];
+    if (typeof base[key] === 'boolean' && typeof input?.[key] === 'boolean') result[key] = input[key];
+  }
+  for (const slotId of ATTENDANCE_SLOT_IDS) {
+    if (isValidTime(input?.[`${slotId}Time`])) result[`${slotId}Time`] = input[`${slotId}Time`];
+    const changedAt = input?.[`${slotId}TimeChangedAtMs`];
+    if (Number.isFinite(changedAt)) result[`${slotId}TimeChangedAtMs`] = changedAt;
   }
   return result;
 }
@@ -78,15 +97,22 @@ export function attendanceDateKey(nowMs) {
 }
 
 /** Thời điểm (ms UTC) của mốc `slotId` vào ngày `dateKey` theo giờ Việt Nam. */
-export function slotStartMs(dateKey, slotId) {
-  const slot = ATTENDANCE_SLOTS[slotId];
-  if (!slot || !isValidDateKey(dateKey)) return Number.NaN;
+export function slotStartMs(dateKey, slotId, settings) {
+  if (!ATTENDANCE_SLOTS[slotId] || !isValidDateKey(dateKey)) return Number.NaN;
   const [year, month, day] = dateKey.split('-').map(Number);
-  return Date.UTC(year, month - 1, day) - ICT_OFFSET_MS + slot.minuteOfDay * 60000;
+  const [hours, minutes] = slotTime(slotId, settings).split(':').map(Number);
+  return Date.UTC(year, month - 1, day) - ICT_OFFSET_MS + (hours * 60 + minutes) * 60000;
 }
 
-export function slotDeadlineMs(dateKey, slotId) {
-  return slotStartMs(dateKey, slotId) + ATTENDANCE_RING.windowMinutes * 60000;
+export function slotDeadlineMs(dateKey, slotId, settings) {
+  return slotStartMs(dateKey, slotId, settings) + ATTENDANCE_RING.windowMinutes * 60000;
+}
+
+/** Vừa đổi giờ hôm nay sang một mốc đã qua hẳn: không tính là bỏ lỡ, giờ mới áp dụng từ ngày sau. */
+function changedTooLate(dateKey, slotId, settings, state) {
+  const changedAt = settings[`${slotId}TimeChangedAtMs`];
+  return state.status === 'pending' && state.rings === 0 && Number.isFinite(changedAt)
+    && attendanceDateKey(changedAt) === dateKey && changedAt >= slotDeadlineMs(dateKey, slotId, settings);
 }
 
 export function shiftDateKey(dateKey, days) {
@@ -120,12 +146,15 @@ export function decideAttendanceStep({ nowMs, dateKey, slotId, settings, schedul
   if (!merged.enabled || !merged[ATTENDANCE_SLOTS[slotId].settingKey]) return none('disabled');
   if (!slotAppliesToDay(slotId, scheduleCode, merged)) return none('not-applicable');
 
-  const start = slotStartMs(dateKey, slotId);
-  const deadline = slotDeadlineMs(dateKey, slotId);
+  if (changedTooLate(dateKey, slotId, merged, current)) return none('applies-later');
+
+  const start = slotStartMs(dateKey, slotId, merged);
+  const deadline = slotDeadlineMs(dateKey, slotId, merged);
   if (nowMs < start) return none('not-yet');
   if (nowMs >= deadline) return { action: 'miss', state: { ...current, status: 'missed' }, reason: 'window-over' };
   if (current.snoozedUntilMs && nowMs < current.snoozedUntilMs) return none('snoozed');
-  const interval = ATTENDANCE_RING.repeatMinutes * 60000;
+  const burst = merged.urgent && nowMs - start < ATTENDANCE_RING.burstMinutes * 60000;
+  const interval = burst ? ATTENDANCE_RING.burstSeconds * 1000 : ATTENDANCE_RING.repeatMinutes * 60000;
   if (current.rings > 0 && current.lastRingAtMs != null && nowMs < current.lastRingAtMs + interval - 1000) return none('waiting');
   return {
     action: 'ring',
@@ -156,9 +185,9 @@ export function describeAttendanceState({ nowMs, dateKey, slotId, settings, sche
   if (current.status === 'missed') return 'missed';
   if (!merged.enabled || !merged[ATTENDANCE_SLOTS[slotId].settingKey]) return 'off';
   if (!slotAppliesToDay(slotId, scheduleCode, merged)) return 'skipped';
-  const start = slotStartMs(dateKey, slotId);
-  if (nowMs < start) return 'upcoming';
-  if (nowMs >= slotDeadlineMs(dateKey, slotId)) return 'missed';
+  if (changedTooLate(dateKey, slotId, merged, current)) return 'later';
+  if (nowMs < slotStartMs(dateKey, slotId, merged)) return 'upcoming';
+  if (nowMs >= slotDeadlineMs(dateKey, slotId, merged)) return 'missed';
   if (current.snoozedUntilMs && nowMs < current.snoozedUntilMs) return 'snoozed';
   return 'ringing';
 }
@@ -177,7 +206,7 @@ const RING_BODIES = {
 };
 
 /** Nội dung thông báo đẩy cho lần rung thứ `ring` (bắt đầu từ 1). */
-export function buildAttendancePayload({ slotId, dateKey, ring = 1, ackToken = '', test = false }) {
+export function buildAttendancePayload({ slotId, dateKey, ring = 1, ackToken = '', test = false, time }) {
   const slot = ATTENDANCE_SLOTS[slotId];
   if (!slot) throw new Error('Mốc điểm danh không hợp lệ.');
   const bodies = RING_BODIES[slotId];
@@ -185,7 +214,7 @@ export function buildAttendancePayload({ slotId, dateKey, ring = 1, ackToken = '
   const prefix = test ? '🔔 [Thử] ' : '⏰ ';
   return {
     type: 'attendance',
-    title: `${prefix}${slot.label} · ${slot.time}`,
+    title: `${prefix}${slot.label} · ${isValidTime(time) ? time : slot.time}`,
     body: ring > 1 ? `${body} (nhắc lần ${ring})` : body,
     tag: test ? `attendance-test-${slotId}` : `attendance-${dateKey}-${slotId}`,
     url: `/?attendance=${slotId}`,

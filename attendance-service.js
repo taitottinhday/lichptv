@@ -19,7 +19,8 @@ import {
   shiftDateKey,
   slotAppliesToDay,
   slotDeadlineMs,
-  slotStartMs
+  slotStartMs,
+  slotTime
 } from './attendance-core.js';
 
 export const ATTENDANCE_ROLES = ['vy', 'admin'];
@@ -31,7 +32,8 @@ export function createAckTokenSigner(secret) {
   const sign = (payload) => createHmac('sha256', secret).update(`${TOKEN_DOMAIN}.${payload}`).digest('base64url');
   return {
     create({ role, dateKey, slot }) {
-      const expiresAt = slotDeadlineMs(dateKey, slot) + 6 * 60 * 60 * 1000;
+      // Giờ chấm công đổi được, nên token sống hết ngày đó thêm vài tiếng.
+      const expiresAt = slotStartMs(dateKey, slot, { [`${slot}Time`]: '23:59' }) + 7 * 60 * 60 * 1000;
       const payload = Buffer.from(JSON.stringify({ k: 'attendance-ack', r: role, d: dateKey, s: slot, e: expiresAt })).toString('base64url');
       return `${payload}.${sign(payload)}`;
     },
@@ -206,7 +208,7 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
         summary.rang += 1;
         try {
           await sendPush(role, buildAttendancePayload({
-            slotId: slot, dateKey, ring: decision.state.rings,
+            slotId: slot, dateKey, ring: decision.state.rings, time: slotTime(slot, settings),
             ackToken: tokens.create({ role, dateKey, slot })
           }));
         } catch (error) {
@@ -232,8 +234,8 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
       const def = ATTENDANCE_SLOTS[slot];
       const state = { ...newAttendanceState(), ...(stateOf(dateKey, slot) || {}) };
       return {
-        slot, time: def.time, label: def.label, emoji: def.emoji,
-        startMs: slotStartMs(dateKey, slot), deadlineMs: slotDeadlineMs(dateKey, slot),
+        slot, time: slotTime(slot, settings), label: def.label, emoji: def.emoji,
+        startMs: slotStartMs(dateKey, slot, settings), deadlineMs: slotDeadlineMs(dateKey, slot, settings),
         appliesToday: slotAppliesToDay(slot, getScheduleCode(schedule, dateKey), settings),
         display: describe(dateKey, slot), state
       };
@@ -250,6 +252,8 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
       settings,
       pushSubscribed: subscriptions > 0,
       ringRepeatMinutes: ATTENDANCE_RING.repeatMinutes,
+      burstSeconds: ATTENDANCE_RING.burstSeconds,
+      burstMinutes: ATTENDANCE_RING.burstMinutes,
       snoozeMinutes: ATTENDANCE_RING.snoozeMinutes,
       ringingSlot: slots.find((slot) => slot.display === 'ringing')?.slot || null,
       slots,
@@ -277,7 +281,21 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
     ack: (args) => serialized(() => ackLocked(args)),
     async updateSettings(role, patch) {
       return serialized(async () => {
-        const next = normalizeAttendanceSettings({ ...(await settingsFor(role)), ...patch }, role);
+        const current = await settingsFor(role);
+        const clean = { ...patch };
+        for (const slot of ATTENDANCE_SLOT_IDS) delete clean[`${slot}TimeChangedAtMs`];
+        const next = normalizeAttendanceSettings({ ...current, ...clean }, role);
+        const nowMs = now();
+        const today = attendanceDateKey(nowMs);
+        for (const slot of ATTENDANCE_SLOT_IDS) {
+          if (slotTime(slot, next) === slotTime(slot, current)) continue;
+          next[`${slot}TimeChangedAtMs`] = nowMs;
+          // Giờ mới áp dụng ngay hôm nay: mốc chưa chấm công và khung giờ mới chưa hết thì tính lại từ đầu.
+          const state = await store.getState(role, today, slot);
+          if (state && state.status !== 'done' && slotDeadlineMs(today, slot, next) > nowMs) {
+            await store.saveState(role, today, slot, newAttendanceState());
+          }
+        }
         await store.saveSettings(role, next);
         return next;
       });
@@ -285,7 +303,8 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
     async sendTest(role, slot = 'checkin') {
       if (!ATTENDANCE_SLOTS[slot]) return { ok: false, code: 'INVALID_SLOT' };
       const dateKey = attendanceDateKey(now());
-      const sent = await sendPush(role, buildAttendancePayload({ slotId: slot, dateKey, ring: 1, test: true }));
+      const time = slotTime(slot, await settingsFor(role));
+      const sent = await sendPush(role, buildAttendancePayload({ slotId: slot, dateKey, ring: 1, test: true, time }));
       return { ok: true, sent };
     }
   };

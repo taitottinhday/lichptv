@@ -30,6 +30,7 @@ import {
 } from './location-service.js';
 import { createReverseGeocoder } from './geocode.js';
 import { createCallState } from './call-state.js';
+import { findArtist, findTrack, splitArtists } from './song-meta.js';
 
 const { Pool } = pg;
 const app = express();
@@ -1720,65 +1721,30 @@ app.get('/api/lyrics/source/:songId', (request, response) => {
 
 app.get('/api/karaoke/metadata/:songId', async (request, response) => {
   const song = karaokeSongById(request.params.songId);
-  if (!song) return response.status(404).json({ error: 'KhÃ´ng tÃ¬m tháº¥y bÃ i hÃ¡t.' });
+  if (!song) return response.status(404).json({ error: 'Không tìm thấy bài hát.' });
   const cached = karaokeMetadataCache.get(song.songId);
   if (cached && cached.expiresAt > Date.now()) return response.json(cached.data);
+  const manifest = await readAudioManifestWithLocalOverrides().catch(() => null);
+  const entry = manifest?.entries?.[song.songId];
+  const artist = String(entry?.artist || song.artist || song.composer || '').trim();
+  const duration = Number(entry?.durationSeconds) || 0;
+  const data = {
+    ok: true, songId: song.songId, title: song.title, artist, album: '', year: '', genre: '',
+    durationSeconds: duration ? Math.round(duration) : null, coverUrl: '', artistImageUrl: '', artistBio: '', artistWikiUrl: ''
+  };
+  let ttl = 6 * 60 * 60 * 1000;
   try {
-    const manifest = await readAudioManifestWithLocalOverrides();
-    const entry = manifest.entries?.[song.songId];
-    const sourceLabel = String(entry?.sourceFile || '').replace(/\s*\[[^\]]+\]\.(mp3|m4a|wav|flac|ogg)$/i, '');
-    const sourceTitle = String(entry?.title || song.title);
-    const split = sourceLabel.split(/\s+[—–|｜-]\s+/).filter(Boolean);
-    const filenameArtist = split.length > 1 && normalizeMusicText(split[0]) !== normalizeMusicText(sourceTitle) ? split[0] : '';
-    const sourceArtist = String(entry?.artist || filenameArtist || song.artist || song.composer || '').trim();
-    let metadata = { songId: song.songId, title: sourceTitle, artist: sourceArtist, album: '', year: '', durationSeconds: null, coverUrl: '', artistImageUrl: '', artistImageSourceUrl: '', artistUrl: '', artworkCredit: '', artistImageCredit: '' };
-    const query = [sourceArtist, sourceTitle].filter(Boolean).join(' ');
-    const searchUrl = new URL('https://itunes.apple.com/search');
-    searchUrl.search = new URLSearchParams({ term: query, entity: 'song', limit: '25', country: 'vn' });
-    const searchResponse = await fetch(searchUrl, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) });
-    if (searchResponse.ok) {
-      const results = (await searchResponse.json()).results || [];
-      const titleKey = normalizeMusicText(sourceTitle);
-      const artistKey = normalizeMusicText(sourceArtist);
-      const exact = results.filter((item) => normalizeMusicText(item.trackName) === titleKey);
-      const match = exact.find((item) => !artistKey || normalizeMusicText(item.artistName).includes(artistKey) || artistKey.includes(normalizeMusicText(item.artistName)))
-        || (exact.length === 1 && !sourceArtist ? exact[0] : null);
-      if (match) {
-        metadata = {
-          ...metadata,
-          artist: match.artistName || metadata.artist,
-          album: match.collectionName || '',
-          year: match.releaseDate ? String(match.releaseDate).slice(0, 4) : '',
-          durationSeconds: Number.isFinite(match.trackTimeMillis) ? Math.round(match.trackTimeMillis / 1000) : null,
-          coverUrl: String(match.artworkUrl100 || '').replace(/^http:/i, 'https:').replace(/100x100bb/, '600x600bb'),
-          artistUrl: String(match.artistViewUrl || ''),
-          artworkCredit: 'Ảnh bìa: Apple Music/iTunes'
-        };
-      }
-    }
-    if (metadata.artist) {
-      try {
-        const wikiUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(metadata.artist.replace(/\s+/g, '_'))}`;
-        const wikiResponse = await fetch(wikiUrl, { headers: { Accept: 'application/json', 'User-Agent': lrclibUserAgent }, signal: AbortSignal.timeout(5000) });
-        if (wikiResponse.ok) {
-          const article = await wikiResponse.json();
-          const imageUrl = article.thumbnail?.source || article.originalimage?.source || '';
-          if (article.type === 'standard' && normalizeMusicText(article.title) === normalizeMusicText(metadata.artist) && imageUrl.startsWith('https://')) {
-            metadata.artistImageUrl = imageUrl;
-            metadata.artistImageSourceUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(article.title).replace(/\s+/g, '_'))}`;
-            metadata.artistImageCredit = 'Ảnh nghệ sĩ: Wikipedia';
-          }
-        }
-      } catch { /* An artist photo is optional; the UI uses a designed fallback. */ }
-    }
-    const data = { ok: true, ...metadata };
-    karaokeMetadataCache.set(song.songId, { data, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
-    return response.json(data);
-  } catch (error) {
-    const data = { ok: true, songId: song.songId, title: song.title, artist: song.artist || song.composer || '', album: '', year: '', durationSeconds: null, coverUrl: '', artistImageUrl: '', artistImageSourceUrl: '', artistUrl: '', artworkCredit: '', artistImageCredit: '', metadataUnavailable: true };
-    karaokeMetadataCache.set(song.songId, { data, expiresAt: Date.now() + 5 * 60 * 1000 });
-    return response.json(data);
+    const track = await findTrack({ title: song.title, artist, duration, hint: String(entry?.sourceFile || '') });
+    if (track) Object.assign(data, { artist: track.artist || artist, album: track.album, year: track.year, genre: track.genre, coverUrl: track.cover });
+    const info = data.artist ? await findArtist(splitArtists(data.artist)[0]) : null;
+    if (info) Object.assign(data, { artistImageUrl: info.image, artistBio: info.bio, artistWikiUrl: info.url });
+  } catch {
+    // Ảnh và giới thiệu chỉ để trang trí: nguồn lỗi thì trả phần đã có, lát nữa thử lại.
+    data.metadataUnavailable = true;
+    ttl = 5 * 60 * 1000;
   }
+  karaokeMetadataCache.set(song.songId, { data, expiresAt: Date.now() + ttl });
+  return response.json(data);
 });
 
 app.get('/api/lyrics/:songId', async (request, response) => {
@@ -2249,7 +2215,8 @@ app.use((request, response) => {
 cron.schedule('0 6 * * *', () => dispatchDailyReminder('morning'), { timezone: 'Asia/Ho_Chi_Minh' });
 cron.schedule('0 12 * * *', () => dispatchDailyReminder('noon'), { timezone: 'Asia/Ho_Chi_Minh' });
 cron.schedule('0 20 * * *', () => dispatchDailyReminder('evening'), { timezone: 'Asia/Ho_Chi_Minh' });
-cron.schedule('* * * * *', () => {
+// Mỗi 15 giây, để giờ chấm công vừa đổi có hiệu lực ngay và "reo dồn dập" đúng nhịp 30 giây.
+cron.schedule('*/15 * * * * *', () => {
   attendance.tick().catch((error) => console.error('Nhắc điểm danh gặp lỗi:', error.code || error.message));
 }, { timezone: 'Asia/Ho_Chi_Minh' });
 // Chạy ngay khi khởi động để không bỏ lỡ mốc nếu dịch vụ vừa restart trong khung giờ nhắc.

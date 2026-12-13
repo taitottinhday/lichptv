@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FACE_FILTERS, FILTER_BY_ID, FILTER_GROUPS, drawFilterLayers, faceGeometry, smoothFace, trackFaces } from '../face-filters.js';
+import { mergeBeauty, warpsFor } from '../face-effects.js';
 
 function recordingContext() {
   const calls = [];
@@ -107,4 +108,23 @@ test('hiệu ứng toàn khung vẫn chạy khi không thấy khuôn mặt', () 
     drawFilterLayers(ctx, id, [], 1.2, { width: 720, height: 960 });
     assert.deepEqual(bad, [], id);
   }
+});
+
+test('biến hình: điểm bóp nắn nằm đúng chỗ trên mặt nghiêng và tối đa 12 điểm', () => {
+  const face = faceGeometry(syntheticLandmarks({ tilt: 0.3 }), 1000, 1000);
+  const warps = warpsFor(FILTER_BY_ID.get('zoiao'), [face, face, face]);
+  assert.equal(warps.length, 6, 'chỉ tính hai khuôn mặt');
+  const [left, right, mouth] = warps;
+  assert.ok(left.x < right.x && left.y < right.y, 'mắt nghiêng theo đầu');
+  assert.ok(mouth.y > left.y && mouth.radius > 100);
+  assert.ok(warps.every((warp) => [warp.x, warp.y, warp.radius, warp.strength, warp.pushX, warp.pushY].every(Number.isFinite)));
+  assert.equal(warpsFor(FILTER_BY_ID.get('vline'), [face, face]).length, 8);
+  assert.deepEqual(warpsFor(FILTER_BY_ID.get('cat'), [face]), []);
+  assert.deepEqual(mergeBeauty({ smooth: 0.5 }, { whiten: 0.6, smooth: 0.2 }, undefined), { smooth: 0.5, whiten: 0.6, rosy: 0 });
+  assert.equal(mergeBeauty(undefined, null), null);
+});
+
+test('mỗi màu mặt nạ là một mã filter riêng', () => {
+  for (const id of ['hood:red', 'masquerade:white', 'clay:pink']) assert.equal(FILTER_BY_ID.get(id)?.id, id);
+  assert.equal(FILTER_BY_ID.has('clay:red'), false);
 });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-cua-vy-v13';
+const CACHE_NAME = 'lich-cua-vy-v14';
 const OFFLINE_ASSET_EXTENSIONS = new Set(['.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest']);
 
 self.addEventListener('install', (event) => {
@@ -103,10 +103,13 @@ self.addEventListener('fetch', (event) => {
 
 async function showAttendanceNotification(payload) {
   const canUseActions = typeof Notification !== 'undefined' && Number(Notification.maxActions) >= 2;
+  const baseTag = payload.tag || 'attendance';
+  // iPhone không kêu lại khi thông báo mới trùng tag: gỡ cái cũ rồi hiện với tag mới để lần nào cũng reo.
+  const earlier = await self.registration.getNotifications().catch(() => []);
+  earlier.filter((item) => item.tag.startsWith(baseTag)).forEach((item) => item.close());
   await self.registration.showNotification(payload.title || '⏰ Đến giờ điểm danh', {
     body: payload.body || 'Vy ơi, nhớ chấm công nha!',
-    // Cùng tag + renotify: mỗi lần nhắc lại sẽ thay thông báo cũ và rung/kêu lại, không chất đống.
-    tag: payload.tag || 'attendance',
+    tag: `${baseTag}-${payload.ring || 1}`,
     renotify: true,
     requireInteraction: true,
     silent: false,

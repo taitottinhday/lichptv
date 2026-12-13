@@ -9,10 +9,11 @@ const SUNDAY = '2026-12-13'; // Chủ nhật: nghỉ (18)
 const midnight = (day) => slotStartMs(day, 'checkin') - (7 * 60 + 30) * 60000;
 const at = (hh, mm, day = DAY) => midnight(day) + (hh * 60 + mm) * 60000;
 
-function harness({ schedule = {}, readSchedule, startMs = at(7, 0) } = {}) {
+function harness({ schedule = {}, readSchedule, startMs = at(7, 0), urgent = false } = {}) {
   let clock = startMs;
   const pushes = [];
   const store = createMemoryAttendanceStore();
+  if (!urgent) store.saveSettings('vy', { urgent: false }); // các bài kiểm dưới đây đếm theo nhịp 2 phút
   const tokens = createAckTokenSigner('unit-test-secret-unit-test-secret-1234');
   const service = createAttendanceService({
     store,
@@ -223,4 +224,39 @@ test('thông báo thử không ảnh hưởng trạng thái điểm danh thật'
   assert.equal(h.pushes[0].payload.test, true);
   assert.equal((await h.service.overview('vy')).slots[0].display, 'upcoming');
   assert.equal((await h.service.sendTest('vy', 'lunch')).ok, false);
+});
+
+test('reo dồn dập: 30 giây một lần trong 10 phút đầu rồi 2 phút một lần', async () => {
+  const h = harness({ urgent: true, startMs: at(7, 30) });
+  for (let ms = at(7, 30); ms <= at(7, 46); ms += 15000) { h.setClock(ms); await h.service.tick(); }
+  const gaps = h.pushes.slice(1).map((push, index) => (push.at - h.pushes[index].at) / 1000);
+  assert.deepEqual(gaps.slice(0, 19), Array(19).fill(30));
+  assert.deepEqual(gaps.slice(-2), [120, 120]);
+});
+
+test('Vy tự đổi giờ: áp dụng ngay, mốc đã bỏ lỡ được tính lại theo giờ mới', async () => {
+  const h = harness({ startMs: at(8, 20) });
+  await h.service.tick();
+  assert.equal((await h.service.overview('vy')).slots[0].display, 'missed');
+  await h.service.updateSettings('vy', { checkinTime: '08:15', checkoutTime: '17:05' });
+  await h.service.tick();
+  const overview = await h.service.overview('vy');
+  assert.deepEqual(overview.slots.map((slot) => slot.time), ['08:15', '17:05']);
+  assert.equal(overview.ringingSlot, 'checkin');
+  assert.equal(h.pushes.at(-1).payload.title.endsWith('08:15'), true);
+  assert.ok(h.tokens.verify(h.pushes.at(-1).payload.ackToken, at(17, 30)), 'token còn dùng được với giờ muộn');
+});
+
+test('đổi sang giờ đã qua hẳn thì không tính bỏ lỡ; đã chấm công thì giữ nguyên; giờ sai bị bỏ qua', async () => {
+  const h = harness({ startMs: at(12, 0) });
+  await h.service.updateSettings('vy', { checkinTime: '06:00', checkoutTime: '25:99', checkinTimeChangedAtMs: 1 });
+  await h.service.tick();
+  const overview = await h.service.overview('vy');
+  assert.equal(overview.slots[0].display, 'later');
+  assert.equal(overview.slots[1].time, '16:30');
+  assert.equal(overview.settings.checkinTimeChangedAtMs, at(12, 0), 'máy khách không tự đặt được mốc đổi giờ');
+  assert.equal(h.pushes.length, 0);
+  await h.service.ack({ role: 'vy', slot: 'checkout', dateKey: DAY, action: 'done' });
+  await h.service.updateSettings('vy', { checkoutTime: '18:00' });
+  assert.equal((await h.service.overview('vy')).slots[1].display, 'done');
 });
