@@ -1,0 +1,40 @@
+/* Bảng "Chỉnh giọng" của phòng karaoke: tông, nhịp, giọng ca sĩ, chữ sớm/trễ, vang mic. */
+.kr-tune { display: grid; gap: 5px; width: min(520px, 100%); max-height: clamp(190px, calc(100dvh - 420px), 440px); margin: 0 auto 10px; padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid rgba(255, 255, 255, .12); border-radius: 18px; background: rgba(255, 255, 255, .06); }
+.kr-set { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kr-set-name { flex: 0 0 auto; color: rgba(255, 255, 255, .82); font-size: 13px; font-weight: 700; }
+.kr-set-tip { margin: -2px 0 2px; color: rgba(255, 255, 255, .55); font-size: 11px; line-height: 1.35; text-align: right; }
+.kr-stepper { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; width: min(300px, 76%); }
+.kr-stepper .kr-button { min-height: 36px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.kr-stepper .kr-button:not(.kr-value):not([id^="krSync"]) { font-size: 20px !important; line-height: 1; }
+.kr-value { border-color: transparent; background: rgba(0, 0, 0, .28); }
+.kr-value:disabled { opacity: .85; }
+.kr-value:not(:disabled) { color: #ffd23f; }
+.kr-segment { display: grid; grid-template-columns: repeat(3, 1fr); width: min(300px, 76%); overflow: hidden; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; }
+.kr-segment button { min-height: 34px; padding: 0 4px; border: 0; background: transparent; color: rgba(255, 255, 255, .78); font-size: 12px !important; font-weight: 700 !important; white-space: nowrap; cursor: pointer; }
+.kr-segment button[aria-pressed="true"] { background: #fff; color: #140f2b; }
+.kr-segment button:disabled { opacity: .35; cursor: default; }
+.kr-echo { width: min(300px, 76%); min-height: 36px; }
+.kr-echo.is-on { border-color: transparent; background: linear-gradient(110deg, #ff496b, #c0447f); }
+.kr-mix { display: grid; gap: 2px; }
+.kr-mix label { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: rgba(255, 255, 255, .7); font-size: 12px; }
+.kr-mix input { width: min(300px, 76%); min-height: 28px; margin: 0; accent-color: #ff6fb1; touch-action: pan-x; }
+.kr-tune-toggle.is-adjusted { border-color: #ffd23f; color: #ffd23f; }
+
+@media (max-width: 520px) {
+  .kr-tune-toggle { order: 6; }
+}
+/* Màn hình thấp (xoay ngang): bảng mở thành ngăn bên phải, không đẩy lời bài hát đi mất. */
+@media (max-height: 520px) {
+  .kr-controls { position: relative; }
+  .kr-tune { position: absolute; z-index: 3; right: max(10px, env(safe-area-inset-right)); bottom: calc(100% + 6px); width: min(360px, 60vw); max-height: calc(100dvh - 100% - 62px); margin: 0; background: rgba(16, 12, 34, .96); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+  .kr-set-tip { display: none; }
+}
+/* Điện thoại nhỏ: bảng đang mở thì thu chữ lại để hai câu đang hát vẫn hiện đủ. */
+@media (min-height: 521px) and (max-height: 740px) {
+  .karaoke-room:has(#krTune:not([hidden])) .kr-stage { gap: 6px; padding-block: 8px; }
+  .karaoke-room:has(#krTune:not([hidden])) .kr-lines { gap: 4px; margin-bottom: 0; }
+  .karaoke-room:has(#krTune:not([hidden])) .kr-countdown { min-height: 16px; font-size: 15px; line-height: 16px; }
+  .karaoke-room:has(#krTune:not([hidden])) .kr-line { min-height: 1.3em; font-size: clamp(21px, 5.8vw, 40px); }
+}
+/* Bảng đang mở thì bỏ khoảng dành sẵn cho lời (karaoke-scenery.css), để hai câu không bị đẩy xuống dưới bảng. */
+.karaoke-room:has(#krTune:not([hidden])) .kr-stage .kr-lines { min-height: 0; margin-bottom: 0; }

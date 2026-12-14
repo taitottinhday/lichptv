@@ -29,3 +29,4 @@ __pycache__/
 
 # Lời ứng viên chưa được xác minh (không đưa vào app)
 /.lyrics-candidates*/
+/.guides/

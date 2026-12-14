@@ -30,6 +30,10 @@ let songId;
 let missingSongId;
 let fakePath;
 let createdFolder = false;
+const guideFolder = new URL('../.guides/', import.meta.url);
+const fakeGuide = Buffer.alloc(40_000, 9);
+let guidePath;
+let createdGuideFolder = false;
 let serverProcess;
 let token;
 
@@ -42,6 +46,13 @@ before(async () => {
   [songId, missingSongId] = UNIQUE_KARAOKE_SONGS.map((song) => song.songId).filter((id) => !taken.has(`${id}.mp3`));
   fakePath = new URL(`${songId}.mp3`, folder);
   await writeFile(fakePath, fakeBeat);
+  createdGuideFolder = !await exists(guideFolder);
+  await mkdir(guideFolder, { recursive: true });
+  // Bài thử không có beat thật trên máy, nên cũng không đè lên bản giọng dẫn thật.
+  if (!await exists(new URL(`${songId}.mp3`, guideFolder))) {
+    guidePath = new URL(`${songId}.mp3`, guideFolder);
+    await writeFile(guidePath, fakeGuide);
+  }
   serverProcess = spawn(process.execPath, ['server.mjs'], { cwd: process.cwd(), env: childEnv, stdio: ['ignore', 'ignore', 'pipe'] });
   let startupError = '';
   serverProcess.stderr.setEncoding('utf8').on('data', (chunk) => { startupError += chunk; });
@@ -63,6 +74,8 @@ after(async () => {
   if (serverProcess && serverProcess.exitCode === null) serverProcess.kill();
   if (fakePath) await rm(fakePath, { force: true });
   if (createdFolder) await rmdir(folder).catch(() => {});
+  if (guidePath) await rm(guidePath, { force: true });
+  if (createdGuideFolder) await rmdir(guideFolder).catch(() => {});
 });
 
 const authorized = () => ({ headers: { Authorization: `Bearer ${token}` } });
@@ -104,4 +117,20 @@ test('phòng karaoke: đường dẫn của bài này không nghe được bài 
   const withoutBeat = await fetch(`${origin}/api/audio/url/${missingSongId}?variant=karaoke`, authorized());
   assert.equal(withoutBeat.status, 404);
   assert.equal((await withoutBeat.json()).code, 'KARAOKE_NOT_FOUND');
+});
+
+test('phòng karaoke: bản giọng dẫn là file riêng, có danh sách riêng và phát đúng file đó', async () => {
+  const tracks = await (await fetch(`${origin}/api/karaoke/tracks`, authorized())).json();
+  assert.ok(tracks.guideIds.includes(songId));
+  assert.ok(!tracks.guideIds.includes(missingSongId));
+
+  const data = await (await fetch(`${origin}/api/audio/url/${songId}?variant=guide`, authorized())).json();
+  assert.equal(data.variant, 'guide');
+  assert.match(data.audioUrl, new RegExp(`^/api/audio/stream/${songId}\\?variant=guide&ticket=`));
+  const whole = await fetch(`${origin}${data.audioUrl}`);
+  assert.equal((await whole.arrayBuffer()).byteLength, guidePath ? fakeGuide.length : Number(whole.headers.get('content-length')));
+
+  const missing = await fetch(`${origin}/api/audio/url/${missingSongId}?variant=guide`, authorized());
+  assert.equal(missing.status, 404);
+  assert.equal((await fetch(`${origin}/api/audio/url/${songId}?variant=guide`)).status, 401);
 });

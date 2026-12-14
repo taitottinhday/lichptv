@@ -85,10 +85,15 @@ Lưu ý: mp3 trong thư mục project (kể cả `reports/karaoke-local-audio-ov
 
 ### Phòng karaoke
 
-Màn hình riêng, mở bằng nút **Vào phòng karaoke** (hoặc **🎤 Karaoke** trong trình nghe). Chỉ phát **nhạc beat** (đã tách bỏ giọng ca sĩ bằng demucs) và lời chạy kiểu quán karaoke: hai dòng xen kẽ, chữ tô dần theo từng từ, đếm ngược trước khi vào câu, thẻ nhạc dạo, chấm điểm vui bằng mic, tự chuyển bài. Bài trong *danh sách mình sẽ hát* được xếp lên đầu. Phòng chỉ liệt kê bài **có cả beat lẫn lời chạy đã đạt** (`verified`).
+Màn hình riêng, mở bằng nút **Vào phòng karaoke** (hoặc **🎤 Karaoke** trong trình nghe). Mặc định phát **nhạc beat** (đã tách bỏ giọng ca sĩ bằng demucs) với lời chạy kiểu quán karaoke: hai dòng xen kẽ, chữ tô dần theo từng từ, đếm ngược trước khi vào câu, thẻ nhạc dạo, chấm điểm vui bằng mic, tự chuyển bài. Bài trong *danh sách mình sẽ hát* được xếp lên đầu. Phòng chỉ liệt kê bài **có cả beat lẫn lời chạy đã đạt** (`verified`).
 
 - Nút **＋** trong danh sách xếp bài vào hàng chờ "hát sau"; hết bài (hoặc bấm ⏭) thì hát theo hàng chờ trước.
-- Nút **Chữ lệch?** chỉnh chữ sớm/trễ từng 0,1 giây (tối đa 2 giây) và nhớ theo máy, để bù loa hoặc tai nghe Bluetooth làm tiếng tới trễ.
+- Nút **🎚 Chỉnh giọng** mở bảng điều khiển như đầu karaoke:
+  - **Tông** −6 đến +6 nửa cung (không đổi nhịp) và **Nhịp** 80–120% (không đổi tông). Nhớ riêng từng bài trên máy.
+  - **Ca sĩ**: *Tắt* (beat) · *Hát dẫn* (beat cộng giọng ca sĩ nhỏ) · *Bản gốc* (nghe mẫu). Đổi giữa chừng vẫn giữ chỗ đang hát.
+  - **Chữ** chỉnh sớm/trễ từng 0,1 giây (tối đa 2 giây), nhớ theo máy, để bù loa hoặc tai nghe Bluetooth làm tiếng tới trễ.
+  - **Vang mic**: giọng qua mic có nhại và vang, nghe ngay trong tai. Chỉ dùng tai nghe có dây (loa ngoài sẽ hú, Bluetooth trễ).
+- Đổi tông dùng `signalsmith-stretch` (MIT), chỉ tải khi bấm lần đầu; nhạc trễ thêm khoảng 0,12 giây và chữ tự bù.
 - Beat sinh ra cùng lúc canh lời: `.instrumentals/<songId>.mp3` (128 kbps, cùng độ dài với bản gốc nên lời khớp). Chạy trên máy thì server phát thẳng file này.
 - Đưa beat lên R2 cho bản deploy (chỉ bài bản gốc đã có trên R2; không ghi đè; ghi `public/instrumental-manifest.json`):
 
@@ -97,8 +102,17 @@ node scripts/upload-audio-to-r2.mjs --instrumentals           # chạy thử
 node scripts/upload-audio-to-r2.mjs --instrumentals --upload  # tải lên rồi commit manifest
 ```
 
+- Bản giọng dẫn là file trộn sẵn `.guides/<songId>.mp3` (beat giữ nguyên độ to, giọng ca sĩ còn 35%), tạo từ `.audio-cbr/` và `.instrumentals/` (cần ffmpeg), đưa lên R2 và ghi `public/guide-manifest.json`:
+
+```bash
+node scripts/build-guide-tracks.mjs
+node scripts/upload-audio-to-r2.mjs --guides --upload
+```
+
+Đổi beat hoặc bản gốc của một bài thì xóa `.guides/<songId>.mp3` rồi chạy lại hai lệnh trên. Script tải lên không ghi đè object đã có, nên phải xóa object `guide/<songId>.mp3` trên R2 trước.
+
 - Chất lượng tách giọng tùy bản phối: thỉnh thoảng còn nghe loáng thoáng giọng bè hoặc tiếng vang. Phòng karaoke cần mạng (beat không lưu offline).
-- Mã nguồn: `karaoke-room.js` (màn hình), `karaoke-stage.js` (câu nào hiện ở đâu, đếm ngược, tô chữ), `karaoke-judge.js` (chấm điểm); server: `/api/karaoke/tracks` và `?variant=karaoke` của `/api/audio/*`.
+- Mã nguồn: `karaoke-room.js` (màn hình), `karaoke-stage.js` (câu nào hiện ở đâu, đếm ngược, tô chữ), `karaoke-judge.js` (chấm điểm), `karaoke-sound.js` (tông, nhịp, mic và vang); server: `/api/karaoke/tracks` và `?variant=karaoke|guide` của `/api/audio/*`.
 
 `scripts/align_lyrics.py` là cách canh cũ (chỉ dùng Whisper), giữ lại để tham khảo. `scripts/check_sync_vs_lrclib.py` đối chiếu độ lệch với LRCLIB (chỉ để kiểm tra, không lưu gì). Kiểm thử: `node --test` và `python -m unittest discover -s tests -p "test_*.py"`.
 

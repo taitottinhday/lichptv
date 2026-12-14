@@ -50,6 +50,8 @@ const localAudioOverridesPath = resolve(fileURLToPath(new URL('./reports/karaoke
 const karaokeLrcManifestPath = resolve(fileURLToPath(new URL('./public/karaoke-lrc-manifest.json', import.meta.url)));
 const instrumentalManifestPath = resolve(fileURLToPath(new URL('./public/instrumental-manifest.json', import.meta.url)));
 const localInstrumentalDir = resolve(fileURLToPath(new URL('./.instrumentals/', import.meta.url)));
+const guideManifestPath = resolve(fileURLToPath(new URL('./public/guide-manifest.json', import.meta.url)));
+const localGuideDir = resolve(fileURLToPath(new URL('./.guides/', import.meta.url)));
 const databaseUrl = process.env.DATABASE_URL;
 const pool = databaseUrl ? new Pool({ connectionString: databaseUrl, ssl: databaseUrl.includes('localhost') ? false : { rejectUnauthorized: false }, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000, query_timeout: 12000, statement_timeout: 10000, max: 8 }) : null;
 const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/$/, '');
@@ -1582,10 +1584,17 @@ function streamLocalProjectAudio(request, response, localAudio) {
   return undefined;
 }
 
-// ---- Nhạc beat (đã tách giọng ca sĩ) cho phòng karaoke -------------------------------------------------
-async function readInstrumentalManifest() {
+// ---- Nhạc cho phòng karaoke: beat (đã tách giọng ca sĩ) và bản giọng dẫn (beat + giọng ca sĩ nhỏ) -----
+/** Tham số ?variant= → nơi để file. `folder` cũng là thư mục object trên R2. */
+const KARAOKE_VARIANTS = {
+  karaoke: { folder: 'instrumental', manifestPath: instrumentalManifestPath, localDir: localInstrumentalDir },
+  guide: { folder: 'guide', manifestPath: guideManifestPath, localDir: localGuideDir }
+};
+const karaokeVariant = (name) => (typeof name === 'string' && Object.hasOwn(KARAOKE_VARIANTS, name) ? KARAOKE_VARIANTS[name] : null);
+
+async function readKaraokeManifest(variant) {
   try {
-    const manifest = JSON.parse(await readFile(instrumentalManifestPath, 'utf8'));
+    const manifest = JSON.parse(await readFile(variant.manifestPath, 'utf8'));
     return manifest?.schemaVersion === 1 && manifest.entries && typeof manifest.entries === 'object' ? manifest.entries : {};
   } catch (error) {
     if (error.code === 'ENOENT') return {};
@@ -1593,8 +1602,8 @@ async function readInstrumentalManifest() {
   }
 }
 
-async function localInstrumental(songId) {
-  const filePath = resolve(localInstrumentalDir, `${songId}.mp3`);
+async function localKaraokeFile(variant, songId) {
+  const filePath = resolve(variant.localDir, `${songId}.mp3`);
   try {
     const fileInfo = await stat(filePath);
     return fileInfo.isFile() && fileInfo.size >= 16_000 ? { filePath, fileInfo } : null;
@@ -1604,13 +1613,23 @@ async function localInstrumental(songId) {
   }
 }
 
-/** Bản beat của một bài: file trong .instrumentals (máy phát triển) hoặc object riêng trên R2. */
-async function instrumentalFor(songId) {
-  const entry = (await readInstrumentalManifest())[songId] || null;
-  const local = await localInstrumental(songId);
+/** File của một bài: trong thư mục trên máy phát triển, hoặc object riêng trên R2. */
+async function karaokeTrackFor(variant, songId) {
+  const entry = (await readKaraokeManifest(variant))[songId] || null;
+  const local = await localKaraokeFile(variant, songId);
   if (local) return { entry, local };
-  if (!entry || entry.objectKey !== `instrumental/${songId}.mp3` || !r2Configured) return null;
+  if (!entry || entry.objectKey !== `${variant.folder}/${songId}.mp3` || !r2Configured) return null;
   return { entry, local: null };
+}
+
+async function karaokeSongIds(variant) {
+  const entries = await readKaraokeManifest(variant);
+  const localFiles = await readdir(variant.localDir).catch((error) => { if (error.code === 'ENOENT') return []; throw error; });
+  const songIds = new Set([
+    ...(r2Configured ? Object.keys(entries) : []),
+    ...localFiles.filter((name) => name.endsWith('.mp3') && !name.endsWith('.tmp.mp3')).map((name) => name.slice(0, -4))
+  ]);
+  return [...songIds].filter((songId) => karaokeSongById(songId));
 }
 
 app.get('/api/karaoke/tracks', async (request, response) => {
@@ -1619,13 +1638,8 @@ app.get('/api/karaoke/tracks', async (request, response) => {
     return response.status(401).json({ code: 'AUDIO_AUTH_REQUIRED', error: 'Phiên đăng nhập không hợp lệ.' });
   }
   try {
-    const entries = await readInstrumentalManifest();
-    const localFiles = await readdir(localInstrumentalDir).catch((error) => { if (error.code === 'ENOENT') return []; throw error; });
-    const songIds = new Set([
-      ...(r2Configured ? Object.keys(entries) : []),
-      ...localFiles.filter((name) => name.endsWith('.mp3') && !name.endsWith('.tmp.mp3')).map((name) => name.slice(0, -4))
-    ]);
-    return response.json({ ok: true, songIds: [...songIds].filter((songId) => karaokeSongById(songId)) });
+    const [songIds, guideIds] = await Promise.all([karaokeSongIds(KARAOKE_VARIANTS.karaoke), karaokeSongIds(KARAOKE_VARIANTS.guide)]);
+    return response.json({ ok: true, songIds, guideIds });
   } catch (error) {
     console.error('Không đọc được danh sách nhạc beat:', error.message);
     return response.status(503).json({ code: 'KARAOKE_TRACKS_UNAVAILABLE', error: 'Chưa đọc được danh sách nhạc beat.' });
@@ -1639,14 +1653,16 @@ app.get('/api/audio/url/:songId', async (request, response) => {
   }
   const song = karaokeSongById(request.params.songId);
   if (!song) return response.status(404).json({ code: 'SONG_NOT_FOUND', error: 'Không tìm thấy bài karaoke này.' });
-  if (request.query.variant === 'karaoke') {
+  const variant = karaokeVariant(request.query.variant);
+  if (variant) {
+    const name = request.query.variant;
     try {
-      const track = await instrumentalFor(song.songId);
+      const track = await karaokeTrackFor(variant, song.songId);
       if (!track) return response.status(404).json({ code: 'KARAOKE_NOT_FOUND', error: 'Bài này chưa có nhạc beat cho phòng karaoke.' });
       return response.json({
         songId: song.songId,
-        variant: 'karaoke',
-        audioUrl: `/api/audio/stream/${encodeURIComponent(song.songId)}?variant=karaoke&ticket=${encodeURIComponent(createAudioStreamTicket(song.songId))}`,
+        variant: name,
+        audioUrl: `/api/audio/stream/${encodeURIComponent(song.songId)}?variant=${name}&ticket=${encodeURIComponent(createAudioStreamTicket(song.songId))}`,
         mimeType: 'audio/mpeg',
         audioSource: track.local ? 'local-project' : 'cloudflare-r2-private',
         durationSeconds: Number(track.entry?.durationSeconds) || null,
@@ -1707,9 +1723,10 @@ app.get('/api/audio/stream/:songId', async (request, response) => {
   }
   const song = karaokeSongById(songId);
   if (!song) return response.status(404).end();
-  if (request.query.variant === 'karaoke') {
+  const variant = karaokeVariant(request.query.variant);
+  if (variant) {
     let track;
-    try { track = await instrumentalFor(songId); } catch { return response.status(503).end(); }
+    try { track = await karaokeTrackFor(variant, songId); } catch { return response.status(503).end(); }
     if (!track) return response.status(404).end();
     if (track.local) return streamLocalProjectAudio(request, response, track.local);
     return proxyR2Audio(request, response, track.entry.objectKey);

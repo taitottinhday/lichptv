@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="wheel.css" />
     <link rel="stylesheet" href="photo-wall.css" />
     <link rel="stylesheet" href="karaoke-scenery.css" />
+    <link rel="stylesheet" href="karaoke-tune.css" />
     <title>Lịch của Vy · đi làm vui vẻ nhé</title>
   </head>
   <body>
@@ -647,20 +648,57 @@
           <span id="krDuration">0:00</span>
         </div>
         <p class="kr-status" id="krStatus" role="status" aria-live="polite"></p>
-        <div class="kr-sync" id="krSync" hidden>
-          <p>Loa, tai nghe Bluetooth thường làm tiếng tới trễ. Nếu chữ chạy trước nhạc, bấm “Chữ chậm lại”.</p>
-          <div role="group" aria-label="Chỉnh chữ sớm hay trễ">
-            <button class="kr-button" id="krSyncSlower" type="button">Chữ chậm lại</button>
-            <button class="kr-button kr-sync-value" id="krSyncReset" type="button" title="Đặt lại về chuẩn" disabled><span id="krSyncValue" aria-live="polite">Chuẩn</span></button>
-            <button class="kr-button" id="krSyncFaster" type="button">Chữ nhanh lên</button>
+        <div class="kr-tune" id="krTune" role="group" aria-label="Chỉnh giọng" hidden>
+          <div class="kr-set">
+            <span class="kr-set-name">Tông</span>
+            <div class="kr-stepper">
+              <button class="kr-button" id="krKeyDown" type="button" aria-label="Hạ tông">−</button>
+              <button class="kr-button kr-value" id="krKeyReset" type="button" title="Về tông gốc" disabled><span id="krKeyValue" aria-live="polite">Gốc</span></button>
+              <button class="kr-button" id="krKeyUp" type="button" aria-label="Nâng tông">+</button>
+            </div>
+          </div>
+          <p class="kr-set-tip">Nữ hát bài nam: thử +3 đến +5 · Nam hát bài nữ: −3 đến −5</p>
+          <div class="kr-set">
+            <span class="kr-set-name">Nhịp</span>
+            <div class="kr-stepper">
+              <button class="kr-button" id="krTempoDown" type="button" aria-label="Chậm lại">−</button>
+              <button class="kr-button kr-value" id="krTempoReset" type="button" title="Về nhịp gốc" disabled><span id="krTempoValue" aria-live="polite">Gốc</span></button>
+              <button class="kr-button" id="krTempoUp" type="button" aria-label="Nhanh lên">+</button>
+            </div>
+          </div>
+          <div class="kr-set">
+            <span class="kr-set-name">Ca sĩ</span>
+            <div class="kr-segment" role="group" aria-label="Giọng ca sĩ">
+              <button type="button" data-kr-vocal="off" aria-pressed="true">Tắt</button>
+              <button type="button" data-kr-vocal="guide" aria-pressed="false">Hát dẫn</button>
+              <button type="button" data-kr-vocal="full" aria-pressed="false">Bản gốc</button>
+            </div>
+          </div>
+          <div class="kr-set">
+            <span class="kr-set-name">Chữ</span>
+            <div class="kr-stepper">
+              <button class="kr-button" id="krSyncSlower" type="button" title="Chữ chạy trước nhạc thì bấm nút này">Chậm lại</button>
+              <button class="kr-button kr-value" id="krSyncReset" type="button" title="Đặt lại về chuẩn" disabled><span id="krSyncValue" aria-live="polite">Chuẩn</span></button>
+              <button class="kr-button" id="krSyncFaster" type="button">Nhanh lên</button>
+            </div>
+          </div>
+          <div class="kr-set">
+            <span class="kr-set-name">Vang mic</span>
+            <button class="kr-button kr-echo" id="krEcho" type="button">🎤 Bật mic</button>
+          </div>
+          <p class="kr-set-tip">Chỉ bật với tai nghe dây: loa ngoài sẽ hú, Bluetooth bị trễ.</p>
+          <div class="kr-mix" id="krMix" hidden>
+            <label><span>Độ vang</span><input id="krEchoAmount" type="range" min="0" max="1" step="0.05" value="0.45" /></label>
+            <label><span>Tiếng mic</span><input id="krMicLevel" type="range" min="0" max="2" step="0.05" value="1" /></label>
+            <label><span>Tiếng nhạc</span><input id="krMusicLevel" type="range" min="0" max="1" step="0.05" value="0.8" /></label>
           </div>
         </div>
         <div class="kr-transport" role="toolbar" aria-label="Điều khiển phòng karaoke">
           <button class="kr-button kr-judge" id="krJudge" type="button" disabled>🎙️ Chấm điểm</button>
-          <button class="kr-button kr-sync-toggle" id="krSyncToggle" type="button" aria-expanded="false" aria-controls="krSync">⏱ Chữ lệch?</button>
           <button class="kr-button kr-round" id="krRestart" type="button" aria-label="Hát lại từ đầu" disabled>↺</button>
           <button class="kr-play" id="krPlay" type="button" aria-label="Phát" disabled>▶</button>
           <button class="kr-button kr-round" id="krNext" type="button" aria-label="Bài tiếp theo" disabled>⏭</button>
+          <button class="kr-button kr-tune-toggle" id="krTuneToggle" type="button" aria-expanded="false" aria-controls="krTune">🎚 Chỉnh giọng</button>
           <label class="kr-volume"><span aria-hidden="true">🔊</span><input id="krVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Âm lượng nhạc beat" /></label>
         </div>
       </footer>

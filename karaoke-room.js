@@ -7,10 +7,16 @@ import { OFFSET_STEP_SECONDS, clampOffset, lineTokens, nextInLine, offsetLabel, 
 import { MIN_LINE_SAMPLES, karaokePitchFromBuffer, lineGrade, lineScore, summarizePerformance, voiceThreshold } from './karaoke-judge.js';
 import { showScore } from './karaoke-score.js';
 import { createKaraokeScenery } from './karaoke-scenery.js';
+import {
+  KEY_LIMIT, TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, clampKey, clampTempo, createKaraokeSound, keyLabel, readTune, readVocalMode, saveTune,
+  saveVocalMode, tempoLabel
+} from './karaoke-sound.js';
 
 const NEXT_SONG_DELAY_MS = 2500;
 const JUDGE_LIMIT_SECONDS = 480;
 const START_HINT = 'Chạm ▶ để bắt đầu hát.';
+// Mỗi chế độ giọng ca sĩ là một file riêng trên server ('' là bản gốc của trình nghe nhạc).
+const VOCAL_VARIANTS = { off: 'karaoke', guide: 'guide', full: '' };
 // Mức chỉnh chữ sớm/trễ lưu theo máy: độ trễ là do loa/tai nghe, không phải do bài hát.
 const OFFSET_STORAGE_KEY = 'lichptv-karaoke-offset';
 
@@ -59,6 +65,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   const lineElements = [$('krLineTop'), $('krLineBottom')];
   const slotState = new WeakMap();
   const scenery = createKaraokeScenery({ root, stage: $('krStage') });
+  const sound = createKaraokeSound({ audio });
 
   let readySongs = [];
   let catalogMessage = '';
@@ -71,13 +78,17 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   let judge = null;
   let judgeRequest = 0;
   let autoJudge = false; // đã bật chấm điểm thì bài sau tự chấm tiếp
-  let judgeContext = null; // tạo từ lần chạm đầu, dùng lại để iPhone không chặn
   let dragging = false;
   let opener = null;
   let historyEntry = false;
   let ignorePop = false;
   let waiting = []; // songId trong hàng "hát sau"
   let offset = readOffset(); // giây; dương là chữ chạy trễ lại
+  let tune = { key: 0, tempo: 1 }; // tông và nhịp của bài đang chọn
+  let vocalMode = readVocalMode();
+  let vocalRequest = 0;
+  let guideIds = new Set();
+  let echoBusy = false; // đang chờ cấp quyền mic
 
   const isOpen = () => !root.hidden;
   const setStatus = (message = '') => { $('krStatus').textContent = message; };
@@ -95,6 +106,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     if (!tracksResponse.ok || !Array.isArray(tracks.songIds) || !indexResponse.ok) throw new Error('Chưa tải được danh sách bài.');
     const index = await indexResponse.json();
     const beats = new Set(tracks.songIds);
+    guideIds = new Set(Array.isArray(tracks.guideIds) ? tracks.guideIds : []);
     return songs.filter((song) => beats.has(song.songId) && index.songs?.[song.songId]?.status === 'verified');
   }
 
@@ -168,12 +180,8 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
 
   // ---- Chỉnh chữ sớm/trễ --------------------------------------------------------------------------------
   function renderOffset() {
-    const label = offsetLabel(offset);
-    $('krSyncValue').textContent = label;
+    $('krSyncValue').textContent = offsetLabel(offset);
     $('krSyncReset').disabled = !offset;
-    const toggle = $('krSyncToggle');
-    toggle.textContent = offset ? `⏱ ${label}` : '⏱ Chữ lệch?';
-    toggle.classList.toggle('is-adjusted', Boolean(offset));
   }
 
   function setOffset(value) {
@@ -183,6 +191,149 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     } catch { /* Trình duyệt chặn lưu thì chỉ giữ trong lần này. */ }
     renderOffset();
     render();
+  }
+
+  // ---- Tông, nhịp, giọng ca sĩ, vang mic ----------------------------------------------------------------
+  /** Giọng ca sĩ đang hiện trên nút: đang đổi thì là cái vừa bấm, không thì là file đang phát. */
+  const shownVocal = () => current?.pending || current?.mode || vocalMode;
+
+  function renderTune() {
+    const key = sound.canShift ? tune.key : 0;
+    $('krKeyValue').textContent = keyLabel(key);
+    $('krKeyReset').disabled = !key;
+    $('krKeyDown').disabled = !sound.canShift || key <= -KEY_LIMIT;
+    $('krKeyUp').disabled = !sound.canShift || key >= KEY_LIMIT;
+    $('krTempoValue').textContent = tempoLabel(tune.tempo);
+    $('krTempoReset').disabled = tune.tempo === 1;
+    $('krTempoDown').disabled = tune.tempo <= TEMPO_MIN;
+    $('krTempoUp').disabled = tune.tempo >= TEMPO_MAX;
+    ['krKeyDown', 'krKeyUp', 'krTempoDown', 'krTempoUp'].forEach((id) => { if (!current) $(id).disabled = true; });
+    $('krEcho').disabled = !sound.canEcho || echoBusy;
+    const noGuide = Boolean(current) && !guideIds.has(current.song.songId);
+    root.querySelectorAll('[data-kr-vocal]').forEach((button) => {
+      // Đánh dấu đúng thứ đang nghe: bài chưa có giọng dẫn thì đang là beat, dù máy vẫn nhớ "Hát dẫn".
+      button.setAttribute('aria-pressed', String(button.dataset.krVocal === shownVocal()));
+      button.disabled = button.dataset.krVocal === 'guide' && noGuide;
+    });
+    const echoOn = sound.echoOn;
+    $('krEcho').textContent = echoOn ? '■ Tắt mic' : '🎤 Bật mic';
+    $('krEcho').classList.toggle('is-on', echoOn);
+    $('krMix').hidden = !echoOn;
+    const toggle = $('krTuneToggle');
+    const changed = [key ? `Tông ${keyLabel(key)}` : '', tune.tempo !== 1 ? `Nhịp ${tempoLabel(tune.tempo)}` : ''].filter(Boolean);
+    toggle.textContent = `🎚 ${changed.join(' · ') || 'Chỉnh giọng'}`;
+    toggle.classList.toggle('is-adjusted', Boolean(changed.length || offset));
+  }
+
+  /** Áp tông + nhịp của bài đang chọn. Gọi được nhiều lần; chưa đổi được tông thì chạm ▶ sẽ thử lại. */
+  async function applyTune() {
+    const song = current?.song;
+    sound.setTempo(tune.tempo);
+    renderTune();
+    if (!sound.canShift) return;
+    let applied = false;
+    try {
+      applied = await sound.setKey(tune.key);
+    } catch (error) {
+      console.error('Không đổi được tông:', error);
+    }
+    if (!applied && current?.song === song) setStatus('Chưa đổi được tông, đang hát tông gốc. Chạm ▶ để thử lại.');
+    render();
+  }
+
+  function changeTune(changes) {
+    if (!current) return;
+    tune = { key: clampKey(changes.key ?? tune.key), tempo: clampTempo(changes.tempo ?? tune.tempo) };
+    saveTune(current.song.songId, tune);
+    applyTune();
+  }
+
+  /** Chuẩn bị Web Audio ngay trong thao tác chạm nếu bài sắp hát có tông riêng (iPhone đòi vậy). */
+  function unlockFor(song) {
+    sound.resume(); // nhạc đã đi qua Web Audio mà context đang ngủ thì bài mới sẽ câm
+    if (song && readTune(song.songId).key) sound.unlock();
+  }
+
+  async function audioUrlFor(songId, mode) {
+    const variant = VOCAL_VARIANTS[mode];
+    const response = await fetch(`/api/audio/url/${encodeURIComponent(songId)}${variant ? `?variant=${variant}` : ''}`, {
+      cache: 'no-store', headers: { Authorization: `Bearer ${getToken()}` }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.songId !== songId || (data.variant || '') !== variant || typeof data.audioUrl !== 'string') {
+      throw Object.assign(new Error(data.error || 'Chưa mở được nhạc beat.'), { status: response.status });
+    }
+    const url = new URL(data.audioUrl, window.location.origin);
+    if (url.origin !== window.location.origin) throw new Error('Đường dẫn audio không an toàn; đã chặn phát.');
+    return url.href;
+  }
+
+  /** Bài chưa có bản giọng dẫn thì hát với beat, không báo lỗi cả bài. */
+  async function audioUrlOrBeat(songId, mode) {
+    try {
+      return { url: await audioUrlFor(songId, mode), mode };
+    } catch (error) {
+      if (mode === 'off' || error.status !== 404) throw error;
+      return { url: await audioUrlFor(songId, 'off'), mode: 'off' };
+    }
+  }
+
+  /** Đổi giọng ca sĩ giữa chừng: thay file, giữ nguyên chỗ đang hát. */
+  async function setVocal(mode) {
+    if (mode === shownVocal()) return;
+    vocalMode = mode;
+    saveVocalMode(mode);
+    if (current) current.pending = mode;
+    renderTune();
+    if (!current || current.failed) return;
+    if (!current.ready && !current.resume) { loadSong(current.song, { start: autoplay }); return; }
+    const target = current;
+    const id = ++vocalRequest;
+    try {
+      const { url, mode: got } = await audioUrlOrBeat(target.song.songId, mode);
+      if (id !== vocalRequest || current !== target) return;
+      target.resume ||= { time: audio.currentTime, playing: !audio.paused && !audio.ended };
+      target.ready = false;
+      target.mode = got;
+      target.pending = '';
+      audio.src = url;
+      audio.load();
+      if (got !== mode) setStatus('Bài này chưa có giọng dẫn.');
+    } catch (error) {
+      if (id !== vocalRequest || current !== target) return;
+      target.pending = ''; // chưa đổi được: nút trở lại đúng cái đang nghe, bấm lại để thử
+      renderTune();
+      setStatus(error instanceof TypeError ? 'Mất mạng, chưa đổi được.' : error.message);
+    }
+  }
+
+  async function toggleEcho() {
+    if (sound.echoOn) {
+      sound.stopEcho();
+      sound.setMusicLevel(1);
+      renderTune();
+      return;
+    }
+    echoBusy = true;
+    $('krEcho').disabled = true;
+    setStatus('Đang bật mic…');
+    try {
+      sound.setMusicLevel(Number($('krMusicLevel').value));
+      const started = await sound.startEcho();
+      setStatus(started ? 'Mic đã có vang. Nếu nghe hú thì tắt mic ngay nhé.' : 'Chưa bật được vang, thử lại nhé.');
+      if (!started) sound.setMusicLevel(1);
+      renderTune();
+      if (started) $('krMix').scrollIntoView({ block: 'nearest' }); // ba thanh chỉnh nằm cuối bảng
+    } catch (error) {
+      sound.stopEcho();
+      sound.setMusicLevel(1);
+      setStatus(error.name === 'NotAllowedError'
+        ? 'Mic đang bị từ chối quyền. Cho phép dùng mic trong cài đặt rồi thử lại nha.'
+        : 'Chưa bật được mic, thử lại nhé.');
+    } finally {
+      echoBusy = false;
+      renderTune();
+    }
   }
 
   // ---- Màn hình lời ------------------------------------------------------------------------------------
@@ -234,7 +385,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   function render() {
     renderProgress();
     if (!current?.ready) return;
-    const time = audio.currentTime - offset; // vị trí mà người hát thực sự đang nghe thấy
+    const time = audio.currentTime - sound.delay - offset; // vị trí mà người hát thực sự đang nghe thấy
     const view = stageAt(current.lines, time);
     paintLine(lineElements[0], view.top, view.active, time);
     paintLine(lineElements[1], view.bottom, view.active, time);
@@ -248,7 +399,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   }
 
   function renderProgress() {
-    const time = current?.ready ? audio.currentTime : 0;
+    const time = current?.ready ? audio.currentTime : current?.resume?.time || 0;
     if (!dragging) seek.value = String(time);
     const elapsed = formatTime(time);
     if ($('krElapsed').textContent !== elapsed) $('krElapsed').textContent = elapsed;
@@ -268,6 +419,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     $('krNext').disabled = !nextSong();
     $('krJudge').disabled = !ready && !judge;
     renderProgress();
+    renderTune();
   }
 
   function startLoop() {
@@ -337,11 +489,15 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
 
   async function loadSong(song, { start = true } = {}) {
     const id = ++requestId;
+    vocalRequest += 1;
     window.clearTimeout(nextTimer);
     discardJudge();
     hideScore();
     stopAudio();
-    current = { song, lines: [], audioDuration: 0, ready: false, failed: false };
+    if (vocalMode === 'full' && current?.song !== song) vocalMode = readVocalMode(); // nghe mẫu chỉ cho bài đang chọn
+    current = { song, lines: [], audioDuration: 0, ready: false, failed: false, resume: null };
+    tune = readTune(song.songId);
+    applyTune();
     autoplay = start;
     waiting = waiting.filter((songId) => songId !== song.songId);
     clearStage();
@@ -352,25 +508,19 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     renderControls();
     renderPicker();
     try {
-      const token = getToken();
-      const [syncResponse, urlResponse] = await Promise.all([
+      const [syncResponse, track] = await Promise.all([
         fetch(`/lyrics-sync/${encodeURIComponent(song.songId)}.json`, { cache: 'no-cache' }),
-        fetch(`/api/audio/url/${encodeURIComponent(song.songId)}?variant=karaoke`, { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } })
+        audioUrlOrBeat(song.songId, vocalMode)
       ]);
       if (id !== requestId) return;
       const isJson = /json/i.test(syncResponse.headers.get('content-type') || '');
       const payload = syncResponse.ok && isJson ? validateSyncPayload(await syncResponse.json()) : null;
-      const data = await urlResponse.json().catch(() => ({}));
       if (id !== requestId) return;
       if (!payload) throw new Error('Bài này chưa có lời chạy theo nhạc.');
-      if (!urlResponse.ok || data.variant !== 'karaoke' || data.songId !== song.songId || typeof data.audioUrl !== 'string') {
-        throw new Error(data.error || 'Chưa mở được nhạc beat.');
-      }
-      const url = new URL(data.audioUrl, window.location.origin);
-      if (url.origin !== window.location.origin) throw new Error('Đường dẫn audio không an toàn; đã chặn phát.');
       current.lines = payload.lines;
       current.audioDuration = payload.audioDuration;
-      audio.src = url.href;
+      current.mode = track.mode;
+      audio.src = track.url;
       audio.load();
     } catch (error) {
       if (id !== requestId) return;
@@ -407,8 +557,8 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
 
   function releaseJudge(session) {
     cancelAnimationFrame(session.frameId);
-    session.stream.getTracks().forEach((track) => track.stop());
     session.source.disconnect();
+    sound.dropMic('judge');
     $('krHud').hidden = true;
   }
 
@@ -457,7 +607,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     let sum = 0;
     for (let index = 0; index < buffer.length; index += 1) sum += buffer[index] * buffer[index];
     const rms = Math.sqrt(sum / buffer.length);
-    const time = audio.currentTime - offset;
+    const time = audio.currentTime - sound.delay - offset;
     const at = current.lines.findIndex((item) => time >= item.start && time <= item.end);
     // Câu vừa trôi qua thì chấm luôn.
     session.lines.forEach((line, index) => {
@@ -493,21 +643,24 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     const id = ++judgeRequest;
     $('krJudge').disabled = true;
     setStatus('Đang bật mic…');
-    let stream;
     try {
-      judgeContext ||= new AudioContextClass();
-      judgeContext.resume().catch(() => {});
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      if (id !== judgeRequest || !isOpen()) { stream.getTracks().forEach((track) => track.stop()); return; }
-      const analyser = judgeContext.createAnalyser();
+      const context = sound.ensureContext();
+      const stream = await sound.takeMic('judge');
+      if (id !== judgeRequest || !isOpen()) { if (!judge) sound.dropMic('judge'); return; }
+      const analyser = context.createAnalyser();
       analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0.2;
-      const source = judgeContext.createMediaStreamSource(stream);
-      source.connect(analyser);
       const session = judge = {
-        stream, source, context: judgeContext, analyser, buffer: new Float32Array(analyser.fftSize),
-        lines: new Map(), quiet: [], combo: 0, frameId: 0, lastSampleAt: 0
+        context, analyser, buffer: new Float32Array(analyser.fftSize),
+        lines: new Map(), quiet: [], combo: 0, frameId: 0, lastSampleAt: 0, source: null,
+        // Bật vang giữa chừng thì mic được mở lại, phải nối lại chỗ nghe.
+        listenTo(next) {
+          this.source?.disconnect();
+          this.source = context.createMediaStreamSource(next);
+          this.source.connect(analyser);
+        }
       };
+      session.listenTo(stream);
       autoJudge = true;
       $('krHud').hidden = false;
       $('krHudScore').textContent = '0';
@@ -526,7 +679,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
       setStatus(audio.paused ? 'Mic đã bật · chạm ▶ rồi hát nhé.' : 'Mic đã bật, hát thôi! Đeo tai nghe thì chấm chuẩn hơn.');
       renderJudgeButton();
     } catch (error) {
-      stream?.getTracks().forEach((track) => track.stop());
+      if (!judge) sound.dropMic('judge');
       setStatus(error.name === 'NotAllowedError'
         ? 'Mic đang bị từ chối quyền. Cho phép dùng mic trong cài đặt rồi thử lại nha.'
         : 'Chưa bật được mic, thử lại nhé.');
@@ -554,6 +707,8 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     if (!isOpen()) {
       offset = readOffset();
       renderOffset();
+      vocalMode = readVocalMode();
+      sound.enter();
       opener = document.activeElement;
       beforeOpen?.();
       root.hidden = false;
@@ -563,10 +718,13 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     }
     stopAudio();
     current = null;
+    tune = { key: 0, tempo: 1 };
+    vocalRequest += 1;
     clearStage();
     scenery.show(null);
+    unlockFor(songs.find((item) => item.songId === songId));
     showPicker(!songId);
-    showCard('🎤 PHÒNG KARAOKE', 'Chọn một bài để hát', 'Chỉ có nhạc nền, không có giọng ca sĩ.');
+    showCard('🎤 PHÒNG KARAOKE', 'Chọn một bài để hát', 'Chưa thuộc bài thì bật “Hát dẫn” trong 🎚 Chỉnh giọng.');
     $('krSongMeta').textContent = 'Chọn một bài để hát';
     setStatus('');
     catalogMessage = readySongs.length ? '' : 'Đang tải danh sách bài…';
@@ -594,11 +752,16 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   function close({ fromHistory = false } = {}) {
     if (!isOpen()) return;
     requestId += 1;
+    vocalRequest += 1;
     window.clearTimeout(nextTimer);
     autoJudge = false;
     discardJudge();
     hideScore();
     stopAudio();
+    sound.leave();
+    sound.setMusicLevel(1);
+    $('krTune').hidden = true;
+    $('krTuneToggle').setAttribute('aria-expanded', 'false');
     keepAwake(false);
     current = null;
     clearStage();
@@ -621,12 +784,22 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
       return;
     }
     current.ready = true;
+    const { resume } = current;
+    if (resume) { // vừa đổi giọng ca sĩ: quay lại đúng chỗ đang hát
+      current.resume = null;
+      audio.currentTime = resume.time;
+      renderControls();
+      render();
+      if (resume.playing) tryPlay();
+      return;
+    }
     setStatus(autoplay ? '' : START_HINT);
     renderControls();
     render();
     if (autoplay) tryPlay();
   });
   audio.addEventListener('playing', () => {
+    sound.resume();
     scenery.setPlaying(true);
     setStatus(judge ? 'Mic đã bật, hát thôi!' : '');
     keepAwake(true);
@@ -668,6 +841,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     const song = button && readySongs.find((item) => item.songId === button.dataset.krSong);
     if (!song) return;
     audio.load(); // trong thao tác chạm: cho phép iPhone tự phát sau khi tải xong
+    unlockFor(song);
     showPicker(false);
     loadSong(song);
   });
@@ -675,13 +849,17 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     if (current?.failed) { loadSong(current.song); return; }
     if (!current?.ready) return;
     window.clearTimeout(nextTimer);
-    if (audio.paused) tryPlay();
-    else audio.pause();
+    if (audio.paused) {
+      sound.resume();
+      if (sound.key !== tune.key) applyTune(); // lần trước chưa đổi được tông
+      tryPlay();
+    } else audio.pause();
   });
   $('krRestart').addEventListener('click', restart);
   $('krNext').addEventListener('click', () => {
     if (!nextSong()) return;
     audio.load(); // như khi chọn bài: cho phép iPhone tự phát
+    unlockFor(nextSong());
     skip();
   });
   seek.addEventListener('input', () => {
@@ -692,14 +870,28 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     render();
   });
   seek.addEventListener('change', () => { dragging = false; });
-  $('krSyncToggle').addEventListener('click', () => {
-    const panel = $('krSync');
-    panel.hidden = !panel.hidden;
-    $('krSyncToggle').setAttribute('aria-expanded', String(!panel.hidden));
-  });
-  $('krSyncSlower').addEventListener('click', () => setOffset(offset + OFFSET_STEP_SECONDS));
-  $('krSyncFaster').addEventListener('click', () => setOffset(offset - OFFSET_STEP_SECONDS));
-  $('krSyncReset').addEventListener('click', () => setOffset(0));
+  function showTune(open) {
+    $('krTune').hidden = !open;
+    $('krTuneToggle').setAttribute('aria-expanded', String(open));
+    renderTune();
+  }
+
+  $('krTuneToggle').addEventListener('click', () => showTune($('krTune').hidden));
+  $('krKeyDown').addEventListener('click', () => changeTune({ key: tune.key - 1 }));
+  $('krKeyUp').addEventListener('click', () => changeTune({ key: tune.key + 1 }));
+  $('krKeyReset').addEventListener('click', () => changeTune({ key: 0 }));
+  $('krTempoDown').addEventListener('click', () => changeTune({ tempo: tune.tempo - TEMPO_STEP }));
+  $('krTempoUp').addEventListener('click', () => changeTune({ tempo: tune.tempo + TEMPO_STEP }));
+  $('krTempoReset').addEventListener('click', () => changeTune({ tempo: 1 }));
+  root.querySelectorAll('[data-kr-vocal]').forEach((button) => button.addEventListener('click', () => setVocal(button.dataset.krVocal)));
+  $('krEcho').addEventListener('click', toggleEcho);
+  $('krEchoAmount').addEventListener('input', (event) => sound.setEcho({ amount: Number(event.target.value) }));
+  $('krMicLevel').addEventListener('input', (event) => sound.setEcho({ level: Number(event.target.value) }));
+  $('krMusicLevel').addEventListener('input', (event) => sound.setMusicLevel(Number(event.target.value)));
+  sound.onMicChange((stream) => judge?.listenTo(stream));
+  $('krSyncSlower').addEventListener('click', () => { setOffset(offset + OFFSET_STEP_SECONDS); renderTune(); });
+  $('krSyncFaster').addEventListener('click', () => { setOffset(offset - OFFSET_STEP_SECONDS); renderTune(); });
+  $('krSyncReset').addEventListener('click', () => { setOffset(0); renderTune(); });
   renderOffset();
   const volume = $('krVolume');
   if (volumeIsAdjustable()) volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
@@ -714,6 +906,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     if (!isOpen() || document.body.classList.contains('attendance-alarm-open')) return;
     if (event.key === 'Escape') {
       if (!$('karaokeScorePopup').hidden) closeScore();
+      else if (!$('krTune').hidden) showTune(false);
       else close();
     } else if (event.key === ' ' && !event.target.closest('input, button, select, textarea')) {
       event.preventDefault();
@@ -721,7 +914,12 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (!isOpen() || document.visibilityState !== 'visible') return;
+    if (!isOpen()) return;
+    if (document.visibilityState !== 'visible') {
+      if (sound.echoOn) toggleEcho(); // rời app thì không để mic mở
+      return;
+    }
+    sound.resume();
     if (!audio.paused) keepAwake(true);
     render();
   });

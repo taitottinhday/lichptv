@@ -32,7 +32,12 @@ const { r2Configured, signR2Url } = await import('../r2-storage.mjs');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 // --instrumentals: đưa nhạc beat (.instrumentals/) cho phòng karaoke. Chỉ những bài bản gốc đã có trên R2 (bài chỉ
 // có trên máy thì không tự ý đưa lên) và đã có lời chạy theo nhạc, rồi ghi public/instrumental-manifest.json.
-const instrumentalMode = process.argv.includes('--instrumentals');
+// --guides: tương tự cho bản giọng dẫn (.guides/, tạo bằng scripts/build-guide-tracks.mjs).
+const guideMode = process.argv.includes('--guides');
+const instrumentalMode = guideMode || process.argv.includes('--instrumentals');
+const folder = guideMode ? 'guide' : 'instrumental';
+const localFolder = guideMode ? '.guides' : '.instrumentals';
+const karaokeManifestPath = guideMode ? resolve(projectRoot, 'public/guide-manifest.json') : instrumentalManifestPath;
 const uploadRequested = process.argv.includes('--upload');
 const limitArgument = process.argv.find((argument) => argument.startsWith('--limit='));
 const uploadLimit = limitArgument ? Number(limitArgument.slice('--limit='.length)) : Infinity;
@@ -50,9 +55,9 @@ async function instrumentalEntries() {
   const list = [];
   for (const [songId, original] of Object.entries(manifest.entries || {})) {
     if (original.localOnly === true || index[songId]?.status !== 'verified') continue;
-    const sourceFile = `.instrumentals/${songId}.mp3`;
+    const sourceFile = `${localFolder}/${songId}.mp3`;
     if (!await stat(resolve(projectRoot, sourceFile)).then(() => true, () => false)) continue;
-    list.push({ songId, objectKey: `instrumental/${songId}.mp3`, mimeType: 'audio/mpeg', sourceFile, durationSeconds: index[songId].audioDuration });
+    list.push({ songId, objectKey: `${folder}/${songId}.mp3`, mimeType: 'audio/mpeg', sourceFile, durationSeconds: index[songId].audioDuration });
   }
   return list;
 }
@@ -131,7 +136,7 @@ async function withRetry(operation, label) {
 }
 
 const summary = { mapped: files.length, bytes: files.reduce((sum, file) => sum + file.size, 0), presentAndVerified: 0, presentUnverified: 0, missingOnR2: 0, uploadedAndVerified: 0, conflicts: [], errors: [] };
-console.log(`${uploadRequested ? 'Upload mode' : 'Dry run'}: ${files.length} private ${instrumentalMode ? 'instrumental' : 'MP3'} objects (${(summary.bytes / 1024 ** 3).toFixed(2)} GiB); R2 object checks use one-byte range requests.`);
+console.log(`${uploadRequested ? 'Upload mode' : 'Dry run'}: ${files.length} private ${instrumentalMode ? folder : 'MP3'} objects (${(summary.bytes / 1024 ** 3).toFixed(2)} GiB); R2 object checks use one-byte range requests.`);
 
 let nextIndex = 0;
 const worker = async () => {
@@ -193,14 +198,14 @@ await Promise.all(Array.from({ length: Math.min(concurrency, files.length) }, wo
 
 // Manifest beat chỉ ghi những object đã kiểm chứng đúng nội dung trên R2; giữ nguyên các bài đã có từ trước.
 if (instrumentalMode && uploadRequested && verifiedOnR2.length) {
-  const previous = await readFile(instrumentalManifestPath, 'utf8').then((text) => JSON.parse(text).entries || {}, () => ({}));
+  const previous = await readFile(karaokeManifestPath, 'utf8').then((text) => JSON.parse(text).entries || {}, () => ({}));
   for (const file of verifiedOnR2) {
     previous[file.entry.songId] = { objectKey: file.entry.objectKey, bytes: file.size, md5: file.md5, durationSeconds: file.entry.durationSeconds };
   }
   const sorted = Object.fromEntries(Object.entries(previous).sort(([a], [b]) => a.localeCompare(b)));
-  await writeFile(`${instrumentalManifestPath}.tmp`, `${JSON.stringify({ schemaVersion: 1, storage: 'cloudflare-r2-private', entries: sorted }, null, 1)}\n`, 'utf8');
-  await rename(`${instrumentalManifestPath}.tmp`, instrumentalManifestPath);
-  console.log(`Đã ghi public/instrumental-manifest.json (${Object.keys(sorted).length} bài).`);
+  await writeFile(`${karaokeManifestPath}.tmp`, `${JSON.stringify({ schemaVersion: 1, storage: 'cloudflare-r2-private', entries: sorted }, null, 1)}\n`, 'utf8');
+  await rename(`${karaokeManifestPath}.tmp`, karaokeManifestPath);
+  console.log(`Đã ghi public/${basename(karaokeManifestPath)} (${Object.keys(sorted).length} bài).`);
 }
 console.log(JSON.stringify(summary, null, 2));
 if (summary.conflicts.length || summary.errors.length) process.exitCode = 1;
