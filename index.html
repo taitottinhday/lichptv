@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="music-app.css" />
     <link rel="stylesheet" href="score.css" />
     <link rel="stylesheet" href="wheel.css" />
+    <link rel="stylesheet" href="photo-wall.css" />
     <title>Lịch của Vy · đi làm vui vẻ nhé</title>
   </head>
   <body>
@@ -71,6 +72,7 @@
       </header>
 
       <main>
+        <div class="pw-mount" data-photo-mount="vy"></div>
         <section class="location-card" data-location-mount="vy" aria-label="Vị trí của hai đứa"></section>
         <section class="love-counter-card" id="loveCounter" aria-labelledby="loveCounterHeading">
           <div class="love-counter-glow" aria-hidden="true">❤</div>
@@ -309,6 +311,7 @@
           </div>
           <button class="logout-button" id="adminLogout" type="button">Đăng xuất</button>
         </div>
+        <div class="pw-mount" data-photo-mount="admin"></div>
         <section class="location-card" data-location-mount="admin" aria-label="Vị trí của hai đứa"></section>
         <div class="admin-actions">
           <button class="button button-dark" id="enableAdminNotifications" type="button">Bật thông báo nhận request</button>

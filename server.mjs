@@ -33,6 +33,7 @@ import {
 import { createReverseGeocoder } from './geocode.js';
 import { createCallState } from './call-state.js';
 import { findArtist, findTrack, splitArtists } from './song-meta.js';
+import { createWallpaperStore } from './wallpaper-service.js';
 
 const { Pool } = pg;
 const app = express();
@@ -2260,6 +2261,35 @@ app.post('/api/food-requests/:id/respond', async (request, response) => {
 
 const { registerOfflineShellRoute } = await import('./offline-shell.js');
 registerOfflineShellRoute(app, distRoot);
+
+// Ảnh nền của hai đứa: ảnh riêng tư trên R2, chỉ trả cho phiên đăng nhập hợp lệ.
+const wallpapers = createWallpaperStore({ signUrl: (objectKey) => signR2GetUrl(objectKey) });
+
+app.get('/api/wallpapers', async (request, response) => {
+  response.set('Cache-Control', 'private, no-store');
+  if (!requireSession(request, response)) return;
+  if (!r2Configured) return response.json({ photos: [] });
+  try {
+    return response.json({ photos: await wallpapers.list() });
+  } catch (error) {
+    console.error('Không đọc được danh sách ảnh nền:', error.message);
+    return response.status(503).json({ error: 'Chưa tải được ảnh nền.' });
+  }
+});
+
+app.get('/api/wallpapers/:id', async (request, response) => {
+  response.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
+  if (!requireSession(request, response)) return;
+  if (!r2Configured) return response.status(404).end();
+  try {
+    const data = await wallpapers.read(request.params.id);
+    if (!data) return response.status(404).end();
+    return response.type('image/jpeg').send(data);
+  } catch (error) {
+    console.error('Không đọc được ảnh nền:', error.message);
+    return response.status(503).end();
+  }
+});
 
 app.use(express.static(distRoot, { etag: false, maxAge: 0 }));
 app.use((request, response) => {

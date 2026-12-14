@@ -226,6 +226,16 @@ Thẻ ở đầu trang của cả hai tài khoản: địa chỉ của hai ngư�
 - Web không chạy ngầm được trên iPhone: vị trí chỉ cập nhật khi app đang mở. Web cũng không đọc được dữ liệu của app *Tìm* (Find My).
 - Địa chỉ tra từ OpenStreetMap (Nominatim) và bản đồ lấy từ máy chủ ô bản đồ của OpenStreetMap, nên tọa độ được gửi tới hai dịch vụ này. Ở Việt Nam, số nhà/ngõ đôi khi thiếu; có thể đặt thêm biến `GOONG_API_KEY` (goong.io) để lấy địa chỉ chi tiết hơn. Đặt `GEOCODING=off` để không tra địa chỉ.
 
+## Ảnh nền của hai đứa
+
+Đầu trang có khung ảnh tự đổi, phía sau là nền mờ cùng tông; bấm vào ảnh để ngắm toàn màn hình, ghim một ảnh hoặc tắt. Ảnh **không nằm trong repo**: chúng ở bucket R2 riêng tư (`wallpapers/`) và chỉ tải được sau khi đăng nhập. Muốn đổi ảnh, chạy lại lệnh dưới với toàn bộ ảnh muốn giữ (không cần deploy):
+
+```bash
+node --env-file=.env scripts/upload-wallpapers.mjs <thư mục ảnh>
+```
+
+File `wallpapers.json` đặt trong thư mục ảnh (không bắt buộc) chọn thứ tự, điểm lấy nét `focusX`/`focusY` (0–1) và chú thích `caption`.
+
 ## Kiểm tra thông báo
 
 Mở mục **🔔 Thông báo tin nhắn & cuộc gọi** (dưới phần nhắc lịch, hoặc ở góc của anh): thấy máy mình và máy người kia đã bật chưa, bấm **Gửi thử**. App tự đăng ký lại âm thầm mỗi lần mở để tránh mất đăng ký. Trên iPhone phải **thêm app vào Màn hình chính** rồi bật thông báo trong app đó.

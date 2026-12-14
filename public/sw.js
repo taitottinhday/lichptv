@@ -1,4 +1,6 @@
-const CACHE_NAME = 'lich-cua-vy-v19';
+const CACHE_NAME = 'lich-cua-vy-v20';
+// Ảnh nền riêng tư do photo-wall.js tự quản lý, không xóa khi đổi phiên bản app.
+const PHOTO_CACHE_NAME = 'lich-cua-vy-photos-v1';
 const OFFLINE_ASSET_EXTENSIONS = new Set(['.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest', '.woff2']);
 
 self.addEventListener('install', (event) => {
@@ -17,7 +19,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(keys.filter((key) => key !== CACHE_NAME && key !== PHOTO_CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });

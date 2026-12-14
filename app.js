@@ -14,6 +14,7 @@ import { captureCanvasStream, createSourceVideo, openOtherCamera, playVideo, rel
 import { createCameraStudio, createPhotoReview } from './camera-studio.js';
 import { createLocationCard } from './location-card.js';
 import { createNotifyPanel } from './notify-panel.js';
+import { createPhotoWall } from './photo-wall.js';
 import { loadRingtone, openRingtonePicker, shareRingtone } from './ringtone.js';
 import { openLuckyWheel } from './lucky-wheel.js';
 import {
@@ -4149,6 +4150,7 @@ function leaveAdminScreen() {
   stopChatPolling();
   localStorage.removeItem(ADMIN_TOKEN_KEY);
   state.authenticatedRole = null;
+  photoWall.forget();
   $('#adminScreen').hidden = true;
   $('#appShell').hidden = false;
   $('#loginScreen').hidden = false;
@@ -4714,6 +4716,7 @@ function handleLogout() {
   localStorage.removeItem(ADMIN_TOKEN_KEY);
   state.authenticatedRole = null;
   setAuthenticated(false);
+  photoWall.forget();
   $('#loginForm').reset();
   $('#loginError').textContent = '';
   showToast('Đã đăng xuất khỏi lịch của Vy.');
@@ -5177,7 +5180,9 @@ const coupleWidgets = Object.fromEntries(['vy', 'admin'].map((role) => {
   }];
 }));
 
-// Chỉ tài khoản đang đăng nhập mới chạy bản đồ/thông báo; null là tắt hết.
+const photoWall = createPhotoWall({ getHeaders: (role) => sessionHeaders(role) });
+
+// Chỉ tài khoản đang đăng nhập mới chạy bản đồ/thông báo/ảnh nền; null là tắt hết.
 function startCoupleWidgets(activeRole) {
   for (const [role, widgets] of Object.entries(coupleWidgets)) {
     if (role === activeRole) {
@@ -5188,6 +5193,8 @@ function startCoupleWidgets(activeRole) {
       widgets.notify.stop();
     }
   }
+  if (activeRole) photoWall.start(activeRole);
+  else photoWall.stop();
 }
 
 function openCameraStudio(role) {
