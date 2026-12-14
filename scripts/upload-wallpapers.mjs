@@ -3,7 +3,8 @@
 //   node --env-file=.env scripts/upload-wallpapers.mjs <thư mục ảnh> [--dry-run]
 //
 // Trong thư mục ảnh có thể đặt wallpapers.json để chọn thứ tự, điểm lấy nét và lời chú thích:
-//   { "photos": [ { "file": "a.jpg", "focusX": 0.5, "focusY": 0.3, "caption": "Tụi mình 💗" } ] }
+//   { "photos": [ { "file": "a.jpg", "focusX": 0.5, "focusY": 0.3, "span": 0.6, "caption": "Tụi mình 💗" } ] }
+// focusX: tâm người theo bề ngang; span: phần bề ngang phải thấy được trên điện thoại (0.3–1).
 // Ảnh không được liệt kê sẽ xếp sau, theo tên file. Mỗi lần chạy là thay toàn bộ danh sách.
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
@@ -57,9 +58,9 @@ for (const file of ordered) {
   const full = await source.clone().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
   const tiny = await source.clone().resize(28, 28, { fit: 'inside' }).jpeg({ quality: 55 }).toBuffer();
   const id = createHash('sha256').update(full).digest('hex').slice(0, 32);
-  const { focusX, focusY, caption } = config.find((item) => item.file === file) || {};
+  const { focusX, focusY, span, caption } = config.find((item) => item.file === file) || {};
   if (!dryRun) await put(`${WALLPAPER_PREFIX}${id}.jpg`, 'image/jpeg', full);
-  photos.push({ id, focusX, focusY, caption, tiny: `data:image/jpeg;base64,${tiny.toString('base64')}` });
+  photos.push({ id, focusX, focusY, span, caption, tiny: `data:image/jpeg;base64,${tiny.toString('base64')}` });
   console.log(`${dryRun ? '[thử] ' : ''}${photos.length}/${ordered.length} ${Math.round(full.length / 1024)} KB`);
 }
 

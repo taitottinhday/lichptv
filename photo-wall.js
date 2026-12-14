@@ -1,9 +1,11 @@
-// Ảnh nền của hai đứa: khung ảnh lớn đầu trang, nền mờ cùng tông phía sau, bấm vào để ngắm toàn màn hình.
+// Ảnh nền của hai đứa: ảnh đứng yên phía sau, nội dung trượt lên trên; chạm khoảng trống đầu trang để ngắm.
 // Ảnh chỉ tải được sau khi đăng nhập và được lưu lại trên máy (Cache Storage) để lần sau hiện ngay.
 const PREF_KEY = 'lich-cua-vy-photo-wall-v1';
 const LIST_KEY = 'lich-cua-vy-photo-list-v1';
 const PHOTO_CACHE = 'lich-cua-vy-photos-v1';
-const SLIDE_MS = 9000;
+const SLIDE_MS = 12000;
+// Độ đục của khung chữ: càng nhỏ càng thấy rõ ảnh phía sau.
+const GLASS = [{ value: .55, label: 'Trong' }, { value: .7, label: 'Vừa' }, { value: .88, label: 'Đục' }];
 const CUTE = ['💗', '✨', '🌸', '🤍', '💕'];
 // Đang mở màn hình khác che mất trang chính thì không đổi ảnh.
 const COVERED = ['pw-viewing', 'sp-open', 'studio-open', 'karaoke-room-open', 'attendance-alarm-open'];
@@ -55,11 +57,10 @@ export function createPhotoWall({ getHeaders }) {
   let shown = 0;
   let backdrop = null;
   let viewer = null;
-  let observer = null;
-  let onScreen = true;
   const urls = new Map();
 
-  const prefs = () => ({ on: true, pinned: '', ...readJson(PREF_KEY, {}) });
+  const prefs = () => ({ on: true, pinned: '', glass: GLASS[1].value, ...readJson(PREF_KEY, {}) });
+  const glassOf = () => GLASS.find((level) => level.value === prefs().glass) || GLASS[1];
   const savePrefs = (patch) => writeJson(PREF_KEY, { ...prefs(), ...patch });
 
   async function loadList() {
@@ -105,7 +106,7 @@ export function createPhotoWall({ getHeaders }) {
     }
   }
 
-  const paused = () => document.hidden || !onScreen || !mount?.offsetParent || COVERED.some((name) => document.body.classList.contains(name));
+  const paused = () => document.hidden || !mount?.offsetParent || COVERED.some((name) => document.body.classList.contains(name));
 
   function setWash(photo) {
     if (!backdrop || !photo.tiny) return;
@@ -117,14 +118,34 @@ export function createPhotoWall({ getHeaders }) {
     over.style.animation = '';
   }
 
+  // Màn hình dọc: chỉ phóng ảnh đủ để không mất người (span = phần bề ngang phải thấy được), neo ngay chỗ
+  // khoảng trống đầu trang. Màn hình ngang: phủ kín.
+  function layout() {
+    const box = mount?.querySelector('.pw-window');
+    const scene = backdrop?.querySelector('.pw-scene');
+    if (!box?.offsetParent || !scene) return;
+    const viewWidth = scene.clientWidth;
+    const viewHeight = scene.clientHeight;
+    const top = Math.max(0, box.getBoundingClientRect().top + window.scrollY - 26);
+    for (const image of scene.querySelectorAll('img')) {
+      const ratio = image.naturalWidth / image.naturalHeight || 1.5;
+      const full = viewWidth / viewHeight >= ratio * .8;
+      image.classList.toggle('is-full', full);
+      if (full) { Object.assign(image.style, { width: '', height: '', left: '', top: '' }); continue; }
+      const width = viewWidth / Number(image.dataset.span);
+      const left = Math.min(0, Math.max(viewWidth - width, viewWidth / 2 - Number(image.dataset.x) * width));
+      Object.assign(image.style, { width: `${width}px`, height: `${width / ratio}px`, left: `${left}px`, top: `${top}px` });
+    }
+  }
+
   async function show(next) {
     const photo = photos[next];
-    const frame = mount?.querySelector('.pw-frame');
-    if (!photo || !frame) return;
+    const scene = backdrop?.querySelector('.pw-scene');
+    if (!photo || !scene) return;
     index = next;
     const current = run;
     const turn = ++shown;
-    const stale = () => current !== run || turn !== shown || !frame.isConnected;
+    const stale = () => current !== run || turn !== shown || !scene.isConnected;
     const label = () => {
       setWash(photo);
       mount.querySelectorAll('.pw-dots i').forEach((dot, at) => dot.classList.toggle('is-on', at === next));
@@ -132,23 +153,22 @@ export function createPhotoWall({ getHeaders }) {
       caption.textContent = photo.caption;
       caption.hidden = !photo.caption;
     };
-    // Lần đầu chưa có gì để xem: hiện ngay bản mờ tí hon trong khi chờ tải.
-    if (!frame.querySelector('.pw-photo')) {
-      if (photo.tiny) frame.style.backgroundImage = `url("${photo.tiny}")`;
-      label();
-    }
+    // Lần đầu chưa có gì để xem: hiện ngay nền mờ và chú thích trong khi chờ tải.
+    if (!scene.querySelector('.pw-photo')) label();
     try {
       const image = new Image();
       image.alt = '';
       image.className = 'pw-photo';
       image.style.objectPosition = focusOf(photo);
+      image.dataset.x = photo.focusX;
+      image.dataset.span = photo.span || .6;
       image.src = await photoUrl(photo.id);
       await image.decode().catch(() => {});
       if (stale()) return;
       label();
-      const older = [...frame.querySelectorAll('.pw-photo')];
-      frame.prepend(image);
-      older.forEach((node) => image.before(node));
+      const older = [...scene.querySelectorAll('.pw-photo')];
+      scene.append(image);
+      layout();
       setTimeout(() => older.forEach((node) => node.remove()), 1300);
     } catch {
       // Chưa tải được (mất mạng): giữ ảnh đang hiện, lần đổi sau thử lại.
@@ -167,8 +187,7 @@ export function createPhotoWall({ getHeaders }) {
 
   function clearPage() {
     clearTimeout(timer);
-    observer?.disconnect();
-    observer = null;
+    window.removeEventListener('resize', layout);
     backdrop?.remove();
     backdrop = null;
     document.body.classList.remove('has-photo-wall');
@@ -185,33 +204,23 @@ export function createPhotoWall({ getHeaders }) {
       return;
     }
     document.body.classList.add('has-photo-wall');
-    backdrop = element(`<div class="pw-backdrop" aria-hidden="true"><div class="pw-wash"></div><div class="pw-wash"></div><div class="pw-veil"></div>${floaters(6)}</div>`);
+    document.body.style.setProperty('--pw-glass', glassOf().value);
+    backdrop = element(`<div class="pw-backdrop" aria-hidden="true"><div class="pw-wash"></div><div class="pw-wash"></div><div class="pw-veil"></div><div class="pw-scene"></div>${floaters(9)}</div>`);
     document.body.prepend(backdrop);
-    const cover = element(`
-      <figure class="pw-cover">
-        <span class="pw-tape pw-tape-left" aria-hidden="true"></span>
-        <span class="pw-tape pw-tape-right" aria-hidden="true"></span>
-        <span class="pw-bow" aria-hidden="true">🎀</span>
-        <div class="pw-frame">
-          ${floaters(8)}
-          <figcaption class="pw-caption" hidden></figcaption>
-          <div class="pw-dots" aria-hidden="true">${photos.length > 1 ? photos.map(() => '<i></i>').join('') : ''}</div>
-          <button class="pw-open" type="button" aria-label="Ngắm ảnh của tụi mình"></button>
-        </div>
+    const space = element(`
+      <figure class="pw-window">
+        <figcaption class="pw-caption" hidden></figcaption>
+        <div class="pw-dots" aria-hidden="true">${photos.length > 1 ? photos.map(() => '<i></i>').join('') : ''}</div>
+        <button class="pw-open" type="button" aria-label="Ngắm ảnh của tụi mình"></button>
       </figure>`);
-    cover.querySelector('.pw-open').addEventListener('click', (event) => {
+    space.querySelector('.pw-open').addEventListener('click', (event) => {
       if (event.clientX || event.clientY) heartBurst(event.clientX, event.clientY);
       openViewer(index);
     });
-    mount.append(cover);
-    onScreen = true;
-    if (window.IntersectionObserver) {
-      observer = new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-        cover.classList.toggle('pw-offscreen', !onScreen);
-      });
-      observer.observe(cover);
-    }
+    mount.append(space);
+    window.addEventListener('resize', layout);
+    // Phông chữ tải xong có thể làm phần đầu trang cao thêm: đặt lại ảnh cho đúng chỗ.
+    document.fonts?.ready.then(layout);
     const pinned = photos.findIndex((photo) => photo.id === prefs().pinned);
     const wall = backdrop;
     show(pinned >= 0 ? pinned : Math.min(index, photos.length - 1)).then(() => {
@@ -241,7 +250,8 @@ export function createPhotoWall({ getHeaders }) {
     figure.querySelector('figcaption').textContent = photo.caption || 'Tụi mình 💗';
     node.querySelector('.pw-viewer-wash').style.backgroundImage = photo.tiny ? `url("${photo.tiny}")` : '';
     node.querySelector('.pw-count').textContent = `${at + 1} / ${photos.length}`;
-    node.querySelector('[data-pw="pin"]').textContent = prefs().pinned === photo.id ? '🔁 Để ảnh tự đổi' : '📌 Ghim làm ảnh bìa';
+    node.querySelector('[data-pw="pin"]').textContent = prefs().pinned === photo.id ? '🔁 Để ảnh tự đổi' : '📌 Ghim làm ảnh nền';
+    node.querySelector('[data-pw="glass"]').textContent = `🫧 Khung chữ: ${glassOf().label}`;
     try {
       const url = await photoUrl(photo.id);
       if (!viewer || viewer.node !== node || viewer.index !== at) return;
@@ -268,7 +278,7 @@ export function createPhotoWall({ getHeaders }) {
           <button type="button" class="pw-arrow pw-next" data-pw="next" aria-label="Ảnh sau">›</button>
         </div>
         <p class="pw-count"></p>
-        <footer><button type="button" data-pw="pin"></button><button type="button" data-pw="off">Tắt ảnh nền</button></footer>
+        <footer><button type="button" data-pw="pin"></button><button type="button" data-pw="glass"></button><button type="button" data-pw="off">Tắt ảnh nền</button></footer>
       </div>`);
     const onKey = (event) => {
       if (event.key === 'Escape') { closeViewer(); render(); }
@@ -284,6 +294,11 @@ export function createPhotoWall({ getHeaders }) {
       else if (action === 'pin') {
         const { id } = photos[viewer.index];
         savePrefs({ pinned: prefs().pinned === id ? '' : id });
+        viewerShow(viewer.index);
+      } else if (action === 'glass') {
+        const next = GLASS[(GLASS.indexOf(glassOf()) + 1) % GLASS.length];
+        savePrefs({ glass: next.value });
+        document.body.style.setProperty('--pw-glass', next.value);
         viewerShow(viewer.index);
       } else if (action === 'off') { savePrefs({ on: false }); closeViewer(); render(); }
     });

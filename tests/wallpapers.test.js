@@ -19,6 +19,8 @@ test('chỉ giữ ảnh có mã hợp lệ, không trùng, và ép các giá tr�
   assert.equal('secret' in photos[0], false);
   assert.equal(photos[1].tiny, '');
   assert.equal(photos[1].focusX, 0.5);
+  assert.equal(photos[1].span, 0.6);
+  assert.equal(normalizePhotos({ photos: [{ id: ID_A, span: 0.01 }] })[0].span, 0.3);
 });
 
 test('giới hạn số ảnh', () => {

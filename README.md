@@ -228,13 +228,13 @@ Thẻ ở đầu trang của cả hai tài khoản: địa chỉ của hai ngư�
 
 ## Ảnh nền của hai đứa
 
-Đầu trang có khung ảnh tự đổi, phía sau là nền mờ cùng tông; bấm vào ảnh để ngắm toàn màn hình, ghim một ảnh hoặc tắt. Ảnh **không nằm trong repo**: chúng ở bucket R2 riêng tư (`wallpapers/`) và chỉ tải được sau khi đăng nhập. Muốn đổi ảnh, chạy lại lệnh dưới với toàn bộ ảnh muốn giữ (không cần deploy):
+Ảnh đứng yên phía sau trang (tự đổi), nội dung trượt lên trên qua khung chữ trong mờ; chạm khoảng trống đầu trang để ngắm toàn màn hình, ghim một ảnh, chỉnh độ trong của khung chữ hoặc tắt. Ảnh **không nằm trong repo**: chúng ở bucket R2 riêng tư (`wallpapers/`) và chỉ tải được sau khi đăng nhập. Muốn đổi ảnh, chạy lại lệnh dưới với toàn bộ ảnh muốn giữ (không cần deploy):
 
 ```bash
 node --env-file=.env scripts/upload-wallpapers.mjs <thư mục ảnh>
 ```
 
-File `wallpapers.json` đặt trong thư mục ảnh (không bắt buộc) chọn thứ tự, điểm lấy nét `focusX`/`focusY` (0–1) và chú thích `caption`.
+File `wallpapers.json` đặt trong thư mục ảnh (không bắt buộc) chọn thứ tự, tâm người `focusX`/`focusY` (0–1), phần bề ngang phải thấy được trên điện thoại `span` (0.3–1, mặc định 0.6) và chú thích `caption`.
 
 ## Kiểm tra thông báo
 

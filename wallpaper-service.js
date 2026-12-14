@@ -20,6 +20,8 @@ export function normalizePhotos(manifest) {
       id: photo.id,
       focusX: unit(photo.focusX, 0.5),
       focusY: unit(photo.focusY, 0.35),
+      // Phần bề ngang của ảnh phải thấy được trên màn hình dọc (người đứng cách xa nhau thì lớn hơn).
+      span: Math.max(0.3, unit(photo.span, 0.6)),
       caption: typeof photo.caption === 'string' ? photo.caption.slice(0, 60) : '',
       tiny: typeof photo.tiny === 'string' && photo.tiny.length <= 4000 && TINY_PREVIEW.test(photo.tiny) ? photo.tiny : ''
     }));

@@ -1,40 +1,47 @@
-/* Ảnh nền của hai đứa: nền mờ phía sau, khung ảnh đầu trang, màn hình ngắm ảnh. */
+/* Ảnh nền của hai đứa: ảnh cố định phía sau, khung chữ trong mờ phía trước, màn hình ngắm ảnh. */
 
-body.has-photo-wall { background: transparent; }
-body.has-photo-wall .admin-screen { background: transparent; }
-body.has-photo-wall .admin-card { background: rgba(255, 255, 255, .72); }
-body.has-photo-wall :is(.location-card, .shift-card, .calendar-card, .food-section, .chat-section, .mood-section, .attendance-section, .tips-card) { background: rgba(255, 255, 255, .84); }
-body.has-photo-wall :is(.calendar-hint, .app-footer) { color: #6d5668; }
-body.has-photo-wall .love-counter-card { background: linear-gradient(135deg, rgba(255, 236, 244, .86), rgba(255, 255, 255, .82)); }
-
-.pw-backdrop { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
-.pw-wash { position: absolute; inset: -48px; background: center / cover no-repeat; filter: blur(22px) saturate(1.35) brightness(1.3); }
+body.has-photo-wall { --pw-glass: .7; --muted: #454c66; background: transparent; }
+.pw-backdrop { position: fixed; z-index: -1; top: 0; right: 0; left: 0; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none; }
+.pw-wash { position: absolute; inset: -48px; background: center / cover no-repeat; filter: blur(26px) saturate(1.2) brightness(1.1); }
 .pw-wash:nth-child(2) { animation: pw-in 1.6s ease both; }
-.pw-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 238, 246, .72), rgba(246, 240, 255, .78)); }
-.pw-backdrop .pw-float { opacity: 0; font-size: calc(var(--s) * .85); animation-name: pw-fall; animation-duration: calc(var(--d) * 2.4); bottom: auto; top: -30px; }
+.pw-veil { position: absolute; inset: 0; background: linear-gradient(rgba(255, 236, 244, .18), rgba(255, 236, 244, .3) 42%, rgba(255, 230, 242, .76) 70%, rgba(246, 236, 255, .84)); }
+.pw-scene { position: absolute; inset: 0; }
+.pw-photo { position: absolute; max-width: none; animation: pw-in 1.2s ease both; -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 74%, transparent); mask-image: linear-gradient(transparent, #000 7%, #000 74%, transparent); }
+.pw-photo.is-full { top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
+.pw-float { position: absolute; bottom: -26px; left: var(--x); font-size: var(--s); font-style: normal; line-height: 1; pointer-events: none; animation: pw-rise var(--d) linear var(--delay) infinite; }
+.pw-backdrop .pw-float { bottom: auto; top: -30px; opacity: 0; animation-name: pw-fall; animation-duration: calc(var(--d) * 2.4); }
 
-/* Khung ảnh đầu trang */
+/* Khoảng trống đầu trang để nhìn ảnh */
 .pw-mount { display: block; }
 .pw-mount:empty { display: none; }
-.admin-card .pw-mount { margin-top: 18px; }
-.pw-cover { position: relative; margin: 6px 0 18px; padding: 7px; border-radius: 30px; background: #fff; box-shadow: 0 18px 44px rgba(190, 70, 130, .24); }
-.pw-frame { position: relative; overflow: hidden; width: 100%; max-height: 440px; aspect-ratio: 4 / 3; border-radius: 24px; background: #f6dfe4 center / cover no-repeat; isolation: isolate; }
-.pw-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: pw-in 1.2s ease both, pw-zoom 10s ease-out both; }
-.pw-frame::after { position: absolute; inset: 0; background: linear-gradient(transparent 62%, rgba(120, 30, 80, .28)); content: ''; pointer-events: none; }
-.pw-float { position: absolute; z-index: 1; bottom: -26px; left: var(--x); font-size: var(--s); font-style: normal; line-height: 1; pointer-events: none; animation: pw-rise var(--d) linear var(--delay) infinite; }
-.pw-caption { position: absolute; z-index: 1; bottom: 12px; left: 12px; max-width: 70%; overflow: hidden; margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .88); color: #a8336c; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.pw-dots { position: absolute; z-index: 1; right: 14px; bottom: 16px; display: flex; gap: 4px; }
-.pw-dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .65); transition: width .3s; }
+.pw-window { position: relative; height: clamp(230px, 76vw, 48vh); margin: 0 0 14px; }
+.pw-caption { position: absolute; bottom: 10px; left: 4px; max-width: 70%; overflow: hidden; margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .86); box-shadow: 0 6px 18px rgba(120, 40, 90, .2); color: #a8336c; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.pw-dots { position: absolute; right: 4px; bottom: 16px; display: flex; gap: 4px; }
+.pw-dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .75); box-shadow: 0 1px 4px rgba(80, 20, 50, .5); transition: width .3s; }
 .pw-dots i.is-on { width: 16px; background: #fff; }
-.pw-open { position: absolute; z-index: 2; inset: 0; width: 100%; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.pw-open { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 24px; background: transparent; cursor: pointer; }
 .pw-open:focus-visible { outline: 3px solid #ec5a9b; outline-offset: -5px; }
 .pw-tape { position: absolute; z-index: 3; width: 82px; height: 24px; background: repeating-linear-gradient(45deg, rgba(255, 160, 200, .82) 0 7px, rgba(255, 213, 232, .82) 7px 14px); box-shadow: 0 2px 6px rgba(90, 30, 60, .14); pointer-events: none; }
-.pw-tape-left { top: 9px; left: -15px; transform: rotate(-40deg); }
-.pw-tape-right { top: 9px; right: -15px; transform: rotate(40deg); }
-.pw-bow { position: absolute; z-index: 4; top: -17px; left: 50%; font-size: 32px; line-height: 1; pointer-events: none; transform: translateX(-50%); animation: pw-sway 3.4s ease-in-out infinite; }
 .pw-enable { display: block; margin: 0 auto 18px; padding: 10px 18px; border: 1px dashed #ec9cc0; border-radius: 999px; background: #fff; color: #a8336c; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.pw-offscreen *,
-body:is(.sp-open, .studio-open, .karaoke-room-open, .pw-viewing) :is(.pw-cover, .pw-backdrop) * { animation-play-state: paused; }
+body:is(.sp-open, .studio-open, .karaoke-room-open, .pw-viewing) .pw-backdrop * { animation-play-state: paused; }
+
+/* Khung chữ trong mờ để ảnh phía sau vẫn thấy khi lướt */
+body.has-photo-wall :is(.topbar, .location-card, .calendar-section, .shift-card, .reminder-banner, .food-section, .chat-section, .mood-section, .attendance-section, .tips-card) { background: rgba(255, 255, 255, var(--pw-glass)); }
+body.has-photo-wall .topbar { padding: 9px 11px; border-radius: 24px; margin-bottom: 16px; }
+body.has-photo-wall .calendar-section { padding: 16px 12px; border-radius: 26px; }
+body.has-photo-wall .calendar-card { background: transparent; box-shadow: none; }
+body.has-photo-wall .day-cell { border: 1px solid rgba(255, 255, 255, .7); border-width: 0 1px 1px 0; background: rgba(255, 255, 255, .34); }
+body.has-photo-wall .day-cell.empty { background: transparent; }
+body.has-photo-wall .day-cell.is-today { background: rgba(255, 236, 244, .85); }
+body.has-photo-wall .hero-card { background: linear-gradient(112deg, rgba(239, 156, 196, var(--pw-glass)), rgba(237, 195, 225, var(--pw-glass)) 48%, rgba(174, 202, 255, var(--pw-glass))); }
+body.has-photo-wall .love-counter-card { background: linear-gradient(135deg, rgba(255, 232, 242, var(--pw-glass)), rgba(255, 255, 255, var(--pw-glass))); }
+body.has-photo-wall :is(.calendar-hint, .app-footer) { color: #4d3d4c; }
+body.has-photo-wall :is(h1, h2, h3, p, small, .legend) { text-shadow: 0 0 6px rgba(255, 255, 255, .8); }
+body.has-photo-wall :is(.hero-card, .call-overlay, .attendance-alarm) :is(h1, h2, h3, p, small) { text-shadow: none; }
+body.has-photo-wall .admin-screen { background: transparent; }
+body.has-photo-wall .admin-card { border-color: transparent; background: transparent; box-shadow: none; }
+body.has-photo-wall :is(.admin-heading, .admin-lyrics-sync, .admin-schedule-section, .admin-mood-section, .admin-chat-section, .food-request-item, .empty-request) { background: rgba(255, 255, 255, var(--pw-glass)); }
+body.has-photo-wall .admin-heading { padding: 16px; border-radius: 22px; }
 
 /* Tim bay ra khi chạm */
 .pw-burst { position: fixed; z-index: 180; width: 0; height: 0; pointer-events: none; }
@@ -63,7 +70,6 @@ body.pw-viewing .call-overlay { z-index: 135; }
 .pw-viewer footer button[data-pw="pin"] { background: linear-gradient(110deg, #ec5a9b, #9d6fe0); color: #fff; }
 
 @keyframes pw-in { from { opacity: 0; } }
-@keyframes pw-zoom { from { transform: scale(1.01); } to { transform: scale(1.085); } }
 @keyframes pw-rise {
   0% { opacity: 0; transform: translate(0, 0) rotate(-14deg); }
   12% { opacity: .95; }
@@ -74,7 +80,6 @@ body.pw-viewing .call-overlay { z-index: 135; }
   10%, 80% { opacity: .7; }
   100% { opacity: 0; transform: translate(40px, 105vh) rotate(140deg); }
 }
-@keyframes pw-sway { 0%, 100% { transform: translateX(-50%) rotate(-7deg); } 50% { transform: translateX(-50%) rotate(7deg) scale(1.06); } }
 @keyframes pw-burst {
   from { opacity: 1; transform: translate(0, 0) scale(.4); }
   to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15); }
@@ -83,5 +88,5 @@ body.pw-viewing .call-overlay { z-index: 135; }
 
 @media (prefers-reduced-motion: reduce) {
   .pw-float, .pw-burst { display: none; }
-  .pw-photo, .pw-bow, .pw-polaroid, .pw-wash:nth-child(2) { animation: none; }
+  .pw-photo, .pw-polaroid, .pw-wash:nth-child(2) { animation: none; }
 }
