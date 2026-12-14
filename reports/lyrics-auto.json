@@ -1,0 +1,183 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-12-14",
+ "note": "Không nguồn nào có lời khớp các bài này: lời do faster-whisper large-v3-turbo nghe trên giọng đã tách rồi sửa lỗi nghe bằng tay, có thể sai. Muốn sửa thì sửa public/lyrics/<songId>.txt (giữ nguyên lời đúng), rồi canh lại bằng scripts/vocal_align.py và publish_sync.py.",
+ "songs": {
+  "ba-chim-bay-noi": {
+   "title": "Ba Chìm Bảy Nổi",
+   "quality": "nhieu-loi"
+  },
+  "ba-co-di-chan-bo-vang": {
+   "title": "Ba cô đi chăn bò vàng",
+   "quality": "nhieu-loi"
+  },
+  "ba-me-oi-con-ve-roi": {
+   "title": "Ba Mẹ Ơi, Con Về Rồi",
+   "quality": "nhieu-loi"
+  },
+  "bao-gio-cho-da-nay-mam": {
+   "title": "Bao giờ cho đá nảy mầm",
+   "quality": "tuong-doi"
+  },
+  "bi-mat-nho": {
+   "title": "bi-mat-nho",
+   "quality": "tuong-doi"
+  },
+  "cai-co-cai-vac-cai-nong": {
+   "title": "Cái cò cái vạc cái nông",
+   "quality": "tuong-doi"
+  },
+  "co-di-an-dem": {
+   "title": "Cò đi ăn đêm",
+   "quality": "tuong-doi"
+  },
+  "co-la-amee-huynh": {
+   "title": "Cò Lả (Amee Huỳnh)",
+   "quality": "nhieu-loi"
+  },
+  "cua-anh-outro": {
+   "title": "Của Anh - Outro",
+   "quality": "tuong-doi"
+  },
+  "da-tung": {
+   "title": "Đã Từng",
+   "quality": "nhieu-loi"
+  },
+  "dam-gio-ben-con": {
+   "title": "Đám Giỗ Bên Cồn",
+   "quality": "nhieu-loi"
+  },
+  "do-lu-cong-chua": {
+   "title": "Đồ Lư Công Chúa",
+   "quality": "nhieu-loi"
+  },
+  "dong-dang-co-pho-ky-lua": {
+   "title": "Đồng Đăng có phố Kỳ Lừa",
+   "quality": "tuong-doi"
+  },
+  "em-da-co-chong": {
+   "title": "Em đã có chồng",
+   "quality": "tuong-doi"
+  },
+  "hen-gap-lai": {
+   "title": "Hẹn Gặp Lại",
+   "quality": "tuong-doi"
+  },
+  "hoa-luu-ly-lofi-version": {
+   "title": "Hoa Lưu Ly (Lofi Version)",
+   "quality": "tuong-doi"
+  },
+  "hoa-luu-ly-new-remix-version": {
+   "title": "Hoa Lưu Ly (New Remix Version)",
+   "quality": "tuong-doi"
+  },
+  "hoa-luu-ly-remix-version": {
+   "title": "Hoa Lưu Ly (Remix Version)",
+   "quality": "tuong-doi"
+  },
+  "hoa-luu-ly-thienchill-lofi": {
+   "title": "Hoa Lưu Ly (ThiệnChill Lofi)",
+   "quality": "tuong-doi"
+  },
+  "hoa-luu-ly": {
+   "title": "Hoa Lưu Ly",
+   "quality": "tuong-doi"
+  },
+  "kho-bau-s-trong": {
+   "title": "Kho Báu ((S)TRONG)",
+   "quality": "tuong-doi"
+  },
+  "khong-can-phai-hoan-hao": {
+   "title": "Không Cần Phải Hoàn Hảo",
+   "quality": "tuong-doi"
+  },
+  "lay-phat-con-da-tro-ve": {
+   "title": "Lạy Phật Con Đã Trở Về",
+   "quality": "nhieu-loi"
+  },
+  "le-vat-dang-chua-xuan": {
+   "title": "Lễ Vật Dâng Chúa Xuân",
+   "quality": "tuong-doi"
+  },
+  "luv": {
+   "title": "@luv",
+   "quality": "nhieu-loi"
+  },
+  "mashup-dat-viet-tieng-vong-ngan-doi-hao-khi-viet-nam": {
+   "title": "Mashup Đất Việt Tiếng Vọng Ngàn Đời - Hào Khí Việt Nam",
+   "quality": "nhieu-loi"
+  },
+  "mashup-thinh-vuong-viet-nam-sang-ngoi-made-in-viet-nam": {
+   "title": "Mashup Thịnh Vượng Việt Nam Sáng Ngời - Made In Việt Nam",
+   "quality": "nhieu-loi"
+  },
+  "mot-nguoi-nhu-em": {
+   "title": "Một Người Như Em",
+   "quality": "tuong-doi"
+  },
+  "mua-roi-ra-rich": {
+   "title": "Mưa Rơi Rả Rích",
+   "quality": "tuong-doi"
+  },
+  "nam-nu-su-truyen": {
+   "title": "Nam Nữ Sử Truyện",
+   "quality": "tuong-doi"
+  },
+  "nguoi": {
+   "title": "Người",
+   "quality": "nhieu-loi"
+  },
+  "nhay-duoi-anh-trang": {
+   "title": "Nhảy Dưới Ánh Trăng",
+   "quality": "nhieu-loi"
+  },
+  "sau-con-suy-kiet-tac": {
+   "title": "Sau Cơn Suy & Kiệt Tác",
+   "quality": "nhieu-loi"
+  },
+  "starlight": {
+   "title": "Starlight",
+   "quality": "nhieu-loi"
+  },
+  "su-dau-ba-than": {
+   "title": "Sử Dầu - Ba Than",
+   "quality": "nhieu-loi"
+  },
+  "su-om-tuong-tu": {
+   "title": "Sư ốm tương tư",
+   "quality": "tuong-doi"
+  },
+  "tinh-thu-ha-vi": {
+   "title": "Tình Thư Hạ Vị",
+   "quality": "nhieu-loi"
+  },
+  "tuong-vong-xuan-tinh": {
+   "title": "Tưởng Vọng Xuân Tình",
+   "quality": "nhieu-loi"
+  },
+  "van-canh": {
+   "title": "Vãn Canh",
+   "quality": "nhieu-loi"
+  },
+  "vui-oi-la-vui": {
+   "title": "Vui ơi là vui",
+   "quality": "tuong-doi"
+  },
+  "xam-cho": {
+   "title": "Xẩm Chợ",
+   "quality": "nhieu-loi"
+  },
+  "xuan-ve-tren-que-me": {
+   "title": "Xuân Về Trên Quê Mẹ",
+   "quality": "nhieu-loi"
+  },
+  "xuan-yeu-thuong-da-ve": {
+   "title": "Xuân Yêu Thương Đã Về",
+   "quality": "tuong-doi"
+  },
+  "zich": {
+   "title": "Zích",
+   "quality": "nhieu-loi"
+  }
+ }
+}

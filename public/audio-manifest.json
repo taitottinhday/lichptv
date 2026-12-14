@@ -3214,19 +3214,6 @@
       "bytes": 4305600,
       "md5": "d3b3fd44e8af2a4c1abf9db42782c371"
     },
-    "thuong-em": {
-      "songId": "thuong-em",
-      "objectKey": "audio/thuong-em.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Thương Em",
-      "artist": "Hà Anh Tuấn",
-      "sourceFile": "VÔ CÙNG ( Vì Anh Thương Em ) - Phan Duy Anh [ MV Audio Lyric ] [iJKV5miglAg].mp3",
-      "matchMethod": "csv-local-file-match",
-      "durationSeconds": 327.85,
-      "encoding": "cbr-160k",
-      "bytes": 6558240,
-      "md5": "a70b91cbcd8874c1aa0942d764fe7b1d"
-    },
     "chap-nhan": {
       "songId": "chap-nhan",
       "objectKey": "audio/chap-nhan.cbr.mp3",
@@ -6713,6 +6700,176 @@
       "encoding": "cbr-160k",
       "bytes": 5955840,
       "md5": "6bd1950b6df1600ee1a131e397f99edd"
+    },
+    "vui-oi-la-vui": {
+      "songId": "vui-oi-la-vui",
+      "objectKey": "audio/vui-oi-la-vui.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Vui ơi là vui",
+      "artist": "ngoctrang",
+      "sourceFile": "một ngày vui ơi là vui - ngoctrang (SoundCloud 1642221456)",
+      "matchMethod": "soundcloud-search-2026-12",
+      "durationSeconds": 165,
+      "encoding": "cbr-160k",
+      "bytes": 3310759,
+      "md5": "498e90458c7f53812bbba36d6ee363c0",
+      "trimmed": {
+        "startSeconds": 1.85,
+        "endSeconds": 167.32,
+        "sourceSeconds": 167.32
+      },
+      "substituteTitle": "một ngày vui ơi là vui"
+    },
+    "cung-cung": {
+      "songId": "cung-cung",
+      "objectKey": "audio/cung-cung.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Cũng cưng",
+      "artist": "NAMLEE",
+      "sourceFile": "NAMLEE - CŨNG CŨNG ( PROD. DRACO ) M V [unnhr-32A34]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 206,
+      "encoding": "cbr-160k",
+      "bytes": 4119840,
+      "md5": "4e4d8dd71764538eeb0b20bd8a1de79a",
+      "trimmed": {
+        "startSeconds": 1.65,
+        "endSeconds": 207.58,
+        "sourceSeconds": 210.38
+      },
+      "substituteTitle": "Cũng Cũng"
+    },
+    "vo-no": {
+      "songId": "vo-no",
+      "objectKey": "audio/vo-no.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Vỡ Nợ",
+      "artist": "ZVocal (giọng AI)",
+      "sourceFile": "Vỡ Nợ Thanh Xuân - ZVocal [-G0fv8zNgZo]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 226,
+      "encoding": "cbr-160k",
+      "bytes": 4512480,
+      "md5": "53cf72d9eb50741a6268a2e9b38b411b",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 225.57,
+        "sourceSeconds": 228.67
+      },
+      "substituteTitle": "Vỡ Nợ Thanh Xuân"
+    },
+    "thich-roi-nhe": {
+      "songId": "thich-roi-nhe",
+      "objectKey": "audio/thich-roi-nhe.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thích Rồi Nhé",
+      "artist": "Suni Hạ Linh",
+      "sourceFile": "SUNI HẠ LINH - 'THÍCH RỒI ĐẤY' Dance Practice [3HuN09jVPX4]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 211,
+      "encoding": "cbr-160k",
+      "bytes": 4212480,
+      "md5": "fdc926b7e12fe6e9f66a52c7ca37448d",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 210.56,
+        "sourceSeconds": 213.06
+      },
+      "substituteTitle": "Thích Rồi Đấy"
+    },
+    "chang-biet-phai-lam-gi": {
+      "songId": "chang-biet-phai-lam-gi",
+      "objectKey": "audio/chang-biet-phai-lam-gi.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Chẳng Biết Phải Làm Gì",
+      "artist": "Nhật Phong",
+      "sourceFile": "NHẬT PHONG - SỢ PHẢI KẾT THÚC - OFFICIAL MUSIC VIDEO [VouydMw_xsw]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 281,
+      "encoding": "cbr-160k",
+      "bytes": 5630880,
+      "md5": "24abbbb846d7d9317c16da357fcb41f7",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 281.49,
+        "sourceSeconds": 283.59
+      },
+      "substituteTitle": "Sợ Phải Kết Thúc"
+    },
+    "mua-roi-ra-rich": {
+      "songId": "mua-roi-ra-rich",
+      "objectKey": "audio/mua-roi-ra-rich.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Mưa Rơi Rả Rích",
+      "artist": "Hannah Lê",
+      "sourceFile": "Tiếng Mưa Rơi Rả Rích - Hannah Lê [iQS-Rl93GdU]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 220,
+      "encoding": "cbr-160k",
+      "bytes": 4397760,
+      "md5": "577716fed014174511b17f090973a6db",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 219.83,
+        "sourceSeconds": 223.63
+      },
+      "substituteTitle": "Tiếng Mưa Rơi Rả Rích"
+    },
+    "dem-nay-toi-se-ngu-mot-minh": {
+      "songId": "dem-nay-toi-se-ngu-mot-minh",
+      "objectKey": "audio/dem-nay-toi-se-ngu-mot-minh.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Đêm Nay Tôi Sẽ Ngủ Một Mình",
+      "artist": "HIEUTHUHAI",
+      "sourceFile": "HIEUTHUHAI - ngủ một mình [KgLUX309l28]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 174,
+      "encoding": "cbr-160k",
+      "bytes": 3481920,
+      "md5": "7b3ac516f3675a50cb4ed2364824d505",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 174.03,
+        "sourceSeconds": 181.13
+      },
+      "substituteTitle": "Ngủ Một Mình"
+    },
+    "nhay-duoi-anh-trang": {
+      "songId": "nhay-duoi-anh-trang",
+      "objectKey": "audio/nhay-duoi-anh-trang.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Nhảy Dưới Ánh Trăng",
+      "artist": "Hải Âu",
+      "sourceFile": "Bước Nhảy Dưới Ánh Trăng - Hải Âu [ihc2XsAhoWY]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 128,
+      "encoding": "cbr-160k",
+      "bytes": 2557440,
+      "md5": "d1eacbb444bfd4d76648f0c2ea18e41f",
+      "trimmed": {
+        "startSeconds": 0,
+        "endSeconds": 127.81,
+        "sourceSeconds": 131.11
+      },
+      "substituteTitle": "Bước Nhảy Dưới Ánh Trăng"
+    },
+    "thuong-em": {
+      "songId": "thuong-em",
+      "objectKey": "audio/thuong-em.v2.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Thương Em",
+      "artist": "Hà Anh Tuấn",
+      "sourceFile": "Thương Em - Hà Anh Tuấn [Ld2cufd6SPY]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 345,
+      "encoding": "cbr-160k",
+      "bytes": 6892320,
+      "md5": "096af9acea9380cb0737253018d7beb2",
+      "trimmed": {
+        "startSeconds": 1.35,
+        "endSeconds": 345.91,
+        "sourceSeconds": 349.01
+      }
     }
   }
 }

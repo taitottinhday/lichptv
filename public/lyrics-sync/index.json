@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-14T00:37:53Z",
+ "generatedAt": "2026-12-14T06:28:18Z",
  "songs": {
   "1-cay-vang": {
    "status": "partial",
@@ -189,10 +189,22 @@
    "audioDuration": 348.16
   },
   "ba-chim-bay-noi": {
-   "status": "unsynced",
-   "goodLines": 0.097,
-   "agreement": 0.0,
+   "status": "verified",
+   "goodLines": 0.86,
+   "agreement": 0.756,
    "audioDuration": 258.146
+  },
+  "ba-co-di-chan-bo-vang": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.5,
+   "audioDuration": 242.469
+  },
+  "ba-me-oi-con-ve-roi": {
+   "status": "verified",
+   "goodLines": 0.982,
+   "agreement": 0.98,
+   "audioDuration": 294.243
   },
   "bac-bling": {
    "status": "verified",
@@ -254,6 +266,12 @@
    "agreement": 0.989,
    "audioDuration": 314.77
   },
+  "bao-gio-cho-da-nay-mam": {
+   "status": "verified",
+   "goodLines": 0.812,
+   "agreement": 0.556,
+   "audioDuration": 376.947
+  },
   "bao-loi-con-chua-noi": {
    "status": "verified",
    "goodLines": 0.975,
@@ -285,9 +303,9 @@
    "audioDuration": 190.694
   },
   "bi-mat-nho": {
-   "status": "unsynced",
-   "goodLines": 0.07,
-   "agreement": 0.0,
+   "status": "verified",
+   "goodLines": 0.917,
+   "agreement": 0.949,
    "audioDuration": 234.324
   },
   "binh-minh-roi-dang-tay": {
@@ -398,6 +416,12 @@
    "agreement": 0.971,
    "audioDuration": 257.44
   },
+  "cai-co-cai-vac-cai-nong": {
+   "status": "verified",
+   "goodLines": 0.947,
+   "agreement": 0.6,
+   "audioDuration": 331.416
+  },
   "can-i-get-your-love": {
    "status": "verified",
    "goodLines": 0.954,
@@ -445,6 +469,12 @@
    "goodLines": 0.853,
    "agreement": 0.966,
    "audioDuration": 327.61
+  },
+  "chang-biet-phai-lam-gi": {
+   "status": "verified",
+   "goodLines": 0.952,
+   "agreement": 0.825,
+   "audioDuration": 281.49
   },
   "chang-buon-tha-thiet-meme-lofi": {
    "status": "verified",
@@ -590,6 +620,12 @@
    "agreement": 0.875,
    "audioDuration": 264.185
   },
+  "co-di-an-dem": {
+   "status": "partial",
+   "goodLines": 0.667,
+   "agreement": 0.333,
+   "audioDuration": 288.522
+  },
   "co-dieu-gi-sao-khong-noi-cung-anh": {
    "status": "verified",
    "goodLines": 1.0,
@@ -643,6 +679,12 @@
    "goodLines": 0.81,
    "agreement": 0.824,
    "audioDuration": 164.232
+  },
+  "co-la-amee-huynh": {
+   "status": "verified",
+   "goodLines": 0.889,
+   "agreement": 0.783,
+   "audioDuration": 301.205
   },
   "co-le-qua-kho-de-quen-mot-nguoi": {
    "status": "verified",
@@ -722,11 +764,23 @@
    "agreement": 0.881,
    "audioDuration": 413.164
   },
+  "cua-anh-outro": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 1.0,
+   "audioDuration": 55.915
+  },
   "cung-anh": {
    "status": "verified",
    "goodLines": 0.808,
    "agreement": 0.97,
    "audioDuration": 197.513
+  },
+  "cung-cung": {
+   "status": "verified",
+   "goodLines": 0.826,
+   "agreement": 0.946,
+   "audioDuration": 205.93
   },
   "cung-may-la-e": {
    "status": "verified",
@@ -752,11 +806,23 @@
    "agreement": 0.958,
    "audioDuration": 286.56
   },
+  "da-tung": {
+   "status": "verified",
+   "goodLines": 0.951,
+   "agreement": 0.917,
+   "audioDuration": 301.248
+  },
   "dam-chim": {
    "status": "verified",
    "goodLines": 0.897,
    "agreement": 1.0,
    "audioDuration": 225.26
+  },
+  "dam-gio-ben-con": {
+   "status": "verified",
+   "goodLines": 0.968,
+   "agreement": 0.945,
+   "audioDuration": 244.889
   },
   "dan-ban-tay": {
    "status": "verified",
@@ -829,6 +895,12 @@
    "goodLines": 0.904,
    "agreement": 0.905,
    "audioDuration": 360.885
+  },
+  "dem-nay-toi-se-ngu-mot-minh": {
+   "status": "verified",
+   "goodLines": 0.875,
+   "agreement": 0.933,
+   "audioDuration": 174.03
   },
   "den-da-khong-duong": {
    "status": "partial",
@@ -944,6 +1016,12 @@
    "agreement": 0.918,
    "audioDuration": 291.643
   },
+  "dong-dang-co-pho-ky-lua": {
+   "status": "verified",
+   "goodLines": 0.917,
+   "agreement": 0.333,
+   "audioDuration": 247.589
+  },
   "dong-mau-lac-hong": {
    "status": "verified",
    "goodLines": 0.971,
@@ -1051,6 +1129,12 @@
    "goodLines": 0.909,
    "agreement": 0.92,
    "audioDuration": 350.285
+  },
+  "em-da-co-chong": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.583,
+   "audioDuration": 348.212
   },
   "em-gai-mua": {
    "status": "verified",
@@ -1214,6 +1298,12 @@
    "agreement": 1.0,
    "audioDuration": 232.002
   },
+  "hen-gap-lai": {
+   "status": "verified",
+   "goodLines": 0.962,
+   "agreement": 0.98,
+   "audioDuration": 177.259
+  },
   "hen-uoc-tu-hu-vo": {
    "status": "verified",
    "goodLines": 1.0,
@@ -1231,6 +1321,36 @@
    "goodLines": 0.368,
    "agreement": 0.643,
    "audioDuration": 216.585
+  },
+  "hoa-luu-ly": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.793,
+   "audioDuration": 184.0
+  },
+  "hoa-luu-ly-lofi-version": {
+   "status": "verified",
+   "goodLines": 0.976,
+   "agreement": 0.951,
+   "audioDuration": 195.129
+  },
+  "hoa-luu-ly-new-remix-version": {
+   "status": "partial",
+   "goodLines": 0.688,
+   "agreement": 0.375,
+   "audioDuration": 188.848
+  },
+  "hoa-luu-ly-remix-version": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 1.0,
+   "audioDuration": 148.775
+  },
+  "hoa-luu-ly-thienchill-lofi": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.6,
+   "audioDuration": 216.12
   },
   "hoa-muoi-gio": {
    "status": "verified",
@@ -1370,6 +1490,12 @@
    "agreement": 0.868,
    "audioDuration": 218.001
   },
+  "kho-bau-s-trong": {
+   "status": "verified",
+   "goodLines": 0.902,
+   "agreement": 0.844,
+   "audioDuration": 217.674
+  },
   "khoa-ly-biet": {
    "status": "verified",
    "goodLines": 0.967,
@@ -1387,6 +1513,12 @@
    "goodLines": 0.976,
    "agreement": 0.939,
    "audioDuration": 308.001
+  },
+  "khong-can-phai-hoan-hao": {
+   "status": "verified",
+   "goodLines": 0.941,
+   "agreement": 0.938,
+   "audioDuration": 215.019
   },
   "khong-dap-an": {
    "status": "verified",
@@ -1490,6 +1622,18 @@
    "agreement": 0.879,
    "audioDuration": 240.0
   },
+  "lay-phat-con-da-tro-ve": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.857,
+   "audioDuration": 233.579
+  },
+  "le-vat-dang-chua-xuan": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.706,
+   "audioDuration": 284.577
+  },
   "like-a-horse": {
    "status": "partial",
    "goodLines": 0.735,
@@ -1550,6 +1694,12 @@
    "agreement": 0.788,
    "audioDuration": 302.01
   },
+  "luv": {
+   "status": "partial",
+   "goodLines": 0.594,
+   "agreement": 0.756,
+   "audioDuration": 384.829
+  },
   "mai-mai-la-bao-xa": {
    "status": "verified",
    "goodLines": 1.0,
@@ -1573,6 +1723,18 @@
    "goodLines": 0.5,
    "agreement": 0.842,
    "audioDuration": 222.848
+  },
+  "mashup-dat-viet-tieng-vong-ngan-doi-hao-khi-viet-nam": {
+   "status": "verified",
+   "goodLines": 0.8,
+   "agreement": 0.364,
+   "audioDuration": 485.1
+  },
+  "mashup-thinh-vuong-viet-nam-sang-ngoi-made-in-viet-nam": {
+   "status": "verified",
+   "goodLines": 0.795,
+   "agreement": 0.771,
+   "audioDuration": 269.026
   },
   "mat-ket-noi": {
    "status": "verified",
@@ -1658,6 +1820,12 @@
    "agreement": 0.841,
    "audioDuration": 328.249
   },
+  "mot-nguoi-nhu-em": {
+   "status": "verified",
+   "goodLines": 0.958,
+   "agreement": 0.891,
+   "audioDuration": 268.053
+  },
   "mot-nguoi-nhu-the": {
    "status": "verified",
    "goodLines": 0.933,
@@ -1706,6 +1874,12 @@
    "agreement": 0.781,
    "audioDuration": 298.597
   },
+  "mua-roi-ra-rich": {
+   "status": "verified",
+   "goodLines": 0.8,
+   "agreement": 0.789,
+   "audioDuration": 219.83
+  },
   "muon-ruou-to-tinh": {
    "status": "verified",
    "goodLines": 0.9,
@@ -1723,6 +1897,12 @@
    "goodLines": 0.839,
    "agreement": 0.745,
    "audioDuration": 295.102
+  },
+  "nam-nu-su-truyen": {
+   "status": "verified",
+   "goodLines": 0.917,
+   "agreement": 0.818,
+   "audioDuration": 273.345
   },
   "nang-am-cua-anh": {
    "status": "verified",
@@ -1795,6 +1975,12 @@
    "goodLines": 0.895,
    "agreement": 0.927,
    "audioDuration": 277.36
+  },
+  "nguoi": {
+   "status": "verified",
+   "goodLines": 0.917,
+   "agreement": 0.833,
+   "audioDuration": 215.227
   },
   "nguoi-dau-tien": {
    "status": "verified",
@@ -1891,6 +2077,12 @@
    "goodLines": 0.929,
    "agreement": 0.833,
    "audioDuration": 235.311
+  },
+  "nhay-duoi-anh-trang": {
+   "status": "verified",
+   "goodLines": 0.923,
+   "agreement": 0.826,
+   "audioDuration": 127.81
   },
   "nhin-ve-phia-anh": {
    "status": "verified",
@@ -2096,6 +2288,12 @@
    "agreement": 1.0,
    "audioDuration": 252.625
   },
+  "sau-con-suy-kiet-tac": {
+   "status": "partial",
+   "goodLines": 0.708,
+   "agreement": 0.565,
+   "audioDuration": 280.462
+  },
   "sau-dem-nay": {
    "status": "verified",
    "goodLines": 0.79,
@@ -2180,11 +2378,29 @@
    "agreement": 0.971,
    "audioDuration": 278.974
   },
+  "starlight": {
+   "status": "partial",
+   "goodLines": 0.65,
+   "agreement": 0.767,
+   "audioDuration": 222.75
+  },
   "steppa": {
    "status": "partial",
    "goodLines": 0.701,
    "agreement": 0.938,
    "audioDuration": 169.536
+  },
+  "su-dau-ba-than": {
+   "status": "partial",
+   "goodLines": 0.55,
+   "agreement": 0.3,
+   "audioDuration": 320.691
+  },
+  "su-om-tuong-tu": {
+   "status": "partial",
+   "goodLines": 0.625,
+   "agreement": 0.5,
+   "audioDuration": 266.762
   },
   "sunday-hiphop-cypher": {
    "status": "verified",
@@ -2306,6 +2522,12 @@
    "agreement": 0.818,
    "audioDuration": 247.002
   },
+  "thich-roi-nhe": {
+   "status": "unsynced",
+   "goodLines": 0.5,
+   "agreement": 0.914,
+   "audioDuration": 210.56
+  },
   "thieu-than": {
    "status": "partial",
    "goodLines": 0.683,
@@ -2355,10 +2577,10 @@
    "audioDuration": 217.211
   },
   "thuong-em": {
-   "status": "unsynced",
-   "goodLines": 0.133,
-   "agreement": 0.0,
-   "audioDuration": 327.854
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.93,
+   "audioDuration": 344.56
   },
   "thuy-trieu": {
    "status": "verified",
@@ -2413,6 +2635,12 @@
    "goodLines": 0.921,
    "agreement": 0.978,
    "audioDuration": 370.858
+  },
+  "tinh-thu-ha-vi": {
+   "status": "verified",
+   "goodLines": 0.816,
+   "agreement": 0.704,
+   "audioDuration": 378.219
   },
   "tinh-yeu-mau-nang": {
    "status": "verified",
@@ -2540,6 +2768,12 @@
    "agreement": 0.854,
    "audioDuration": 327.448
   },
+  "tuong-vong-xuan-tinh": {
+   "status": "partial",
+   "goodLines": 0.702,
+   "agreement": 0.5,
+   "audioDuration": 549.381
+  },
   "tup-leu-ly-tuong": {
    "status": "partial",
    "goodLines": 0.615,
@@ -2563,6 +2797,12 @@
    "goodLines": 0.787,
    "agreement": 1.0,
    "audioDuration": 260.005
+  },
+  "van-canh": {
+   "status": "verified",
+   "goodLines": 0.909,
+   "agreement": 0.556,
+   "audioDuration": 199.622
   },
   "van-ly-doc-hanh": {
    "status": "verified",
@@ -2612,6 +2852,12 @@
    "agreement": 0.795,
    "audioDuration": 326.34
   },
+  "vo-no": {
+   "status": "verified",
+   "goodLines": 0.971,
+   "agreement": 0.821,
+   "audioDuration": 225.57
+  },
   "vo-so-lan-tinh-co": {
    "status": "verified",
    "goodLines": 0.818,
@@ -2629,6 +2875,12 @@
    "goodLines": 0.784,
    "agreement": 0.824,
    "audioDuration": 354.371
+  },
+  "vui-oi-la-vui": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.967,
+   "audioDuration": 165.47
   },
   "waiting-for-you": {
    "status": "verified",
@@ -2653,6 +2905,12 @@
    "goodLines": 0.881,
    "agreement": 0.833,
    "audioDuration": 211.371
+  },
+  "xam-cho": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.762,
+   "audioDuration": 364.552
   },
   "xin-chao-viet-nam": {
    "status": "unsynced",
@@ -2690,6 +2948,18 @@
    "agreement": 0.907,
    "audioDuration": 294.162
   },
+  "xuan-ve-tren-que-me": {
+   "status": "verified",
+   "goodLines": 0.864,
+   "agreement": 0.667,
+   "audioDuration": 216.216
+  },
+  "xuan-yeu-thuong-da-ve": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.722,
+   "audioDuration": 296.844
+  },
   "yeu-em-hon-moi-ngay": {
    "status": "verified",
    "goodLines": 0.935,
@@ -2725,6 +2995,12 @@
    "goodLines": 0.852,
    "agreement": 0.976,
    "audioDuration": 218.286
+  },
+  "zich": {
+   "status": "verified",
+   "goodLines": 0.894,
+   "agreement": 0.958,
+   "audioDuration": 182.753
   }
  }
 }
