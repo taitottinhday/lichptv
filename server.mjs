@@ -2270,7 +2270,7 @@ app.use((request, response) => {
 cron.schedule('0 6 * * *', () => dispatchDailyReminder('morning'), { timezone: 'Asia/Ho_Chi_Minh' });
 cron.schedule('0 12 * * *', () => dispatchDailyReminder('noon'), { timezone: 'Asia/Ho_Chi_Minh' });
 cron.schedule('0 20 * * *', () => dispatchDailyReminder('evening'), { timezone: 'Asia/Ho_Chi_Minh' });
-// Mỗi 15 giây, để giờ chấm công vừa đổi có hiệu lực ngay và "reo dồn dập" đúng nhịp 30 giây.
+// Mỗi 15 giây, để giờ chấm công vừa đổi có hiệu lực ngay và chuông đến đúng giờ.
 cron.schedule('*/15 * * * * *', () => {
   attendance.tick().catch((error) => console.error('Nhắc điểm danh gặp lỗi:', error.code || error.message));
 }, { timezone: 'Asia/Ho_Chi_Minh' });

@@ -3,8 +3,8 @@
  * Dùng chung cho server (cron + API) và trình duyệt (hiển thị trạng thái), nên không đụng DOM, DB hay mạng.
  *
  * Mô hình: mỗi (ngày, mốc, tài khoản) có một "state". Mỗi phút server gọi `decideAttendanceStep`
- * để biết có phải rung chuông lần nữa không. Chuông cứ lặp lại cho đến khi bấm "Đã chấm công",
- * bấm "Báo lại" (tạm hoãn), hoặc hết khung giờ (đánh dấu bỏ lỡ).
+ * để biết có phải rung chuông lần nữa không. Đã reo thì cứ 2 phút reo lại cho đến khi bấm "Đã chấm công"
+ * ("Báo lại" chỉ tạm hoãn); chỉ dừng khi đến giờ của mốc kế tiếp trong ngày hoặc hết ngày (đánh dấu bỏ lỡ).
  */
 
 export const ATTENDANCE_TIME_ZONE = 'Asia/Ho_Chi_Minh';
@@ -65,10 +65,9 @@ export const alarmVoicePath = (slotId, value, extension = 'mp3') => (
 );
 
 export const ATTENDANCE_RING = {
-  repeatMinutes: 2, // Nhắc lại mỗi 2 phút cho đến khi bấm tắt.
-  burstSeconds: 30, // Bật "reo dồn dập": lúc đầu cứ 30 giây đẩy một thông báo...
-  burstMinutes: 10, // ...trong 10 phút đầu, sau đó mới giãn ra 2 phút.
-  windowMinutes: 45, // Sau 45 phút không phản hồi thì ghi nhận là bỏ lỡ và dừng.
+  repeatMinutes: 2, // Nhắc lại mỗi 2 phút cho đến khi bấm "Đã chấm công".
+  // Chuông chưa kêu lần nào mà đã quá giờ lâu thế này (mới bật nhắc, mới đổi giờ) thì thôi, không kêu muộn.
+  startWindowMinutes: 45,
   snoozeMinutes: 5
 };
 
@@ -77,7 +76,6 @@ export const DEFAULT_ATTENDANCE_SETTINGS = {
   checkinEnabled: true,
   checkoutEnabled: true,
   skipDaysOff: true,
-  urgent: true,
   eveningEnabled: true,
   checkinTime: ATTENDANCE_SLOTS.checkin.time,
   checkoutTime: ATTENDANCE_SLOTS.checkout.time,
@@ -157,20 +155,39 @@ export function slotStartMs(dateKey, slotId, settings) {
   return Date.UTC(year, month - 1, day) - ICT_OFFSET_MS + (hours * 60 + minutes) * 60000;
 }
 
-/** Hết khung nhắc: sau windowMinutes, nhưng không quá nửa đêm (chấm công chỉ tính trong ngày). */
-export function slotDeadlineMs(dateKey, slotId, settings) {
+/** Nửa đêm (giờ Việt Nam) kết thúc ngày `dateKey`: chấm công chỉ tính trong ngày. */
+function dayEndMs(dateKey) {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return Date.UTC(year, month - 1, day + 1) - ICT_OFFSET_MS;
+}
+
+/** Hạn để chuông còn được bắt đầu kêu lần đầu. */
+export function slotStartLimitMs(dateKey, slotId, settings) {
   const start = slotStartMs(dateKey, slotId, settings);
   if (!Number.isFinite(start)) return Number.NaN;
-  const [year, month, day] = dateKey.split('-').map(Number);
-  const endOfDay = Date.UTC(year, month - 1, day + 1) - ICT_OFFSET_MS;
-  return Math.min(start + ATTENDANCE_RING.windowMinutes * 60000, endOfDay);
+  return Math.min(start + ATTENDANCE_RING.startWindowMinutes * 60000, dayEndMs(dateKey));
+}
+
+/**
+ * Chuông đã kêu thì kêu tới lúc này nếu chưa ai bấm: giờ của mốc kế tiếp có nhắc trong ngày (để hai chuông
+ * không reo chồng lên nhau), không có thì hết ngày.
+ */
+export function slotDeadlineMs(dateKey, slotId, settings, scheduleCode) {
+  const start = slotStartMs(dateKey, slotId, settings);
+  if (!Number.isFinite(start)) return Number.NaN;
+  const merged = normalizeAttendanceSettings(settings);
+  return ATTENDANCE_SLOT_IDS.reduce((end, other) => {
+    if (other === slotId || !merged[ATTENDANCE_SLOTS[other].settingKey] || !slotAppliesToDay(other, scheduleCode, merged)) return end;
+    const next = slotStartMs(dateKey, other, merged); // NaN nếu chưa đặt giờ, so sánh sẽ sai và bị bỏ qua
+    return next > start && next < end ? next : end;
+  }, dayEndMs(dateKey));
 }
 
 /** Vừa đổi giờ hôm nay sang một mốc đã qua hẳn: không tính là bỏ lỡ, giờ mới áp dụng từ ngày sau. */
 function changedTooLate(dateKey, slotId, settings, state) {
   const changedAt = settings[`${slotId}TimeChangedAtMs`];
   return state.status === 'pending' && state.rings === 0 && Number.isFinite(changedAt)
-    && attendanceDateKey(changedAt) === dateKey && changedAt >= slotDeadlineMs(dateKey, slotId, settings);
+    && attendanceDateKey(changedAt) === dateKey && changedAt >= slotStartLimitMs(dateKey, slotId, settings);
 }
 
 export function shiftDateKey(dateKey, days) {
@@ -191,6 +208,12 @@ export function newAttendanceState() {
   return { status: 'pending', rings: 0, lastRingAtMs: null, snoozedUntilMs: null, ackedAtMs: null };
 }
 
+/** Đã hết lượt của mốc: tới mốc kế tiếp/hết ngày, hoặc quá muộn mà chuông chưa từng kêu. */
+function isOver(nowMs, dateKey, slotId, settings, scheduleCode, state) {
+  if (nowMs >= slotDeadlineMs(dateKey, slotId, settings, scheduleCode)) return true;
+  return state.status === 'pending' && state.rings === 0 && nowMs >= slotStartLimitMs(dateKey, slotId, settings);
+}
+
 /**
  * Quyết định bước tiếp theo cho một mốc trong một ngày.
  * Trả về `{ action, state, reason }` với action: 'ring' | 'miss' | 'none'. Không sửa `state` đầu vào.
@@ -207,13 +230,12 @@ export function decideAttendanceStep({ nowMs, dateKey, slotId, settings, schedul
 
   if (changedTooLate(dateKey, slotId, merged, current)) return none('applies-later');
 
-  const start = slotStartMs(dateKey, slotId, merged);
-  const deadline = slotDeadlineMs(dateKey, slotId, merged);
-  if (nowMs < start) return none('not-yet');
-  if (nowMs >= deadline) return { action: 'miss', state: { ...current, status: 'missed' }, reason: 'window-over' };
+  if (nowMs < slotStartMs(dateKey, slotId, merged)) return none('not-yet');
+  if (isOver(nowMs, dateKey, slotId, merged, scheduleCode, current)) {
+    return { action: 'miss', state: { ...current, status: 'missed' }, reason: 'window-over' };
+  }
   if (current.snoozedUntilMs && nowMs < current.snoozedUntilMs) return none('snoozed');
-  const burst = merged.urgent && nowMs - start < ATTENDANCE_RING.burstMinutes * 60000;
-  const interval = burst ? ATTENDANCE_RING.burstSeconds * 1000 : ATTENDANCE_RING.repeatMinutes * 60000;
+  const interval = ATTENDANCE_RING.repeatMinutes * 60000;
   if (current.rings > 0 && current.lastRingAtMs != null && nowMs < current.lastRingAtMs + interval - 1000) return none('waiting');
   return {
     action: 'ring',
@@ -247,7 +269,7 @@ export function describeAttendanceState({ nowMs, dateKey, slotId, settings, sche
   if (!slotAppliesToDay(slotId, scheduleCode, merged)) return 'skipped';
   if (changedTooLate(dateKey, slotId, merged, current)) return 'later';
   if (nowMs < slotStartMs(dateKey, slotId, merged)) return 'upcoming';
-  if (nowMs >= slotDeadlineMs(dateKey, slotId, merged)) return 'missed';
+  if (isOver(nowMs, dateKey, slotId, merged, scheduleCode, current)) return 'missed';
   if (current.snoozedUntilMs && nowMs < current.snoozedUntilMs) return 'snoozed';
   return 'ringing';
 }

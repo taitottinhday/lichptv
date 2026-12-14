@@ -20,6 +20,7 @@ import {
   shiftDateKey,
   slotAppliesToDay,
   slotDeadlineMs,
+  slotStartLimitMs,
   slotStartMs,
   slotTime
 } from './attendance-core.js';
@@ -269,7 +270,7 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
       const state = { ...newAttendanceState(), ...(stateOf(dateKey, slot) || {}) };
       return {
         slot, time: slotTime(slot, settings), label: def.label, emoji: def.emoji,
-        startMs: slotStartMs(dateKey, slot, settings), deadlineMs: slotDeadlineMs(dateKey, slot, settings),
+        startMs: slotStartMs(dateKey, slot, settings), deadlineMs: slotDeadlineMs(dateKey, slot, settings, getScheduleCode(schedule, dateKey)),
         appliesToday: slotAppliesToDay(slot, getScheduleCode(schedule, dateKey), settings),
         display: describe(dateKey, slot), state
       };
@@ -286,8 +287,6 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
       settings,
       pushSubscribed: subscriptions > 0,
       ringRepeatMinutes: ATTENDANCE_RING.repeatMinutes,
-      burstSeconds: ATTENDANCE_RING.burstSeconds,
-      burstMinutes: ATTENDANCE_RING.burstMinutes,
       snoozeMinutes: ATTENDANCE_RING.snoozeMinutes,
       ringingSlot: slots.find((slot) => slot.display === 'ringing')?.slot || null,
       slots,
@@ -344,9 +343,9 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
         for (const slot of ATTENDANCE_SLOT_IDS) {
           if (slotTime(slot, next) === slotTime(slot, current)) continue;
           next[`${slot}TimeChangedAtMs`] = nowMs;
-          // Giờ mới áp dụng ngay hôm nay: mốc chưa chấm công và khung giờ mới chưa hết thì tính lại từ đầu.
+          // Giờ mới áp dụng ngay hôm nay: mốc chưa chấm công và giờ mới chưa qua quá lâu thì tính lại từ đầu.
           const state = await store.getState(role, today, slot);
-          if (state && state.status !== 'done' && slotDeadlineMs(today, slot, next) > nowMs) {
+          if (state && state.status !== 'done' && slotStartLimitMs(today, slot, next) > nowMs) {
             await store.saveState(role, today, slot, newAttendanceState());
           }
         }

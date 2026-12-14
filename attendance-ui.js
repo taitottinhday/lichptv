@@ -88,7 +88,6 @@ export function createAlarmSound({ loadClip } = {}) {
   let tone = 'classic';
   let source = null;
   let generation = 0;
-  let patternAt = -10;
 
   // Để chuông vẫn kêu khi iPhone đang gạt nút im lặng (Safari 16.4 trở lên).
   const setAudioSession = (type) => { try { if (globalThis.navigator?.audioSession) navigator.audioSession.type = type; } catch { /* Không bắt buộc. */ } };
@@ -134,7 +133,6 @@ export function createAlarmSound({ loadClip } = {}) {
 
   function schedulePattern() {
     if (!context || context.state !== 'running') return;
-    patternAt = context.currentTime;
     const pattern = ALARM_TONES[tone] || ALARM_TONES.classic;
     // Âm lượng tăng dần trong 20 giây đầu để không giật mình; tắt tùy chọn này thì kêu to ngay.
     const level = gradual ? Math.min(1, 0.35 + ((context.currentTime - startedAt) / 20) * 0.65) : 1;
@@ -158,7 +156,7 @@ export function createAlarmSound({ loadClip } = {}) {
 
   return {
     /** Trả về true nếu chuông đang thật sự kêu (false khi trình duyệt chặn tự phát, cần một lần chạm). */
-    async start(selected = 'classic', { gradualVolume = true, once = false, onEnd } = {}) {
+    async start(selected = 'classic', { gradualVolume = true, once = false, seconds = 0, onEnd } = {}) {
       gradual = gradualVolume;
       const audio = ensureContext();
       if (!audio) return false;
@@ -177,16 +175,20 @@ export function createAlarmSound({ loadClip } = {}) {
       startedAt = audio.currentTime;
       const period = ALARM_TONES[tone].period * 1000;
       schedulePattern();
-      timer = once
-        ? window.setTimeout(() => { if (mine === generation) onEnd?.(); }, period)
-        : window.setInterval(schedulePattern, period);
+      // `once`: reo một lượt rồi thôi (một chu kỳ, hoặc đủ `seconds` giây); không thì lặp đến khi stop().
+      let left = once ? Math.max(1, Math.round((seconds * 1000) / period)) - 1 : Infinity;
+      timer = window.setInterval(() => {
+        if (mine !== generation) return;
+        if (left > 0) { left -= 1; schedulePattern(); return; }
+        window.clearInterval(timer);
+        timer = 0;
+        onEnd?.();
+      }, period);
       return audio.state === 'running';
     },
     async resume() {
       if (!context) return false;
       try { await context.resume(); } catch { /* Giữ nguyên trạng thái. */ }
-      // Một lần chạm sinh nhiều sự kiện: không xếp chồng cùng một hồi chuông.
-      if (context.state === 'running' && !clipMode && !source && context.currentTime - patternAt > 0.5) schedulePattern();
       return context.state === 'running';
     },
     stop() {
@@ -226,7 +228,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   let overview = null;
   let pollTimer = 0;
   let clockTimer = 0;
-  let vibrateTimer = 0;
+  let replayTimer = 0;
   let wakeLock = null;
   let alarm = null; // { slot, dateKey, test }
   let busy = false;
@@ -342,18 +344,24 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     wakeLock = null;
   }
 
-  function startVibration() {
-    window.clearInterval(vibrateTimer);
-    const pattern = [600, 200, 600, 200, 600, 200, 900];
-    const buzz = () => { try { navigator.vibrate?.(pattern); } catch { /* iOS không hỗ trợ rung từ web. */ } };
-    buzz();
-    vibrateTimer = window.setInterval(buzz, 3200);
+  function vibrate(pattern) {
+    try { navigator.vibrate?.(pattern); } catch { /* iOS không hỗ trợ rung từ web. */ }
   }
 
-  function stopVibration() {
-    window.clearInterval(vibrateTimer);
-    vibrateTimer = 0;
-    try { navigator.vibrate?.(0); } catch { /* Bỏ qua. */ }
+  const repeatMinutes = () => overview?.ringRepeatMinutes || 2;
+
+  /** Reo một lượt (trọn câu nhắc hoặc đoạn nhạc) kèm rung, rồi hẹn lượt sau: 2 phút một lần cho đến khi bấm tắt. */
+  async function ringOnce() {
+    if (!alarm) return;
+    window.clearTimeout(replayTimer);
+    replayTimer = window.setTimeout(ringOnce, repeatMinutes() * 60000);
+    // Tạm dừng nhạc đang nghe/đang hát để chuông nghe rõ, không bị nhạc át.
+    document.querySelectorAll('audio[data-music]').forEach((music) => { if (!music.paused) music.pause(); });
+    vibrate([600, 200, 600, 200, 600, 200, 900]);
+    const audible = await sound.start(soundName(alarm.slot), { gradualVolume: true, once: true, seconds: 12 });
+    // Bị chặn tự phát (mở app từ thông báo) thì hiện lời nhắc chạm; unlockSound lo phần còn lại.
+    const hint = overlay()?.querySelector('[data-alarm-sound-hint]');
+    if (alarm && hint) hint.hidden = audible;
   }
 
   function renderOverlay() {
@@ -367,7 +375,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     node.querySelector('[data-alarm-clock]').textContent = formatClock();
     node.querySelector('[data-alarm-note]').textContent = alarm.test
       ? 'Đây là báo thức thử. Bấm “Tắt báo thức” để dừng.'
-      : ALARM_NOTES[alarm.slot] || ALARM_NOTES.checkin;
+      : `${ALARM_NOTES[alarm.slot] || ALARM_NOTES.checkin} Chưa bấm thì ${repeatMinutes()} phút nữa chuông reo lại.`;
     node.querySelector('[data-alarm-done]').textContent = alarm.test ? '🔕 Tắt báo thức' : '✅ Đã chấm công · Tắt chuông';
     node.querySelector('[data-alarm-snooze]').hidden = alarm.test;
   }
@@ -380,22 +388,17 @@ export function createAttendanceController({ headers, toast, enablePush, rington
     renderOverlay();
     node.hidden = false;
     document.body.classList.add('attendance-alarm-open');
-    const hint = node.querySelector('[data-alarm-sound-hint]');
-    // Đang kêu rồi, hoặc đang chờ một lần chạm: đừng khởi động lại ở mỗi lần hỏi máy chủ.
-    if (same && (sound.running || !hint.hidden)) return;
-    hint.hidden = true;
-    // Tạm dừng nhạc đang nghe/đang hát để chuông nghe rõ, không bị nhạc át.
-    document.querySelectorAll('audio[data-music]').forEach((music) => { if (!music.paused) music.pause(); });
+    // Đang hiện sẵn: để hẹn giờ tự reo lại, đừng reo thêm ở mỗi lần hỏi máy chủ.
+    if (same) return;
+    node.querySelector('[data-alarm-sound-hint]').hidden = true;
     window.clearInterval(clockTimer);
     clockTimer = window.setInterval(() => {
       const clock = node.querySelector('[data-alarm-clock]');
       if (clock) clock.textContent = formatClock();
     }, 1000);
-    startVibration();
     requestWakeLock();
     stopPreview();
-    // Bị chặn tự phát (mở app từ thông báo) thì hiện lời nhắc chạm; unlockSound lo phần còn lại.
-    hint.hidden = await sound.start(soundName(alarm.slot), { gradualVolume: true });
+    await ringOnce();
   }
 
   /**
@@ -405,12 +408,17 @@ export function createAttendanceController({ headers, toast, enablePush, rington
   async function unlockSound() {
     const hint = overlay()?.querySelector('[data-alarm-sound-hint]');
     if (!alarm || !hint || hint.hidden) return;
-    if (await sound.resume()) hint.hidden = true;
+    if (await sound.resume() && alarm && !hint.hidden) {
+      hint.hidden = true;
+      await ringOnce();
+    }
   }
 
   function hideAlarm() {
+    window.clearTimeout(replayTimer);
+    replayTimer = 0;
     sound.stop();
-    stopVibration();
+    vibrate(0);
     releaseWakeLock();
     window.clearInterval(clockTimer);
     clockTimer = 0;
@@ -543,7 +551,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
           <span aria-hidden="true"></span>
         </label>
       </div>
-      <p class="attendance-intro">Đến giờ là điện thoại được nhắc ${overview.settings.urgent ? `<b>${overview.burstSeconds || 30} giây một lần trong ${overview.burstMinutes || 10} phút đầu</b>, sau đó ${overview.ringRepeatMinutes} phút một lần` : `${overview.ringRepeatMinutes} phút một lần`} cho đến khi bấm <b>Đã chấm công</b>.</p>
+      <p class="attendance-intro">Đến giờ là điện thoại được nhắc, rồi cứ <b>${repeatMinutes()} phút nhắc lại một lần</b> cho đến khi bấm <b>Đã chấm công</b>.</p>
       ${pushOk ? '' : `<div class="attendance-warning" role="alert">
         <span>${notificationBlocked ? 'Thông báo đang bị chặn trong cài đặt điện thoại. Bật lại để được nhắc khi đã đóng app.' : 'Chưa bật thông báo nền: chuông chỉ kêu khi đang mở app.'}</span>
         ${notificationBlocked ? '' : '<button class="button button-dark" type="button" data-attendance-enable-push>Bật thông báo nền</button>'}
@@ -559,7 +567,6 @@ export function createAttendanceController({ headers, toast, enablePush, rington
         <button class="button button-primary" type="button" data-attendance-save-times>Lưu giờ mới</button>
       </div>
       <div class="attendance-options">
-        <label class="attendance-check"><input type="checkbox" data-attendance-toggle="urgent" ${overview.settings.urgent ? 'checked' : ''}> Nhắc dồn dập mỗi ${overview.burstSeconds || 30} giây (khó bỏ lỡ hơn)</label>
         <label class="attendance-check"><input type="checkbox" data-attendance-toggle="skipDaysOff" ${overview.settings.skipDaysOff ? 'checked' : ''}> Bỏ qua ngày nghỉ; ca đêm không nhắc vào ca, ca D không nhắc check out</label>
       </div>
       <div class="attendance-buttons">
@@ -603,9 +610,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
 
   function barkPanel() {
     const settings = overview.settings;
-    const cadence = settings.urgent
-      ? `cứ ${overview.burstSeconds || 30} giây nhắc lại một lần trong ${overview.burstMinutes || 10} phút đầu`
-      : `cứ ${overview.ringRepeatMinutes} phút nhắc lại một lần`;
+    const cadence = `cứ ${repeatMinutes()} phút nhắc lại một lần`;
     if (!settings.barkKey) {
       return `
       <details class="attendance-bark">

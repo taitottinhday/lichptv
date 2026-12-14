@@ -9,11 +9,10 @@ const SUNDAY = '2026-12-13'; // Chủ nhật: nghỉ (18)
 const midnight = (day) => slotStartMs(day, 'checkin') - (7 * 60 + 30) * 60000;
 const at = (hh, mm, day = DAY) => midnight(day) + (hh * 60 + mm) * 60000;
 
-function harness({ schedule = {}, readSchedule, startMs = at(7, 0), urgent = false } = {}) {
+function harness({ schedule = {}, readSchedule, startMs = at(7, 0) } = {}) {
   let clock = startMs;
   const pushes = [];
   const store = createMemoryAttendanceStore();
-  if (!urgent) store.saveSettings('vy', { urgent: false }); // các bài kiểm dưới đây đếm theo nhịp 2 phút
   const tokens = createAckTokenSigner('unit-test-secret-unit-test-secret-1234');
   const service = createAttendanceService({
     store,
@@ -69,7 +68,7 @@ test('chuông lặp mỗi 2 phút rồi dừng ngay khi bấm Đã chấm công 
   assert.equal(overview.history[0].checkin, 'done');
 });
 
-test('báo lại 5 phút: im lặng rồi kêu lại, và không vượt quá khung 45 phút', async () => {
+test('báo lại 5 phút: im lặng rồi kêu lại', async () => {
   const h = harness();
   await runMinutes(h, at(7, 30), at(7, 31));
   h.setClock(at(7, 31));
@@ -82,15 +81,18 @@ test('báo lại 5 phút: im lặng rồi kêu lại, và không vượt quá kh
   assert.equal(h.pushes[1].at, at(7, 36));
 });
 
-test('không phản hồi: đủ 23 lần kêu rồi ghi nhận bỏ lỡ và hiện trong lịch sử 7 ngày', async () => {
+test('không phản hồi: kêu mãi tới giờ ra ca, khi đó chuông ra ca thay chuông vào ca', async () => {
   const h = harness();
-  await runMinutes(h, at(7, 25), at(9, 0));
-  assert.equal(h.pushes.filter((p) => p.payload.slot === 'checkin').length, 23);
+  await runMinutes(h, at(7, 25), at(16, 36));
+  const slots = h.pushes.map((p) => p.payload.slot);
+  assert.equal(slots.filter((slot) => slot === 'checkin').length, 270);
+  assert.equal(slots.filter((slot) => slot === 'checkout').length, 4);
+  assert.ok(h.pushes.every((p, i) => !i || p.at - h.pushes[i - 1].at === 120000), 'luôn cách nhau đúng 2 phút');
   const overview = await h.service.overview('vy');
   assert.equal(overview.slots[0].display, 'missed');
   assert.equal(overview.history.length, 7);
   assert.equal(overview.history[0].checkin, 'missed');
-  assert.equal(overview.ringingSlot, null);
+  assert.equal(overview.ringingSlot, 'checkout');
 });
 
 test('buổi chiều 16:30 kêu riêng, độc lập với buổi sáng', async () => {
@@ -119,7 +121,8 @@ test('ca D chỉ nhắc vào ca, ca N không nhắc, lịch đã chỉnh tay đ�
   const dShift = harness({ schedule: { [DAY]: 'D' } });
   await runMinutes(dShift, at(7, 29), at(7, 31));
   await runMinutes(dShift, at(16, 29), at(16, 31));
-  assert.deepEqual(dShift.pushes.map((p) => p.payload.slot), ['checkin']);
+  // Ca D không có ra ca lúc 16:30 nên chỉ còn chuông vào ca (chưa bấm thì vẫn nhắc tiếp).
+  assert.deepEqual([...new Set(dShift.pushes.map((p) => p.payload.slot))], ['checkin']);
 
   const nightShift = harness({ schedule: { [DAY]: 'N' } });
   await runMinutes(nightShift, at(7, 29), at(7, 31));
@@ -226,12 +229,12 @@ test('thông báo thử không ảnh hưởng trạng thái điểm danh thật'
   assert.equal((await h.service.sendTest('vy', 'lunch')).ok, false);
 });
 
-test('reo dồn dập: 30 giây một lần trong 10 phút đầu rồi 2 phút một lần', async () => {
-  const h = harness({ urgent: true, startMs: at(7, 30) });
+test('không còn reo dồn dập: kể cả thiết lập cũ đã lưu urgent, hai lần nhắc vẫn cách nhau 2 phút', async () => {
+  const h = harness({ startMs: at(7, 30) });
+  await h.store.saveSettings('vy', { urgent: true });
   for (let ms = at(7, 30); ms <= at(7, 46); ms += 15000) { h.setClock(ms); await h.service.tick(); }
   const gaps = h.pushes.slice(1).map((push, index) => (push.at - h.pushes[index].at) / 1000);
-  assert.deepEqual(gaps.slice(0, 19), Array(19).fill(30));
-  assert.deepEqual(gaps.slice(-2), [120, 120]);
+  assert.deepEqual(gaps, Array(8).fill(120));
 });
 
 test('Vy tự đổi giờ: áp dụng ngay, mốc đã bỏ lỡ được tính lại theo giờ mới', async () => {
@@ -333,7 +336,8 @@ test('mốc buổi tối: chấm được đến hết ngày nên khung nhắc d
   const h = harness({ startMs: at(22, 0) });
   await h.service.updateSettings('vy', { eveningTime: '23:40' });
   assert.equal(slotDeadlineMs(DAY, 'evening', { eveningTime: '23:40' }), midnight('2026-12-15'), 'không kéo sang ngày hôm sau');
-  assert.equal(slotDeadlineMs(DAY, 'checkout', {}) - slotStartMs(DAY, 'checkout', {}), 45 * 60000, 'mốc khác giữ khung 45 phút');
+  assert.equal(slotDeadlineMs(DAY, 'checkout', {}), midnight('2026-12-15'), 'chưa đặt giờ buổi tối thì ra ca nhắc đến hết ngày');
+  assert.equal(slotDeadlineMs(DAY, 'checkout', { eveningTime: '20:00' }), at(20, 0));
   await runMinutes(h, at(23, 39), at(23, 59));
   assert.ok(h.pushes.some((push) => push.payload.slot === 'evening'));
   await h.service.updateSettings('vy', { eveningTime: '' });

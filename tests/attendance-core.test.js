@@ -11,18 +11,20 @@ import {
   shiftDateKey,
   slotAppliesToDay,
   slotDeadlineMs,
+  slotStartLimitMs,
   slotStartMs
 } from '../attendance-core.js';
 import { ALARM_TONES, buildFallbackCalendar } from '../attendance-ui.js';
 
 const DAY = '2026-12-14'; // Thứ Hai
 const at = (hh, mm, ss = 0, day = DAY) => slotStartMs(day, 'checkin') - (7 * 3600 + 30 * 60) * 1000 + ((hh * 60 + mm) * 60 + ss) * 1000;
-const settings = normalizeAttendanceSettings({ urgent: false }, 'vy'); // nhịp 2 phút
+const settings = normalizeAttendanceSettings({}, 'vy');
 
 test('mốc 07:30 và 16:30 theo giờ Việt Nam nằm đúng ở 00:30Z và 09:30Z', () => {
   assert.equal(new Date(slotStartMs(DAY, 'checkin')).toISOString(), '2026-12-14T00:30:00.000Z');
   assert.equal(new Date(slotStartMs(DAY, 'checkout')).toISOString(), '2026-12-14T09:30:00.000Z');
-  assert.equal(slotDeadlineMs(DAY, 'checkin') - slotStartMs(DAY, 'checkin'), ATTENDANCE_RING.windowMinutes * 60000);
+  assert.equal(slotDeadlineMs(DAY, 'checkin'), slotStartMs(DAY, 'checkout'), 'vào ca nhắc đến khi tới giờ ra ca');
+  assert.equal(slotStartLimitMs(DAY, 'checkin') - slotStartMs(DAY, 'checkin'), ATTENDANCE_RING.startWindowMinutes * 60000);
   assert.ok(Number.isNaN(slotStartMs('2026-02-30', 'checkin')), 'ngày không tồn tại bị từ chối');
   assert.ok(Number.isNaN(slotStartMs(DAY, 'lunch')), 'mốc lạ bị từ chối');
 });
@@ -62,19 +64,29 @@ test('chưa đến giờ thì không kêu; đúng 07:30 kêu lần 1; trong 2 ph
   assert.equal(second.state.rings, 2);
 });
 
-test('không bấm gì: kêu mỗi 2 phút đến hết 45 phút rồi đánh dấu bỏ lỡ đúng một lần', () => {
+test('không bấm gì: cứ 2 phút kêu một lần cho tới giờ ra ca rồi đánh dấu bỏ lỡ đúng một lần', () => {
   let state = null;
-  let rings = 0;
+  const rangAt = [];
   let missed = 0;
-  for (let minute = 7 * 60 + 25; minute <= 9 * 60; minute += 1) {
+  for (let minute = 7 * 60 + 25; minute <= 17 * 60; minute += 1) {
     const result = decideAttendanceStep({ nowMs: at(Math.floor(minute / 60), minute % 60), dateKey: DAY, slotId: 'checkin', settings, scheduleCode: 'HC', state });
-    if (result.action === 'ring') rings += 1;
+    if (result.action === 'ring') rangAt.push(minute);
     if (result.action === 'miss') missed += 1;
     state = result.state;
   }
-  assert.equal(rings, 23, 'từ 07:30 đến 08:14, mỗi 2 phút');
+  assert.equal(rangAt.length, 270, 'từ 07:30 đến 16:28, mỗi 2 phút');
+  assert.ok(rangAt.every((minute, index) => !index || minute - rangAt[index - 1] === 2), 'không có lúc nào dồn dập hơn 2 phút');
   assert.equal(missed, 1);
   assert.equal(state.status, 'missed');
+});
+
+test('mốc kế tiếp không nhắc (ca D, tắt nhắc ra ca) thì vào ca còn kêu đến hết ngày', () => {
+  const midnight = at(0, 0, 0, '2026-12-15');
+  assert.equal(slotDeadlineMs(DAY, 'checkin', settings, 'D'), midnight);
+  assert.equal(slotDeadlineMs(DAY, 'checkin', { checkoutEnabled: false }, 'HC'), midnight);
+  assert.equal(slotDeadlineMs(DAY, 'checkin', { eveningTime: '21:00' }, 'D'), at(21, 0), 'còn mốc buổi tối thì dừng ở đó');
+  const ringing = { status: 'ringing', rings: 5, lastRingAtMs: at(21, 0) };
+  assert.equal(decideAttendanceStep({ nowMs: at(23, 58), dateKey: DAY, slotId: 'checkin', settings, scheduleCode: 'D', state: ringing }).action, 'ring');
 });
 
 test('bấm Đã chấm công thì dừng hẳn, kể cả bấm sớm trước giờ; bấm lặp lại giữ giờ đầu tiên', () => {
@@ -99,10 +111,11 @@ test('báo lại 5 phút: im lặng trong 5 phút rồi kêu lại', () => {
   assert.equal(resumed.state.snoozedUntilMs, null);
 });
 
-test('báo lại không thể kéo dài chuông quá khung 45 phút', () => {
+test('báo lại chỉ tạm hoãn; quá 45 phút vẫn kêu tiếp, đến giờ ra ca thì dừng', () => {
+  const run = (nowMs, state) => decideAttendanceStep({ nowMs, dateKey: DAY, slotId: 'checkin', settings, scheduleCode: 'HC', state });
   const snoozed = applyAttendanceAck({ status: 'ringing', rings: 20, lastRingAtMs: at(8, 10) }, 'snooze', at(8, 12));
-  const result = decideAttendanceStep({ nowMs: at(8, 16), dateKey: DAY, slotId: 'checkin', settings, scheduleCode: 'HC', state: snoozed });
-  assert.equal(result.action, 'miss');
+  assert.equal(run(at(8, 17), snoozed).action, 'ring');
+  assert.equal(run(at(16, 30), snoozed).action, 'miss');
 });
 
 test('tắt thiết lập thì không kêu; ngày nghỉ và ca đêm không kêu; chưa có lịch vẫn kêu', () => {
@@ -119,10 +132,13 @@ test('tắt thiết lập thì không kêu; ngày nghỉ và ca đêm không kê
   assert.equal(run({ skipDaysOff: false }, '18').action, 'ring');
 });
 
-test('dịch vụ khởi động lại giữa khung giờ vẫn kêu tiếp, nhưng sau khung giờ chỉ ghi nhận bỏ lỡ', () => {
+test('chưa kêu lần nào: trễ dưới 45 phút vẫn kêu, trễ hơn thì ghi nhận bỏ lỡ chứ không kêu muộn', () => {
   const base = { dateKey: DAY, slotId: 'checkin', settings, scheduleCode: 'HC', state: null };
   assert.equal(decideAttendanceStep({ ...base, nowMs: at(7, 52) }).action, 'ring');
   assert.equal(decideAttendanceStep({ ...base, nowMs: at(9, 0) }).action, 'miss');
+  // Đã kêu rồi mà dịch vụ khởi động lại thì vẫn kêu tiếp.
+  const ringing = { status: 'ringing', rings: 3, lastRingAtMs: at(8, 58) };
+  assert.equal(decideAttendanceStep({ ...base, nowMs: at(9, 0), state: ringing }).action, 'ring');
 });
 
 test('thiết lập: chỉ nhận giá trị boolean, Vy bật sẵn còn quản trị tắt sẵn', () => {
