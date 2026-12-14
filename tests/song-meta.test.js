@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appleArtistImage, findArtistPhoto, hintNames, pickTrack, sizedImage, splitArtists } from '../song-meta.js';
+import { appleArtistImage, findArtist, findArtistPhoto, hintNames, pickTrack, sizedImage, splitArtists } from '../song-meta.js';
 
 const track = (trackName, artistName, seconds = 200) => ({ trackName, artistName, trackTimeMillis: seconds * 1000 });
 
@@ -52,4 +52,12 @@ test('tìm ảnh ca sĩ bằng bài có trong kho, không nhận người trùng
   assert.equal(calls.at(-1), 'https://music.apple.com/vn/artist/x/2');
   assert.equal(await findArtistPhoto('MIN', ['Bài không ai có'], { fetchImpl }), '');
   assert.equal(await findArtistPhoto('MIN', [], { fetchImpl }), '');
+});
+
+test('ảnh Wikipedia quá nhỏ hoặc là chữ ký .svg thì không dùng làm ảnh ca sĩ', async () => {
+  const wiki = (thumbnail) => async () => ({ ok: true, json: async () => ({ query: { pages: { 1: { index: 1, title: 'MONO', extract: 'Nam ca sĩ.', thumbnail } } } }) });
+  const image = async (thumbnail) => (await findArtist('MONO', { fetchImpl: wiki(thumbnail) })).image;
+  assert.equal(await image({ source: 'https://x/a.jpg', width: 960, height: 1200 }), 'https://x/a.jpg');
+  assert.equal(await image({ source: 'https://x/a.jpg', width: 294, height: 368 }), '');
+  assert.equal(await image({ source: 'https://x/960px-Signature.svg.png', width: 960, height: 528 }), '');
 });

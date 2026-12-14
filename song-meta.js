@@ -154,10 +154,12 @@ export async function findArtist(name, { fetchImpl = fetch } = {}) {
   const wanted = foldName(alias ? alias.replace(/\s*\(.*\)$/, '') : name);
   const page = pages.find((item) => foldName(item.title.replace(/\s*\(.*\)$/, '')) === wanted && MUSICIAN.test(item.extract || ''));
   if (!page) return null;
+  // Ảnh gốc quá nhỏ (phóng lên bị vỡ) hoặc là hình vẽ .svg như chữ ký, logo: bỏ, giao diện sẽ dùng ảnh bìa.
+  const photo = page.thumbnail;
+  const unusable = Math.min(photo?.width, photo?.height) < 500 || /\.svg/i.test(photo?.source || '');
   return {
     name,
-    // Ảnh gốc quá nhỏ thì phóng lên bị vỡ nét: bỏ, để giao diện dùng ảnh bìa bài hát.
-    image: Math.min(page.thumbnail?.width, page.thumbnail?.height) < 500 ? '' : page.thumbnail?.source || '',
+    image: unusable ? '' : photo?.source || '',
     bio: String(page.extract || '').replace(/\s*\n\s*/g, ' ').trim(),
     url: `https://vi.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/\s+/g, '_'))}`
   };

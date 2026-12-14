@@ -25,10 +25,17 @@ const meta = await read(OUTPUT, { songs: {}, artists: {} });
 const audio = (await read(new URL('../public/audio-manifest.json', import.meta.url), { entries: {} })).entries;
 const save = () => writeFile(OUTPUT, `${JSON.stringify(meta)}\n`);
 
+// Có lúc một yêu cầu treo mà Node không còn gì để chờ nên thoát ngang (mã 13): tự đặt hạn chờ.
+function withDeadline(promise, ms = 90000) {
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('quá hạn chờ'), { late: true })), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
 async function patient(task) {
   for (let attempt = 0; attempt < 4; attempt += 1) {
-    try { return await task(); } catch (error) {
-      if (attempt === 3) { console.warn('bỏ qua:', error.message); return undefined; }
+    try { return await withDeadline(task()); } catch (error) {
+      if (attempt === 3 || error.late) { console.warn('bỏ qua:', error.message); return undefined; }
       await sleep(error.status === 403 || error.status === 429 ? 60000 : 5000);
     }
   }
