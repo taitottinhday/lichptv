@@ -82,6 +82,10 @@ test('tải đoạn nhạc .caf lên, Bark tải lại được bằng đường
   const { settings } = await saved.json();
   assert.match(settings.barkSound, /^[a-f0-9]{64}$/);
   assert.equal(settings.barkSoundTitle, 'Nơi này có anh');
+  // Mặc định mỗi mốc dùng giọng đọc; chuyển mốc vào ca sang đoạn nhạc vừa tải lên.
+  const chosen = await (await request('/api/attendance/settings', { method: 'PUT', body: JSON.stringify({ checkinSound: 'custom' }) })).json();
+  assert.equal(chosen.settings.checkinSound, 'custom');
+  assert.equal(chosen.settings.checkoutSound, 'adam');
   const file = await fetch(`${origin}/api/attendance/ringtone/${settings.barkSound}.caf`);
   assert.equal(file.status, 200);
   assert.equal(file.headers.get('content-type'), 'audio/x-caf');

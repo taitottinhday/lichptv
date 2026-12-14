@@ -61,18 +61,6 @@ function sparkleStar(ctx, x, y, radius, color) {
   ctx.fill();
 }
 
-function lipTint(ctx, f, color, alpha) {
-  ctx.save();
-  ctx.globalCompositeOperation = 'soft-light';
-  ctx.globalAlpha = alpha;
-  ctx.beginPath();
-  tracePath(ctx, f.rings.lips);
-  tracePath(ctx, f.rings.mouth);
-  ctx.fillStyle = color;
-  ctx.fill('evenodd');
-  ctx.restore();
-}
-
 function softBlush(ctx, f, alpha, color = '255,105,140') {
   [[f.cheekL, -0.02], [f.cheekR, 0.02]].forEach(([cheek, dx]) => {
     const gradient = ctx.createRadialGradient(cheek.x + dx, cheek.y, 0, cheek.x + dx, cheek.y, 0.16);
@@ -86,11 +74,8 @@ function softBlush(ctx, f, alpha, color = '255,105,140') {
 }
 
 // ---- Làm đẹp ------------------------------------------------------------------------------------------
-function drawNatural(ctx, f) { softBlush(ctx, f, 0.16); lipTint(ctx, f, '#d8365f', 0.45); }
-function drawRosy(ctx, f) { softBlush(ctx, f, 0.34); lipTint(ctx, f, '#e8154f', 0.8); }
+// Son, má, mắt được dán theo lưới mặt (face-paint.js); ở đây chỉ còn đốm sáng trong mắt.
 function drawDoll(ctx, f) {
-  softBlush(ctx, f, 0.42);
-  lipTint(ctx, f, '#ff2d6f', 0.85);
   [f.eyeL, f.eyeR].forEach((eye) => {
     ctx.beginPath();
     ctx.arc(eye.x + 0.022, eye.y - 0.016, 0.012, 0, TAU);
@@ -106,7 +91,6 @@ function drawDewy(ctx, f) {
   glowDot(ctx, f.cheekR.x, f.cheekR.y - 0.07, 0.12, '255,215,220', 0.2);
   glowDot(ctx, f.top.x, f.top.y + 0.14, 0.17, '255,235,230', 0.14);
   ctx.restore();
-  lipTint(ctx, f, '#e0305f', 0.6);
 }
 
 // ---- Đốm sáng -----------------------------------------------------------------------------------------
@@ -200,6 +184,17 @@ function drawStickers(ctx, f) {
   softBlush(ctx, f, 0.3);
 }
 
+/** Sao lấp lánh chạy trên lớp vẽ ngân hà. */
+function drawGalaxyShine(ctx, f) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  f.rings.spots.filter((_, i) => i % 3 === 0).forEach((spot, i) => {
+    const pulse = Math.max(0, Math.sin(f.t * (2 + noise(i, 4)) + i * 1.9));
+    if (pulse > 0.35) sparkleStar(ctx, spot.x, spot.y, 0.045 * pulse, `rgba(255,255,255,${pulse})`);
+  });
+  ctx.restore();
+}
+
 // ---- Mặt nạ (đổi màu được) ----------------------------------------------------------------------------
 export const MASK_COLORS = [
   { id: 'black', label: 'Đen', hex: '#19161d' },
@@ -226,14 +221,18 @@ function drawHood(ctx, f, color) {
   ctx.save();
   // Cổ mũ vẽ trước, đầu mũ đè lên.
   ctx.beginPath();
-  ctx.moveTo(f.chin.x - 0.36, f.chin.y - 0.2);
-  ctx.quadraticCurveTo(f.chin.x - 0.34, f.chin.y + 0.25, f.chin.x - 0.46, f.chin.y + 0.42);
-  ctx.quadraticCurveTo(f.chin.x, f.chin.y + 0.55, f.chin.x + 0.46, f.chin.y + 0.42);
-  ctx.quadraticCurveTo(f.chin.x + 0.34, f.chin.y + 0.25, f.chin.x + 0.36, f.chin.y - 0.2);
+  ctx.moveTo(f.chin.x - 0.34, f.chin.y - 0.22);
+  ctx.bezierCurveTo(f.chin.x - 0.28, f.chin.y + 0.18, f.chin.x - 0.4, f.chin.y + 0.34, f.chin.x - 0.66, f.chin.y + 0.5);
+  ctx.quadraticCurveTo(f.chin.x, f.chin.y + 0.66, f.chin.x + 0.66, f.chin.y + 0.5);
+  ctx.bezierCurveTo(f.chin.x + 0.4, f.chin.y + 0.34, f.chin.x + 0.28, f.chin.y + 0.18, f.chin.x + 0.34, f.chin.y - 0.22);
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  const neck = ctx.createLinearGradient(f.chin.x - 0.55, 0, f.chin.x + 0.55, 0);
+  neck.addColorStop(0, 'rgba(0,0,0,.62)');
+  neck.addColorStop(0.5, 'rgba(0,0,0,.18)');
+  neck.addColorStop(1, 'rgba(0,0,0,.62)');
+  ctx.fillStyle = neck;
   ctx.fill();
   hoodPath(ctx, f);
   ctx.fillStyle = color;
@@ -251,6 +250,17 @@ function drawHood(ctx, f, color) {
   ctx.strokeStyle = 'rgba(255,255,255,.07)';
   ctx.beginPath();
   for (let x = -1; x <= 1; x += 0.04) { ctx.moveTo(x, -1.2); ctx.lineTo(x, 1.2); }
+  ctx.stroke();
+  // Vệt sáng trên đỉnh đầu, sống mũi và đường may giữa trán.
+  ctx.globalCompositeOperation = 'lighter';
+  glowDot(ctx, f.top.x - 0.16, f.top.y - 0.12, 0.22, '255,255,255', 0.2);
+  glowDot(ctx, f.nose.x, f.nose.y - 0.06, 0.09, '255,255,255', 0.16);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.beginPath();
+  ctx.moveTo(f.top.x, f.top.y - 0.4);
+  ctx.quadraticCurveTo(f.top.x + Math.sin(f.yaw || 0) * 0.2, f.top.y - 0.05, f.nose.x, f.nose.y - 0.3);
+  ctx.lineWidth = 0.012;
+  ctx.strokeStyle = 'rgba(0,0,0,.35)';
   ctx.stroke();
   ctx.restore();
   ctx.lineWidth = 0.022;
@@ -304,6 +314,20 @@ function drawClayMask(ctx, f, color) {
   ctx.globalAlpha = 0.82;
   ctx.fillStyle = color;
   ctx.fill('evenodd');
+  ctx.clip('evenodd');
+  // Lớp đất sét loang không đều và bóng ướt.
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 90; i += 1) {
+    ctx.beginPath();
+    ctx.arc((noise(i, 1) - 0.5) * 1.1, (noise(i, 2) - 0.5) * 1.3 + 0.1, 0.006 + noise(i, 3) * 0.012, 0, TAU);
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.16)';
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  glowDot(ctx, f.nose.x, f.nose.y - 0.08, 0.08, '255,255,255', 0.34);
+  glowDot(ctx, f.cheekL.x, f.cheekL.y - 0.08, 0.14, '255,255,255', 0.2);
+  glowDot(ctx, f.cheekR.x, f.cheekR.y - 0.08, 0.14, '255,255,255', 0.2);
+  glowDot(ctx, f.top.x, f.top.y + 0.16, 0.2, '255,255,255', 0.18);
   ctx.restore();
   // Băng đô nơ và hai lát dưa leo trên trán.
   ctx.lineWidth = 0.14;
@@ -337,16 +361,25 @@ const SLIM = (amount) => [{ at: 'jawL', radius: 0.54, push: [amount, -amount * 0
 
 export const EFFECT_GROUPS = [
   { id: 'beauty', label: 'Làm đẹp' },
+  { id: 'makeup', label: 'Trang điểm' },
+  { id: 'paint', label: 'Vẽ mặt' },
   { id: 'spark', label: 'Đốm sáng' },
   { id: 'mask', label: 'Mặt nạ' },
   { id: 'warp', label: 'Biến hình' }
 ];
 
 export const EFFECT_FILTERS = [
-  { id: 'natural', label: 'Tự nhiên', group: 'beauty', draw: drawNatural, beauty: { smooth: 0.6, whiten: 0.18, rosy: 0.2 }, thumb: { skin: '#ffe0cc' } },
-  { id: 'porcelain', label: 'Trắng hồng', group: 'beauty', draw: drawRosy, beauty: { smooth: 0.9, whiten: 0.74, rosy: 0.6 }, warp: [...EYES(0.17, 0.12), ...SLIM(0.025)], thumb: { skin: '#fff0ea' } },
-  { id: 'doll', label: 'Búp bê', group: 'beauty', draw: drawDoll, beauty: { smooth: 0.95, whiten: 0.66, rosy: 0.5 }, warp: [...EYES(0.22, 0.3), ...SLIM(0.035)], thumb: { skin: '#fff0ea', eyeScale: 1.7 } },
-  { id: 'dewy', label: 'Căng bóng', group: 'beauty', draw: drawDewy, beauty: { smooth: 0.75, whiten: 0.32, rosy: 0.25 }, thumb: { skin: '#ffe6d6' } },
+  { id: 'natural', label: 'Tự nhiên', group: 'beauty', design: 'fresh', beauty: { smooth: 0.6, whiten: 0.18, rosy: 0.2 }, thumb: { skin: '#ffe0cc', backdrop: ['#eafbe7', '#ffd9b8'], badge: '🌿' } },
+  { id: 'porcelain', label: 'Trắng hồng', group: 'beauty', design: 'korean', beauty: { smooth: 0.9, whiten: 0.74, rosy: 0.6 }, warp: [...EYES(0.17, 0.12), ...SLIM(0.025)], thumb: { skin: '#fff0ea', backdrop: ['#ffffff', '#ffbfd6'], badge: '🤍' } },
+  { id: 'doll', label: 'Búp bê', group: 'beauty', design: 'peach', draw: drawDoll, beauty: { smooth: 0.95, whiten: 0.66, rosy: 0.5 }, warp: [...EYES(0.22, 0.3), ...SLIM(0.035)], thumb: { skin: '#fff0ea', eyeScale: 1.7, backdrop: ['#ffc4ec', '#c3b1ff'], badge: '🎀' } },
+  { id: 'dewy', label: 'Căng bóng', group: 'beauty', design: 'fresh', draw: drawDewy, beauty: { smooth: 0.75, whiten: 0.32, rosy: 0.25 }, thumb: { skin: '#ffe6d6', backdrop: ['#bfe8ff', '#ffe3ef'], badge: '💧' } },
+  { id: 'peach', label: 'Má đào', group: 'makeup', design: 'peach', beauty: { smooth: 0.75, whiten: 0.3, rosy: 0.3 } },
+  { id: 'korean', label: 'Hàn Quốc', group: 'makeup', design: 'korean', beauty: { smooth: 0.9, whiten: 0.55, rosy: 0.4 }, warp: EYES(0.18, 0.12) },
+  { id: 'glam', label: 'Dạ tiệc', group: 'makeup', design: 'glam', beauty: { smooth: 0.8, whiten: 0.28, rosy: 0.15 }, warp: [...EYES(0.18, 0.1), ...SLIM(0.02)] },
+  { id: 'tiger', label: 'Hổ con', group: 'paint', design: 'tiger', beauty: { smooth: 0.4, whiten: 0.08 }, hint: 'Há miệng gầm lên nào 🐯' },
+  { id: 'wingpaint', label: 'Cánh bướm', group: 'paint', design: 'butterfly', beauty: { smooth: 0.6, whiten: 0.2, rosy: 0.2 } },
+  { id: 'galaxy', label: 'Ngân hà', group: 'paint', design: 'galaxy', draw: drawGalaxyShine, beauty: { smooth: 0.6, whiten: 0.15 } },
+  { id: 'heartpaint', label: 'Tim má', group: 'paint', design: 'hearts', beauty: { smooth: 0.7, whiten: 0.3, rosy: 0.35 } },
   { id: 'glitter', label: 'Kim tuyến', group: 'spark', draw: drawGlitter, beauty: { smooth: 0.6, whiten: 0.25, rosy: 0.2 } },
   { id: 'bokeh', label: 'Đốm sáng', group: 'spark', draw: drawBokeh, beauty: { smooth: 0.55, whiten: 0.2, rosy: 0.2 } },
   { id: 'gems', label: 'Đính đá', group: 'spark', draw: drawGems, beauty: { smooth: 0.65, whiten: 0.3, rosy: 0.3 } },

@@ -3,6 +3,8 @@
  * Web đã đóng chỉ được "ting" một tiếng; Bark thì reo lặp 30 giây (call=1), reo cả khi gạt im lặng
  * (level=critical) và phát được đoạn nhạc riêng (soundUrl, file .caf dưới 30 giây).
  */
+import { ALARM_SYNTH_IDS, alarmVoicePath } from './attendance-core.js';
+
 export const BARK_SERVER = 'https://api.day.app';
 export const BARK_APP_URL = 'https://apps.apple.com/app/id1403753865';
 export const BARK_KEY_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
@@ -61,8 +63,13 @@ export function barkMessage({ key, payload, origin, settings = {} }) {
       ? `${origin}/api/attendance/tap?test=1&slot=${payload.slot}`
       : `${origin}/api/attendance/tap?t=${encodeURIComponent(payload.ackToken || '')}`
   };
-  if (/^[a-f0-9]{64}$/.test(settings.barkSound || '')) {
-    message.soundUrl = `${origin}${ringtonePath(settings.barkSound)}`;
+  // Mỗi mốc một chuông: giọng đọc có sẵn file .caf; đoạn nhạc tự cắt là file đã tải lên; chuông tổng hợp
+  // thì dùng tiếng báo thức của Bark.
+  const choice = settings[`${payload.slot}Sound`];
+  const voice = alarmVoicePath(payload.slot, choice, 'caf');
+  const uploaded = !ALARM_SYNTH_IDS.includes(choice) && /^[a-f0-9]{64}$/.test(settings.barkSound || '') ? ringtonePath(settings.barkSound) : '';
+  if (voice || uploaded) {
+    message.soundUrl = `${origin}${voice || uploaded}`;
     // Bark 1.6.6 lỗi khi dùng call=1 cùng soundUrl: tên file tải về có dấu chấm nên phần reo lặp
     // không nhận ra, thay bằng tiếng "multiwayinvitation". File .caf của mình đã dài gần 30 giây
     // (trình duyệt lặp sẵn đoạn nhạc), nên bỏ call để iPhone phát đúng đoạn nhạc đã chọn.

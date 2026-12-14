@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="ringtone.css" />
     <link rel="stylesheet" href="player.css" />
+    <link rel="stylesheet" href="music-app.css" />
     <link rel="stylesheet" href="score.css" />
     <link rel="stylesheet" href="wheel.css" />
     <title>Lịch của Vy · đi làm vui vẻ nhé</title>
@@ -193,41 +194,13 @@
           <p class="food-request-status" id="foodRequestStatus" role="status" aria-live="polite"></p>
         </section>
 
-        <section class="karaoke-section music-fold is-folded" id="karaokeSection" aria-labelledby="karaokeHeading">
-          <button class="music-tile" type="button" aria-expanded="false">
+        <section class="music-entry" id="karaokeSection" aria-label="Nghe nhạc">
+          <button class="music-tile" type="button" data-music-open>
             <span class="music-disc" aria-hidden="true">🎧</span>
-            <span><strong>Nghe nhạc đi Vy</strong><small id="musicTileNote">Chạm để mở danh sách bài hát</small></span>
+            <span><strong>Nghe nhạc đi Vy</strong><small id="musicTileNote">Chạm để mở trình nghe nhạc</small></span>
             <b aria-hidden="true">›</b>
           </button>
-          <div class="section-heading karaoke-heading">
-            <div>
-              <p class="section-kicker">CHECKLIST HẸN HÒ</p>
-              <h2 id="karaokeHeading">Danh sách karaoke của Anh & Vy 🎤</h2>
-            </div>
-            <span class="karaoke-count" id="karaokeCount">0 bài đã chọn</span>
-          </div>
-          <p class="karaoke-intro">Bấm vào tên bài để nghe và xem lời. Muốn hát thì vào phòng karaoke: chỉ có nhạc beat, lời chạy theo nhạc. Khi có mạng, mở bài và chạm “Lưu để nghe offline” để tải nhạc về máy; lời có sẵn trong app sẽ được lưu để xem khi mất sóng.</p>
           <button class="kr-enter" type="button" data-karaoke-room-open><span aria-hidden="true">🎤</span> <strong>Vào phòng karaoke</strong><small>Nhạc beat không lời ca sĩ · chữ chạy theo nhạc</small></button>
-          <div class="karaoke-toolbar">
-            <label class="karaoke-search-wrap" for="karaokeSearch">
-              <span aria-hidden="true">⌕</span>
-              <input id="karaokeSearch" type="search" autocomplete="off" placeholder="Tìm tên bài hát…" aria-label="Tìm bài hát karaoke" />
-            </label>
-            <button class="karaoke-selected-toggle" id="showKaraokeSelected" type="button" aria-pressed="false">♡ Đã chọn</button>
-            <button class="karaoke-selected-toggle" id="showKaraokeOffline" type="button" aria-pressed="false">⬇ Đã lưu offline (0)</button>
-            <button class="karaoke-clear-button" id="clearKaraokeSelected" type="button">Bỏ chọn hết</button>
-          </div>
-          <div class="karaoke-category-tabs" id="karaokeCategories" role="tablist" aria-label="Nhóm bài hát karaoke"></div>
-          <div class="karaoke-selected-panel" id="karaokeSelectedPanel" hidden>
-            <div class="karaoke-selected-header">
-              <strong>Danh sách mình sẽ hát</strong>
-              <span id="karaokeSelectedHint">Chưa chọn bài nào</span>
-            </div>
-            <div class="karaoke-selected-list" id="karaokeSelectedList"></div>
-          </div>
-          <div class="karaoke-list" id="karaokeList" aria-live="polite"></div>
-          <p class="karaoke-empty" id="karaokeEmpty" hidden>Không tìm thấy bài nào, thử từ khóa khác nhé.</p>
-          <p class="karaoke-note">Danh sách được gộp từ các ảnh Vy gửi · bài trùng chỉ giữ một lần · lựa chọn được lưu trên thiết bị này.</p>
         </section>
 
         <section class="mood-section" id="moodSection" aria-labelledby="moodHeading">
@@ -361,26 +334,13 @@
           <progress class="karaoke-sync-progress" id="karaokeSyncProgress" max="158" value="0" hidden></progress>
           <div class="karaoke-sync-result" id="karaokeSyncResult" hidden></div>
         </section>
-        <section class="admin-lyrics-sync admin-karaoke-library music-fold is-folded" aria-labelledby="adminKaraokeHeading">
-          <button class="music-tile" type="button" aria-expanded="false">
+        <section class="music-entry" aria-label="Nghe nhạc">
+          <button class="music-tile" type="button" data-music-open>
             <span class="music-disc" aria-hidden="true">🎧</span>
-            <span><strong>Nghe nhạc đi anh</strong><small>Chạm để mở danh sách bài hát</small></span>
+            <span><strong>Nghe nhạc đi anh</strong><small>Chạm để mở trình nghe nhạc</small></span>
             <b aria-hidden="true">›</b>
           </button>
-          <div class="section-heading">
-            <div>
-              <p class="section-kicker">KARAOKE CHECKLIST</p>
-              <h2 id="adminKaraokeHeading">Tìm bài và xem lời 🎶</h2>
-            </div>
-          </div>
-          <p class="admin-lyrics-sync-intro">Tìm tên bài rồi chạm vào bài hát để mở lời. Lời có sẵn trên website sẽ dùng được ở cả hai luồng.</p>
           <button class="kr-enter" type="button" data-karaoke-room-open><span aria-hidden="true">🎤</span> <strong>Vào phòng karaoke</strong><small>Nhạc beat không lời ca sĩ · chữ chạy theo nhạc</small></button>
-          <label class="karaoke-search-wrap admin-karaoke-search" for="adminKaraokeSearch">
-            <span aria-hidden="true">⌕</span>
-            <input id="adminKaraokeSearch" type="search" autocomplete="off" placeholder="Tìm tên bài hát…" aria-label="Tìm bài hát karaoke ở luồng của anh" />
-          </label>
-          <div class="karaoke-list" id="adminKaraokeList" aria-live="polite"></div>
-          <p class="karaoke-empty" id="adminKaraokeEmpty" hidden>Không tìm thấy bài nào, thử từ khóa khác nhé.</p>
         </section>
         <section class="love-counter-card admin-love-counter" id="adminLoveCounter" aria-labelledby="adminLoveCounterHeading">
           <div class="love-counter-glow" aria-hidden="true">❤</div>
@@ -483,65 +443,58 @@
       </div>
     </section>
 
-    <div class="np" id="karaokeLyricsModal" hidden>
+    <!-- Trình phát "Đang phát": điện thoại là màn hình đầy đủ, máy tính là bảng bên phải. -->
+    <div class="np sp" id="karaokeLyricsModal" hidden>
       <div class="np-bg" id="npBackdrop" aria-hidden="true"></div>
-      <div class="np-shell" role="dialog" aria-modal="true" aria-labelledby="karaokeLyricsTitle">
+      <div class="np-shell" role="dialog" aria-labelledby="karaokeLyricsTitle">
         <header class="np-top">
-          <button class="np-icon karaoke-lyrics-close" id="closeKaraokeLyrics" type="button" aria-label="Thu nhỏ trình phát"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5 12 15.5 19 8.5"/></svg></button>
-          <div class="np-context"><small>ĐANG PHÁT TỪ</small><strong id="npContext">Danh sách của Vy</strong></div>
-          <button class="np-icon" id="karaokeMoreButton" type="button" aria-label="Tùy chọn khác" aria-expanded="false" aria-controls="karaokeMorePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+          <button class="np-icon karaoke-lyrics-close" id="closeKaraokeLyrics" type="button" aria-label="Thu nhỏ trình phát"><span class="np-only-mobile" data-icon="down"></span><span class="np-only-desktop" data-icon="close"></span></button>
+          <div class="np-context"><small id="npKicker">ĐANG PHÁT TỪ PLAYLIST</small><strong id="npContext">Danh sách của Vy</strong></div>
+          <button class="np-icon" id="karaokeMoreButton" type="button" aria-label="Tùy chọn khác" aria-expanded="false" aria-controls="karaokeMorePanel" data-icon="more"></button>
         </header>
 
         <div class="np-scroll" id="npScroll">
-          <div class="np-art">
-            <svg class="np-cat" viewBox="0 0 160 92" aria-hidden="true">
-              <path class="np-band" d="M34 54C34 6 126 6 126 54"/>
-              <path class="np-fur" d="M42 36 46 8c1-5 6-6 9-3l18 17q7-2 14 0l18-17c3-3 8-2 9 3l4 28c5 8 8 17 8 26 0 22-21 30-46 30s-46-8-46-30c0-9 3-18 8-26Z"/>
-              <path class="np-inner" d="m50 16 14 12-15 7Zm60 0-14 12 15 7Z"/>
-              <rect class="np-ear" x="22" y="42" width="20" height="34" rx="10"/><rect class="np-ear" x="118" y="42" width="20" height="34" rx="10"/>
-              <g class="np-eyes-open"><ellipse cx="63" cy="59" rx="5" ry="6.500"/><ellipse cx="97" cy="59" rx="5" ry="6.500"/><circle cx="65" cy="56.500" r="1.800"/><circle cx="99" cy="56.500" r="1.800"/></g>
-              <g class="np-eyes-happy"><path d="M56 61q7-9 14 0M90 61q7-9 14 0"/></g>
-              <ellipse class="np-blush" cx="54" cy="71" rx="7" ry="4"/><ellipse class="np-blush" cx="106" cy="71" rx="7" ry="4"/>
-              <path class="np-mouth" d="M73 70q3.500 5 7 0 3.500 5 7 0"/>
-            </svg>
-            <div class="np-cover karaoke-cover-wrap" aria-hidden="true"><span class="np-cover-empty">🎶</span><img class="karaoke-cover-art" id="karaokeCoverArt" alt="" hidden /></div>
-            <span class="np-paw np-paw-left" aria-hidden="true"></span><span class="np-paw np-paw-right" aria-hidden="true"></span>
-            <span class="np-float" aria-hidden="true"><i>💗</i><i>♪</i><i>✿</i><i>♫</i><i>💕</i></span>
-          </div>
-          <p class="np-now-line" id="npNowLine" aria-hidden="true"></p>
-          <div class="np-title-row">
-            <div class="karaoke-lyrics-heading">
-              <h3 id="karaokeLyricsTitle">Lời bài hát</h3>
-              <span id="karaokeLyricsArtist">Chưa có thông tin ca sĩ / nhạc sĩ</span>
+          <div class="np-stage">
+            <div class="np-art">
+              <div class="np-cover karaoke-cover-wrap" aria-hidden="true"><span class="np-cover-empty" data-icon="note"></span><img class="karaoke-cover-art" id="karaokeCoverArt" alt="" hidden /></div>
             </div>
-            <button class="np-icon" id="npShare" type="button" aria-label="Làm thiệp lời bài hát"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V12"/></svg></button>
-            <button class="np-icon np-heart" id="npFavorite" type="button" aria-pressed="false" aria-label="Thả tim bài này"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.700 3 9.200 3 6.500 5 4.500 7.500 4.500c1.900 0 3.500 1 4.500 2.700 1-1.700 2.600-2.700 4.500-2.700C19 4.500 21 6.500 21 9.200c0 3.500-2.500 6.800-9 11.300Z"/></svg></button>
-          </div>
+            <p class="np-now-line" id="npNowLine" aria-hidden="true"></p>
+            <div class="np-title-row">
+              <div class="karaoke-lyrics-heading">
+                <h3 id="karaokeLyricsTitle">Lời bài hát</h3>
+                <span id="karaokeLyricsArtist">Chưa có thông tin ca sĩ / nhạc sĩ</span>
+              </div>
+              <button class="np-icon np-heart" id="npFavorite" type="button" aria-pressed="false" aria-label="Thêm vào Bài hát đã thích"><span class="np-off" data-icon="plusCircle"></span><span class="np-on" data-icon="checkCircle"></span></button>
+            </div>
 
-          <section class="player-deck np-deck" id="karaokeAudioPanel" aria-label="Trình phát nhạc" hidden>
-            <audio id="karaokeAudioElement" data-music preload="none" playsinline aria-hidden="true"></audio>
-            <div class="karaoke-audio-timeline">
-              <input id="karaokeAudioSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Tua nhạc" disabled />
-              <div class="karaoke-audio-times"><span id="karaokeAudioCurrentTime">0:00</span><span class="karaoke-audio-status" id="karaokeAudioStatus" role="status" aria-live="polite">Đang kiểm tra audio…</span><span id="karaokeAudioDuration">0:00</span></div>
-            </div>
-            <div class="np-transport" role="toolbar" aria-label="Điều khiển bài hát">
-              <button class="np-mode" id="npShuffle" type="button" aria-pressed="false" aria-label="Trộn bài"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21m0 0-3-3m3 3-3 3M3 17h3.500c1.700 0 2.900-1.100 3.900-2.600M14 9.200C15 7.900 16.100 7 17.500 7H21m0 0-3-3m3 3-3 3"/></svg></button>
-              <button class="np-skip" id="karaokePrevTrack" type="button" aria-label="Bài trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5.500v13L9 12Z"/></svg></button>
-              <button class="np-play karaoke-audio-play" id="karaokeAudioPlay" type="button" aria-label="Phát nhạc" title="Phát hoặc tạm dừng" disabled><span class="np-play-icon" aria-hidden="true"></span></button>
-              <button class="np-skip" id="karaokeNextTrack" type="button" aria-label="Bài tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5.500v13L15 12Z"/></svg></button>
-              <button class="np-mode" id="npRepeat" type="button" aria-label="Lặp lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3M4 11V9.500A3.500 3.500 0 0 1 7.500 6H20M7 21l-3-3 3-3M20 13v1.500a3.500 3.500 0 0 1-3.500 3.500H4"/></svg><b id="npRepeatOne" hidden>1</b></button>
-            </div>
-            <div class="np-sub">
-              <button id="karaokeRoomFromPlayer" type="button" title="Hát bài này trong phòng karaoke"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg><span>Hát karaoke</span></button>
-              <button id="npQueueButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h9M17 14.500v6l4-3Z"/></svg><span>Hàng chờ</span></button>
-            </div>
-          </section>
+            <section class="player-deck np-deck" id="karaokeAudioPanel" aria-label="Trình phát nhạc" hidden>
+              <audio id="karaokeAudioElement" data-music preload="none" playsinline aria-hidden="true"></audio>
+              <div class="karaoke-audio-timeline">
+                <input id="karaokeAudioSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Tua nhạc" disabled />
+                <div class="karaoke-audio-times"><span id="karaokeAudioCurrentTime">0:00</span><span class="karaoke-audio-status" id="karaokeAudioStatus" role="status" aria-live="polite">Đang kiểm tra audio…</span><span id="karaokeAudioDuration">0:00</span></div>
+              </div>
+              <div class="np-transport" role="toolbar" aria-label="Điều khiển bài hát">
+                <button class="np-mode" id="npShuffle" type="button" aria-pressed="false" aria-label="Trộn bài" data-icon="shuffle"></button>
+                <button class="np-skip" id="karaokePrevTrack" type="button" aria-label="Bài trước" data-icon="prev"></button>
+                <button class="np-play karaoke-audio-play" id="karaokeAudioPlay" type="button" aria-label="Phát nhạc" disabled><span class="i-play" data-icon="play"></span><span class="i-pause" data-icon="pause"></span></button>
+                <button class="np-skip" id="karaokeNextTrack" type="button" aria-label="Bài tiếp theo" data-icon="next"></button>
+                <button class="np-mode" id="npRepeat" type="button" aria-label="Lặp lại"><span class="r-all" data-icon="repeat"></span><span class="r-one" data-icon="repeatOne"></span><b id="npRepeatOne" hidden></b></button>
+              </div>
+              <div class="np-sub">
+                <button id="npDevices" type="button" aria-label="Chuyển loa" data-icon="devices"></button>
+                <span class="np-gap"></span>
+                <button id="karaokeRoomFromPlayer" type="button" aria-label="Hát bài này trong phòng karaoke" title="Hát karaoke" data-icon="mic"></button>
+                <button id="npShare" type="button" aria-label="Làm thiệp lời bài hát" title="Thiệp lời" data-icon="share"></button>
+                <button id="npQueueButton" type="button" aria-label="Hàng chờ" title="Hàng chờ" data-icon="queue"></button>
+              </div>
+            </section>
+          </div>
 
           <section class="np-card np-lyrics" id="npLyricsCard">
             <header>
               <strong>Lời bài hát</strong>
-              <button class="np-mini-play" id="npLyricsPlay" type="button" aria-label="Phát hoặc tạm dừng"><span class="np-play-icon" aria-hidden="true"></span></button>
-              <button id="toggleLyricsFullscreen" type="button" aria-pressed="false" aria-label="Phóng to lời"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>
+              <div class="np-lyrics-name"><b id="npLyricsTitle"></b><small id="npLyricsSubtitle"></small></div>
+              <button id="toggleLyricsFullscreen" type="button" aria-pressed="false" aria-label="Phóng to lời"><span class="f-off" data-icon="expand"></span><span class="f-on" data-icon="down"></span></button>
             </header>
             <div class="karaoke-lyrics-body np-lyrics-body" id="karaokeLyricsBody" hidden>
               <div class="karaoke-lyrics-status" id="karaokeLyricsStatus" role="status" aria-live="polite">Đang tìm lời bài hát…</div>
@@ -568,7 +521,12 @@
                 </div>
               </form>
             </div>
-            <button class="karaoke-lyrics-follow" id="karaokeLyricsFollow" type="button" hidden>↕ Theo lời đang hát</button>
+            <button class="karaoke-lyrics-follow" id="karaokeLyricsFollow" type="button" hidden>Theo lời đang hát</button>
+            <footer class="np-lyrics-foot">
+              <input id="npLyricsSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Tua nhạc" disabled />
+              <div class="np-lyrics-times"><span id="npLyricsTime">0:00</span><span id="npLyricsDuration">0:00</span></div>
+              <button class="np-mini-play" id="npLyricsPlay" type="button" aria-label="Phát hoặc tạm dừng"><span class="i-play" data-icon="play"></span><span class="i-pause" data-icon="pause"></span></button>
+            </footer>
           </section>
 
           <section class="np-card np-artist" id="npArtistCard" aria-label="Về ca sĩ" hidden></section>
@@ -576,35 +534,69 @@
         </div>
 
         <div class="player-more np-more" id="karaokeMorePanel" hidden>
-          <small class="player-meta"><span id="karaokeLyricsCategory">Karaoke</span> <span class="karaoke-album-meta" id="karaokeAlbumMeta"></span></small>
-          <div class="player-more-row">
-            <button class="lyrics-tool-button" id="editKaraokeLyrics" type="button" title="Thêm hoặc chỉnh sửa lời">✎ Sửa lời</button>
-            <button class="lyrics-tool-button" id="toggleLyricsStudy" type="button" aria-pressed="false" title="Bật chế độ học thuộc">🧠 Học lời</button>
-            <button class="lyrics-tool-button" id="toggleLyricsAlign" type="button" title="Đổi căn lề">Căn giữa</button>
-            <button class="lyrics-tool-button" id="decreaseLyricsFont" type="button" aria-label="Thu nhỏ chữ">A−</button>
-            <span class="lyrics-font-size" id="lyricsFontSizeValue" aria-live="polite">26px</span>
-            <button class="lyrics-tool-button" id="increaseLyricsFont" type="button" aria-label="Phóng to chữ">A+</button>
-            <button class="lyrics-tool-button" id="saveKaraokeAudioOffline" type="button" disabled>⬇ Lưu để nghe offline</button>
+          <div class="np-more-sheet">
+            <div class="sp-menu-head" id="npMoreHead"></div>
+            <button type="button" data-np="like"><span data-icon="plusCircle"></span><span data-np-like-label>Thêm vào Bài hát đã thích</span></button>
+            <button type="button" data-np="queue"><span data-icon="addQueue"></span><span>Thêm vào hàng chờ</span></button>
+            <button type="button" data-np="artist"><span data-icon="user"></span><span>Chuyển đến nghệ sĩ</span></button>
+            <button type="button" data-np="sleep"><span data-icon="timer"></span><span>Hẹn giờ tắt</span></button>
+            <button id="saveKaraokeAudioOffline" type="button" disabled><span data-icon="download"></span><span data-label>Tải xuống để nghe offline</span></button>
+            <button id="editKaraokeLyrics" type="button"><span data-icon="pencil"></span><span>Sửa lời</span></button>
+            <button id="toggleLyricsStudy" type="button" aria-pressed="false"><span data-icon="brain"></span><span data-label>Học thuộc lời</span></button>
+            <div class="player-more-row">
+              <span data-icon="textAa"></span><span class="np-row-label">Cỡ chữ</span>
+              <button class="lyrics-tool-button" id="decreaseLyricsFont" type="button" aria-label="Thu nhỏ chữ">A−</button>
+              <span class="lyrics-font-size" id="lyricsFontSizeValue" aria-live="polite">26px</span>
+              <button class="lyrics-tool-button" id="increaseLyricsFont" type="button" aria-label="Phóng to chữ">A+</button>
+              <button class="lyrics-tool-button" id="toggleLyricsAlign" type="button">Căn giữa</button>
+            </div>
+            <div class="player-more-row player-offset-row" role="group" aria-label="Chỉnh chữ sớm hoặc trễ">
+              <span class="np-row-label">Lệch tiếng?</span>
+              <button class="lyrics-tool-button" id="karaokeLyricEarlier" type="button">Sớm hơn</button>
+              <span id="karaokeLyricOffsetLabel" aria-live="polite">Chuẩn</span>
+              <button class="lyrics-tool-button" id="karaokeLyricLater" type="button">Trễ lại</button>
+              <button class="lyrics-tool-button" id="karaokeLyricOffsetReset" type="button">Đặt lại</button>
+            </div>
+            <label class="karaoke-audio-volume" for="karaokeAudioVolume"><span data-icon="volume"></span><span class="np-row-label">Âm lượng</span><input id="karaokeAudioVolume" type="range" min="0" max="1" step="0.01" value="0.8" /></label>
+            <small class="player-meta"><span id="karaokeLyricsCategory">Karaoke</span> <span class="karaoke-album-meta" id="karaokeAlbumMeta"></span></small>
+            <button type="button" class="sp-menu-close" data-np="close">Đóng</button>
           </div>
-          <div class="player-more-row player-offset-row" role="group" aria-label="Chỉnh chữ sớm hoặc trễ">
-            <span>Chữ lệch tiếng?</span>
-            <button class="lyrics-tool-button" id="karaokeLyricEarlier" type="button">Chữ sớm hơn</button>
-            <span id="karaokeLyricOffsetLabel" aria-live="polite">Chuẩn</span>
-            <button class="lyrics-tool-button" id="karaokeLyricLater" type="button">Chữ trễ lại</button>
-            <button class="lyrics-tool-button" id="karaokeLyricOffsetReset" type="button">Đặt lại</button>
-          </div>
-          <label class="karaoke-audio-volume" for="karaokeAudioVolume"><span>Âm lượng</span><input id="karaokeAudioVolume" type="range" min="0" max="1" step="0.01" value="0.8" /></label>
         </div>
       </div>
     </div>
 
-    <div class="np-mini" id="npMini" hidden>
-      <button class="np-mini-open" id="npMiniOpen" type="button" aria-label="Mở trình phát">
-        <span class="np-thumb" id="npMiniArt">♫</span>
-        <span><b id="npMiniTitle"></b><small id="npMiniArtist"></small></span>
-      </button>
-      <button class="np-mini-play" id="npMiniPlay" type="button" aria-label="Phát hoặc tạm dừng"><span class="np-play-icon" aria-hidden="true"></span></button>
-      <button class="np-mini-close" id="npMiniClose" type="button" aria-label="Tắt nhạc">×</button>
+    <!-- Thanh phát: máy tính là thanh dưới cùng, điện thoại là thanh nhỏ. -->
+    <div class="np-mini sp" id="npMini" hidden>
+      <div class="bar-left">
+        <button class="np-mini-open" id="npMiniOpen" type="button" aria-label="Mở trình phát">
+          <span class="sp-art np-thumb" id="npMiniArt"></span>
+          <span class="bar-names"><b id="npMiniTitle"></b><small id="npMiniArtist"></small></span>
+        </button>
+        <button class="bar-btn bar-like" id="barLike" type="button" aria-label="Thêm vào Bài hát đã thích"><span class="np-off" data-icon="plusCircle"></span><span class="np-on" data-icon="checkCircle"></span></button>
+      </div>
+      <div class="bar-center">
+        <div class="bar-controls">
+          <button class="bar-btn bar-desktop" id="barShuffle" type="button" aria-label="Trộn bài" data-icon="shuffle"></button>
+          <button class="bar-btn bar-desktop" id="barPrev" type="button" aria-label="Bài trước" data-icon="prev"></button>
+          <button class="np-mini-play" id="npMiniPlay" type="button" aria-label="Phát hoặc tạm dừng"><span class="i-play" data-icon="play"></span><span class="i-pause" data-icon="pause"></span></button>
+          <button class="bar-btn bar-desktop" id="barNext" type="button" aria-label="Bài tiếp theo" data-icon="next"></button>
+          <button class="bar-btn bar-desktop" id="barRepeat" type="button" aria-label="Lặp lại"><span class="r-all" data-icon="repeat"></span><span class="r-one" data-icon="repeatOne"></span></button>
+        </div>
+        <div class="bar-progress bar-desktop">
+          <span id="barTime">0:00</span>
+          <input id="barSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Tua nhạc" disabled />
+          <span id="barDuration">0:00</span>
+        </div>
+      </div>
+      <div class="bar-right">
+        <button class="bar-btn bar-devices" id="barDevices" type="button" aria-label="Chuyển loa" data-icon="devices"></button>
+        <button class="bar-btn bar-desktop" id="barPanel" type="button" aria-label="Bảng Đang phát" title="Đang phát" data-icon="panel"></button>
+        <button class="bar-btn bar-desktop" id="barLyrics" type="button" aria-label="Lời bài hát" title="Lời bài hát" data-icon="mic"></button>
+        <button class="bar-btn bar-desktop" id="barQueue" type="button" aria-label="Hàng chờ" title="Hàng chờ" data-icon="queue"></button>
+        <button class="bar-btn bar-desktop" id="barMute" type="button" aria-label="Tắt tiếng"></button>
+        <input class="bar-desktop" id="barVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Âm lượng" />
+        <button class="bar-btn np-mini-close" id="npMiniClose" type="button" aria-label="Tắt nhạc" data-icon="close"></button>
+      </div>
       <i id="npMiniProgress" aria-hidden="true"></i>
     </div>
 

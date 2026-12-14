@@ -2,7 +2,7 @@ import { readdir, stat } from 'node:fs/promises';
 import { extname, relative, resolve, sep } from 'node:path';
 
 const CACHEABLE_EXTENSIONS = new Set([
-  '.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest'
+  '.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest', '.woff2'
 ]);
 const MAX_CACHEABLE_FILE_SIZE = 1_500_000;
 
@@ -16,7 +16,10 @@ async function listOfflineFiles(distRoot, directory = distRoot) {
       files.push(...await listOfflineFiles(distRoot, filePath));
       continue;
     }
-    if (!entry.isFile() || !CACHEABLE_EXTENSIONS.has(extname(entry.name).toLowerCase())) continue;
+    if (!entry.isFile()) continue;
+    // Giọng đọc chuông chấm công cũng lưu sẵn để mất mạng vẫn reo đúng giọng (các file MP3 khác thì không).
+    const isAlarmVoice = relative(distRoot, directory) === 'alarms' && extname(entry.name).toLowerCase() === '.mp3';
+    if (!isAlarmVoice && !CACHEABLE_EXTENSIONS.has(extname(entry.name).toLowerCase())) continue;
     const fileInfo = await stat(filePath);
     if (fileInfo.size > MAX_CACHEABLE_FILE_SIZE) continue;
     files.push(`/${relative(distRoot, filePath).split(sep).join('/')}`);

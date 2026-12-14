@@ -1,8 +1,8 @@
 /**
- * Phần trang trí và mở rộng của trình phát nhạc: thông tin bài/ca sĩ, hàng chờ, chế độ trộn/lặp
+ * Phần mở rộng của trình phát nhạc: thông tin bài/ca sĩ, chế độ trộn/lặp
  * và thiệp lời bài hát để gửi cho nhau. Phần phát nhạc vẫn nằm ở app.js.
  */
-import { foldName, splitArtists } from './song-meta.js';
+import { foldName, sizedImage, splitArtists } from './song-meta.js';
 
 const MODE_KEY = 'lich-cua-vy-player-mode';
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,63 +59,38 @@ export function neighbourInQueue(queue, current, step, repeat) {
 }
 
 // ---- Thẻ ca sĩ và thông tin bài ---------------------------------------------------------------------------
-export function renderSongCards({ artistCard, infoCard, song, extra, songs, onPick }) {
+export function renderSongCards({ artistCard, infoCard, song, extra, songs, onArtist }) {
   if (!artistCard || !infoCard) return;
   const meta = { ...songMeta(song.songId), ...Object.fromEntries(Object.entries(extra || {}).filter(([, value]) => value)) };
   const artist = meta.artist || artistOf(song);
   const main = splitArtists(artist)[0] || '';
   const info = main ? artistInfo(artist) || (meta.artistBio ? { name: main, image: meta.artistImageUrl, bio: meta.artistBio, url: meta.artistWikiUrl } : null) : null;
-  const photo = info?.image || meta.artistImageUrl || meta.cover || meta.coverUrl || '';
+  const photo = sizedImage(info?.image || meta.artistImageUrl || meta.cover || meta.coverUrl || '', 1000);
   const key = foldName(main);
-  const others = key ? songs.filter((item) => item.songId !== song.songId
-    && splitArtists(artistOf(item)).some((name) => foldName(name) === key)).slice(0, 8) : [];
+  const count = key ? songs.filter((item) => splitArtists(artistOf(item)).some((name) => foldName(name) === key)).length : 0;
 
   artistCard.hidden = !main;
+  artistCard.classList.remove('is-open');
   artistCard.innerHTML = main ? `
-    <div class="np-artist-photo"${artStyle(photo)}><span>Về ca sĩ 🌸</span></div>
+    <div class="np-artist-photo"${artStyle(photo)}><span>Giới thiệu về nghệ sĩ</span></div>
     <div class="np-artist-body">
-      <h4>${escapeHtml(info?.name || main)} <i aria-hidden="true">✿</i></h4>
+      <div class="np-artist-name">
+        <div><h4>${escapeHtml(info?.name || main)}</h4>${count ? `<small>${count} bài trong kho nhạc</small>` : ''}</div>
+        ${count ? '<button type="button" data-np-artist>Xem bài</button>' : ''}
+      </div>
       ${info?.bio ? `<p class="np-bio">${escapeHtml(info.bio)}</p>
         <div class="np-bio-actions"><button type="button" data-np-more>Đọc thêm</button>
-        <a href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">Theo Wikipedia ↗</a></div>` : '<p class="np-bio">Chưa có lời giới thiệu cho ca sĩ này.</p>'}
-      ${others.length ? `<h5>Bài khác của ${escapeHtml(info?.name || main)}</h5><div class="np-others">${others.map((item) => `
-        <button type="button" data-np-song="${escapeHtml(item.songId)}">
-          <span class="np-thumb"${artStyle(thumbOf(item.songId))}>${thumbOf(item.songId) ? '' : '♫'}</span>
-          <b>${escapeHtml(item.title)}</b>
-        </button>`).join('')}</div>` : ''}
+        <a href="${escapeHtml(info.url)}" target="_blank" rel="noopener noreferrer">Theo Wikipedia ↗</a></div>` : '<p class="np-bio">Chưa có lời giới thiệu cho nghệ sĩ này.</p>'}
     </div>` : '';
   artistCard.querySelector('[data-np-more]')?.addEventListener('click', (event) => {
     const open = artistCard.classList.toggle('is-open');
     event.currentTarget.textContent = open ? 'Thu gọn' : 'Đọc thêm';
   });
-  artistCard.querySelectorAll('[data-np-song]').forEach((button) => button.addEventListener('click', () => onPick(button.dataset.npSong)));
+  artistCard.querySelector('[data-np-artist]')?.addEventListener('click', () => onArtist(main));
 
   const rows = [['Ca sĩ', artist], ['Album', meta.album], ['Phát hành', meta.year], ['Thể loại', meta.genre]].filter(([, value]) => value);
   infoCard.hidden = !rows.length;
-  infoCard.innerHTML = rows.length ? `<h4>Thông tin bài hát 📖</h4><dl>${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : '';
-}
-
-// ---- Hàng chờ ----------------------------------------------------------------------------------------------
-export function openQueueSheet({ queue, current, songs, onPick }) {
-  const byId = new Map(songs.map((song) => [song.songId, song]));
-  const from = Math.max(0, queue.indexOf(current));
-  const upcoming = queue.slice(from, from + 40).map((id) => byId.get(id)).filter(Boolean);
-  const sheet = document.createElement('div');
-  sheet.className = 'np-sheet-backdrop';
-  sheet.innerHTML = `<section class="np-sheet" role="dialog" aria-modal="true" aria-label="Hàng chờ">
-    <header><strong>Sắp phát 🎀</strong><button type="button" data-close>Đóng</button></header>
-    <div class="np-queue-list">${upcoming.map((song) => `
-      <button type="button" data-song="${escapeHtml(song.songId)}" class="${song.songId === current ? 'is-now' : ''}">
-        <span class="np-thumb"${artStyle(thumbOf(song.songId))}>${thumbOf(song.songId) ? '' : '♫'}</span>
-        <span><b>${escapeHtml(song.title)}</b><small>${escapeHtml(artistOf(song))}</small></span>
-        <em>${song.songId === current ? '♪ đang phát' : ''}</em>
-      </button>`).join('')}</div></section>`;
-  sheet.addEventListener('click', (event) => {
-    const picked = event.target.closest('[data-song]');
-    if (picked) onPick(picked.dataset.song);
-    if (picked || event.target === sheet || event.target.closest('[data-close]')) sheet.remove();
-  });
-  document.body.appendChild(sheet);
+  infoCard.innerHTML = rows.length ? `<h4>Thông tin bài hát</h4><dl>${rows.map(([label, value]) => `<div><dd>${escapeHtml(value)}</dd><dt>${label}</dt></div>`).join('')}</dl>` : '';
 }
 
 // ---- Thiệp lời bài hát --------------------------------------------------------------------------------------

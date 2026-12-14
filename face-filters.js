@@ -3,6 +3,8 @@
 import { FACE_FILTERS as ART_FILTERS, FILTER_GROUPS as ART_GROUPS, clamp } from './face-art.js';
 import { EFFECT_FILTERS, EFFECT_GROUPS, RING_POINTS, drawSkinMask, mergeBeauty, warpsFor } from './face-effects.js';
 import { createBeautyPass } from './beauty-gl.js';
+import { createFacePaint, renderDesignThumb } from './face-paint.js';
+import { createParticleSystem, createSway, drawParticles, headPose, stepSway } from './face-motion.js';
 
 export const FILTER_GROUPS = [...EFFECT_GROUPS, ...ART_GROUPS];
 export const FACE_FILTERS = [...EFFECT_FILTERS, ...ART_FILTERS].map((filter) => (
@@ -80,6 +82,13 @@ export function faceGeometry(landmarks, width, height, blendshapes) {
   anchors.mouth = midpoint(anchors.upperLip, anchors.lowerLip);
   const score = (name) => blendshapes?.categories?.find((item) => item.categoryName === name)?.score || 0;
   const lipGap = distance(anchors.upperLip, anchors.lowerLip);
+  // Toàn bộ lưới 468 điểm (x, y, z theo điểm ảnh) cho lớp trang điểm 3D.
+  const mesh = new Float32Array(468 * 3);
+  for (let i = 0; i < 468 && i < landmarks.length; i += 1) {
+    mesh[i * 3] = landmarks[i].x * width;
+    mesh[i * 3 + 1] = landmarks[i].y * height;
+    mesh[i * 3 + 2] = (landmarks[i].z || 0) * width;
+  }
   const rings = Object.fromEntries(Object.entries(RING_POINTS).map(([name, indexes]) => [name, indexes.map((index) => local(point(index)))]));
   return {
     center,
@@ -90,7 +99,10 @@ export function faceGeometry(landmarks, width, height, blendshapes) {
     rings,
     mouthOpen: clamp(Math.max(score('jawOpen') * 1.4, (lipGap - 0.035) / 0.12)),
     smile: clamp((score('mouthSmileLeft') + score('mouthSmileRight')) / 2),
-    pucker: clamp(score('mouthPucker'))
+    pucker: clamp(score('mouthPucker')),
+    blink: clamp((score('eyeBlinkLeft') + score('eyeBlinkRight')) / 2),
+    ...headPose(landmarks),
+    mesh
   };
 }
 
@@ -116,7 +128,12 @@ export function smoothFace(previous, next) {
     rings: Object.fromEntries(Object.entries(next.rings || {}).map(([name, points]) => [name, points.map((value, i) => mixPoint(previous.rings?.[name]?.[i] || value, value, Math.max(alpha, 0.6)))])),
     mouthOpen: mix(previous.mouthOpen, next.mouthOpen, 0.6),
     smile: mix(previous.smile, next.smile, 0.4),
-    pucker: mix(previous.pucker, next.pucker, 0.5)
+    pucker: mix(previous.pucker, next.pucker, 0.5),
+    blink: next.blink, // chớp mắt rất nhanh, làm mượt là mất
+    yaw: mix(previous.yaw || 0, next.yaw || 0, 0.6),
+    pitch: mix(previous.pitch || 0, next.pitch || 0, 0.6),
+    mesh: next.mesh && previous.mesh ? next.mesh.map((value, i) => mix(previous.mesh[i], value, Math.max(alpha, 0.65))) : next.mesh,
+    sway: previous.sway
   };
 }
 
@@ -137,7 +154,10 @@ export function trackFaces(previous, detected) {
 
 // ---- Vẽ -----------------------------------------------------------------------------------------------
 
-export function drawFilterLayers(ctx, filterId, faces, t, size) {
+// Bật ra hơi quá rồi thu về, như sticker của Instagram khi vừa chọn.
+const popScale = (value) => (value >= 1 ? 1 : 1 + 2.4 * (value - 1) ** 3 + 1.4 * (value - 1) ** 2);
+
+export function drawFilterLayers(ctx, filterId, faces, t, size, { appear = 1 } = {}) {
   const filter = FILTER_BY_ID.get(filterId);
   if (!filter) return;
   const env = { ...size, t };
@@ -152,7 +172,15 @@ export function drawFilterLayers(ctx, filterId, faces, t, size) {
     ctx.translate(face.center.x, face.center.y);
     ctx.rotate(face.angle);
     ctx.scale(face.unit, face.unit);
-    filter.draw?.(ctx, { ...face.anchors, rings: face.rings, mouthOpen: face.mouthOpen, smile: face.smile, pucker: face.pucker, px: face.unit, t, index, count: sorted.length });
+    if (appear < 1) {
+      const scale = 0.55 + 0.45 * popScale(appear);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = clamp(appear * 2.2);
+    }
+    filter.draw?.(ctx, {
+      ...face.anchors, rings: face.rings, mouthOpen: face.mouthOpen, smile: face.smile, pucker: face.pucker,
+      yaw: face.yaw || 0, pitch: face.pitch || 0, sway: face.sway?.angle || 0, px: face.unit, t, index, count: sorted.length
+    });
     ctx.restore();
   });
   if (filter.overlay) {
@@ -311,6 +339,8 @@ function loadSegmenter() {
 
 // ---- Engine --------------------------------------------------------------------------------------------
 
+const TAP_EMITTERS = [{ from: 'head', shape: 'star', burst: 18, angle: [0, Math.PI * 2], speed: [0.3, 1], gravity: 0.6, life: [0.6, 1.2], colors: ['#fff6a8', '#ffc1e3', '#ffffff', '#b9e3ff'] }];
+
 export function createFilterEngine({ video, canvas, maxSide = 960, onFaceCount } = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const scratch = document.createElement('canvas');
@@ -320,12 +350,14 @@ export function createFilterEngine({ video, canvas, maxSide = 960, onFaceCount }
   const segmentInput = document.createElement('canvas');
   const skinMask = document.createElement('canvas');
   const beautyPass = createBeautyPass();
+  const facePaint = createFacePaint();
+  const particles = createParticleSystem();
   const state = {
     filter: 'none', look: 'none', background: 'none',
     running: false, frameRequest: 0, lastVideoTime: -1, frame: 0,
     faces: [], lastFaceAt: 0, reportedFaces: -1,
     landmarker: null, segmenter: null, detectCost: 0,
-    invertMask: null, mask: null
+    invertMask: null, mask: null, filterSince: 0, lastRender: 0
   };
 
   const lookBeauty = () => COLOR_LOOKS.find((item) => item.id === state.look)?.beauty;
@@ -469,12 +501,28 @@ export function createFilterEngine({ video, canvas, maxSide = 960, onFaceCount }
       if (state.background !== 'none') composeBackground(now);
       retouch(width, height);
       applyLook(ctx, width, height, scratch, state.look);
-      drawFilterLayers(ctx, state.filter, state.faces, now / 1000, { width, height });
+      animate(now, width, height);
     } catch (error) {
       // Lỗi filter không được làm đứng hình: khung camera gốc đã được vẽ ở trên.
       console.warn('Filter tạm lỗi ở một khung hình:', error.message);
       state.faces = [];
     }
+  }
+
+  /** Trang điểm, phụ kiện và hạt hiệu ứng của filter đang chọn. */
+  function animate(now, width, height) {
+    const filter = FILTER_BY_ID.get(state.filter);
+    const dt = state.lastRender ? Math.min(0.1, Math.max(0, (now - state.lastRender) / 1000)) : 0;
+    state.lastRender = now;
+    const appear = clamp((now - state.filterSince) / 420);
+    for (const face of state.faces) {
+      face.sway ||= createSway();
+      stepSway(face.sway, face, dt);
+    }
+    if (filter?.design) facePaint.draw(ctx, state.faces, filter.design, appear);
+    drawFilterLayers(ctx, state.filter, state.faces, now / 1000, { width, height }, { appear });
+    particles.step(dt, filter?.emit, state.faces);
+    drawParticles(ctx, particles.particles);
   }
 
   function loop(now) {
@@ -501,9 +549,20 @@ export function createFilterEngine({ video, canvas, maxSide = 960, onFaceCount }
       window.cancelAnimationFrame(state.frameRequest);
     },
     setFilter(id) {
-      state.filter = FILTER_BY_ID.has(id) ? id : 'none';
+      const next = FILTER_BY_ID.has(id) ? id : 'none';
+      if (next !== state.filter) {
+        // Đổi màu cùng một mặt nạ thì không bật lại hiệu ứng.
+        if (next.split(':')[0] !== state.filter.split(':')[0]) { state.filterSince = performance.now(); particles.clear(); }
+        state.filter = next;
+      }
       state.lastVideoTime = -1;
       return ensureModels();
+    },
+    /** Chạm vào khung hình: bắn một chùm hiệu ứng. */
+    burst() {
+      const filter = FILTER_BY_ID.get(state.filter);
+      if (!filter) return;
+      particles.burst(filter.emit || TAP_EMITTERS, state.faces);
     },
     setLook(id) {
       state.look = COLOR_LOOKS.some((item) => item.id === id) ? id : 'none';
@@ -594,9 +653,11 @@ export function renderFilterThumb(canvas, filterId) {
   const size = canvas.width;
   const ctx = canvas.getContext('2d');
   const filter = FILTER_BY_ID.get(filterId);
+  if (filter?.design && filter.group !== 'beauty') { renderDesignThumb(ctx, size, filter.design); return; }
   const background = ctx.createLinearGradient(0, 0, size, size);
-  background.addColorStop(0, filter?.group === 'couple' ? '#ffd1e8' : '#e9ddff');
-  background.addColorStop(1, filter?.group === 'pet' ? '#ffe4c4' : '#ffc9dd');
+  const [from, to] = filter?.thumb?.backdrop || [filter?.group === 'couple' ? '#ffd1e8' : '#e9ddff', filter?.group === 'pet' ? '#ffe4c4' : '#ffc9dd'];
+  background.addColorStop(0, from);
+  background.addColorStop(1, to);
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, size, size);
   if (!filter) return;
@@ -605,8 +666,14 @@ export function renderFilterThumb(canvas, filterId) {
     ? [syntheticFace(size * 0.3, size * 0.6, size * 0.34, filter.thumb), syntheticFace(size * 0.72, size * 0.62, size * 0.34, filter.thumb)]
     : [syntheticFace(size * 0.5, size * 0.58, size * 0.52, filter.thumb)];
   faces.forEach((face) => drawCartoonFace(ctx, face));
-  if (filter.group === 'beauty') {
-    [[0.2, 0.24], [0.8, 0.34], [0.72, 0.16]].forEach(([px, py]) => { ctx.font = `${size * 0.16}px sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText('✦', size * px, size * py); });
-  }
   drawFilterLayers(ctx, filterId, faces, 1.35, { width: size, height: size });
+  // Các filter làm đẹp nhìn gần giống nhau trên mặt hoạt hình: gắn thêm huy hiệu để phân biệt.
+  if (filter.thumb?.badge) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${size * 0.34}px sans-serif`;
+    ctx.fillText(filter.thumb.badge, size * 0.74, size * 0.24);
+    ctx.restore();
+  }
 }

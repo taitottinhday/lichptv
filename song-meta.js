@@ -77,6 +77,68 @@ export async function findTrack(song, { fetchImpl = fetch } = {}) {
   return null;
 }
 
+/** Đổi cỡ ảnh của Apple (ảnh bìa iTunes, ảnh nghệ sĩ Apple Music) ngay trên đường dẫn; ảnh nguồn khác giữ nguyên. */
+export function sizedImage(url, size) {
+  const value = String(url || '');
+  if (!/\.mzstatic\.com\/image\/thumb\//.test(value)) return value;
+  return value.replace(/\/\d+x\d+([a-z]{2})?(-\d+)?\.(jpg|png|webp)$/, (_, crop, quality, ext) => `/${size}x${size}${crop || 'bb'}.${ext}`);
+}
+
+export const isArtistPhoto = (url) => /\.mzstatic\.com\/image\/thumb\/AMCArtistImages/.test(String(url || ''));
+
+const unescapeHtml = (value) => value.replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"');
+
+/** Ảnh chân dung chính thức trong trang nghệ sĩ Apple Music (bản vuông 1000px). Trang khác tên hoặc chưa có ảnh: ''. */
+export function appleArtistImage(html, name) {
+  const tag = (property) => unescapeHtml(new RegExp(`<meta[^>]+property="${property}"[^>]+content="([^"]*)"`, 'i').exec(html)?.[1] || '');
+  const image = tag('og:image');
+  if (!isArtistPhoto(image) || !foldName(tag('og:title')).includes(foldName(name))) return '';
+  return image.replace(/\/[^/]+$/, '/1000x1000cc.jpg');
+}
+
+/** "Đen" và "Đen Vâu", "Soobin" và "Soobin Hoàng Sơn" là một người (đã đối chiếu thêm bằng tên bài). */
+const sameArtistName = (left, right) => {
+  const a = foldName(left);
+  const b = foldName(right);
+  return a === b || Boolean(a && b) && (a.startsWith(`${b} `) || b.startsWith(`${a} `));
+};
+
+/**
+ * Tìm ảnh nghệ sĩ rõ nét trên Apple Music. Chỉ nhận khi nghệ sĩ đó có đúng một bài trong kho (titles),
+ * để không gắn nhầm ảnh người trùng tên. Không chắc thì trả ''.
+ */
+export async function findArtistPhoto(name, titles, { fetchImpl = fetch, pause = async () => {} } = {}) {
+  const wanted = new Set(titles.map(bareTitle).filter(Boolean));
+  if (!foldName(name) || !wanted.size) return '';
+  const itunes = async (path, params) => {
+    await pause();
+    const url = new URL(`https://itunes.apple.com/${path}`);
+    url.search = new URLSearchParams({ country: 'vn', ...params });
+    return (await getJson(url, fetchImpl)).results || [];
+  };
+  const ownSong = (results) => results.find((item) => wanted.has(bareTitle(item.trackName))
+    && sameArtistName(splitArtists(item.artistName)[0], name));
+
+  let found = null;
+  for (const params of [{ term: name, attribute: 'artistTerm', limit: '50' }, { term: `${name} ${titles[0]}`, limit: '25' }]) {
+    const hit = ownSong(await itunes('search', { entity: 'song', ...params }));
+    if (hit) { found = { page: hit.artistViewUrl, name: splitArtists(hit.artistName)[0] }; break; }
+  }
+  if (!found) { // Ca sĩ chỉ hát chung: tìm theo tên rồi kiểm tra trong danh sách bài của người đó.
+    const people = (await itunes('search', { entity: 'musicArtist', term: name, limit: '10' }))
+      .filter((item) => foldName(item.artistName) === foldName(name)).slice(0, 2);
+    for (const person of people) {
+      const songs = await itunes('lookup', { id: person.artistId, entity: 'song', limit: '100' });
+      if (songs.some((item) => wanted.has(bareTitle(item.trackName)))) { found = { page: person.artistLinkUrl, name: person.artistName }; break; }
+    }
+  }
+  if (!found?.page) return '';
+  const response = await fetchImpl(found.page.split('?')[0], { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(20000) });
+  if (response.status === 404) return '';
+  if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+  return appleArtistImage(await response.text(), found.name);
+}
+
 const MUSICIAN = /ca sĩ|rapper|nhạc sĩ|nhóm nhạc|ban nhạc|nghệ sĩ|singer|diễn viên lồng tiếng/i;
 
 /** Bài Wikipedia tiếng Việt về ca sĩ: ảnh và vài câu giới thiệu. Không chắc đúng người thì trả null. */
@@ -94,7 +156,8 @@ export async function findArtist(name, { fetchImpl = fetch } = {}) {
   if (!page) return null;
   return {
     name,
-    image: page.thumbnail?.source || '',
+    // Ảnh gốc quá nhỏ thì phóng lên bị vỡ nét: bỏ, để giao diện dùng ảnh bìa bài hát.
+    image: Math.min(page.thumbnail?.width, page.thumbnail?.height) < 500 ? '' : page.thumbnail?.source || '',
     bio: String(page.extract || '').replace(/\s*\n\s*/g, ' ').trim(),
     url: `https://vi.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/\s+/g, '_'))}`
   };

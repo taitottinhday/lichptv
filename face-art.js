@@ -154,6 +154,32 @@ export function butterfly(ctx, x, y, size, colors, flap = 1, rotation = 0) {
   ctx.restore();
 }
 
+// ---- Khối và chuyển động ------------------------------------------------------------------------------
+/** Đổ khối cho hình vừa tô (đường vẽ vẫn còn): sáng phía trên, sẫm phía dưới. */
+function shade(ctx, x0, y0, x1, y1, deep = 0.3) {
+  const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+  gradient.addColorStop(0, 'rgba(255,255,255,.34)');
+  gradient.addColorStop(0.45, 'rgba(255,255,255,0)');
+  gradient.addColorStop(1, `rgba(70,25,45,${deep})`);
+  ctx.fillStyle = gradient;
+  ctx.fill();
+}
+
+/** Tai mọc sau đầu: đung đưa theo quán tính; quay mặt thì tai bên xa hẹp lại, cả đôi trôi ngược hướng quay. */
+function earBase(ctx, f, side, x, y, rest) {
+  const turn = Math.sin(f.yaw || 0);
+  ctx.translate(x - turn * 0.12, y);
+  ctx.rotate(rest + (f.sway || 0) * 0.9);
+  ctx.scale(clamp(1 - side * turn * 0.6, 0.45, 1.3), 1);
+}
+
+/** Mũ, vương miện: nghiêng nhẹ theo đà quanh điểm đội. */
+function wobble(ctx, f, x, y, amount = 0.35) {
+  ctx.translate(x, y);
+  ctx.rotate((f.sway || 0) * amount);
+  ctx.translate(-x, -y);
+}
+
 // ---- Bộ phận thú cưng ---------------------------------------------------------------------------------
 
 // Tai nhọn (mèo, cáo, kỳ lân).
@@ -161,8 +187,7 @@ function pointyEar(ctx, f, side, { outer, inner, tip = null, height = 0.42, widt
   const baseX = f.top.x + side * 0.33;
   const baseY = f.top.y + 0.06;
   ctx.save();
-  ctx.translate(baseX, baseY);
-  ctx.rotate(side * 0.32 + Math.sin(f.t * 2.2) * 0.012 * side);
+  earBase(ctx, f, side, baseX, baseY, side * 0.32 + Math.sin(f.t * 2.2) * 0.012 * side);
   shadow(ctx, f);
   ctx.beginPath();
   ctx.moveTo(-width / 2, 0.02);
@@ -172,6 +197,7 @@ function pointyEar(ctx, f, side, { outer, inner, tip = null, height = 0.42, widt
   ctx.fillStyle = outer;
   ctx.fill();
   noShadow(ctx);
+  shade(ctx, -width / 2, -height, width / 2, 0.06);
   ctx.beginPath();
   ctx.moveTo(-width * 0.27, -0.01);
   ctx.quadraticCurveTo(-width * 0.18, -height * 0.55, side * width * 0.09, -height * 0.72);
@@ -179,6 +205,7 @@ function pointyEar(ctx, f, side, { outer, inner, tip = null, height = 0.42, widt
   ctx.quadraticCurveTo(0, 0.03, -width * 0.27, -0.01);
   ctx.fillStyle = inner;
   ctx.fill();
+  shade(ctx, 0, -height * 0.7, 0, 0.03, 0.22);
   if (tip) {
     ctx.beginPath();
     ctx.moveTo(side * width * 0.12, -height);
@@ -192,12 +219,16 @@ function pointyEar(ctx, f, side, { outer, inner, tip = null, height = 0.42, widt
 }
 
 function roundEar(ctx, f, side, { outer, inner, radius = 0.18 }) {
-  const x = f.top.x + side * 0.4;
-  const y = f.top.y - 0.02;
+  ctx.save();
+  earBase(ctx, f, side, f.top.x + side * 0.4, f.top.y + radius * 0.6, 0);
+  const y = -radius * 0.6 - 0.02;
   shadow(ctx, f);
-  ellipse(ctx, x, y, radius, radius, outer);
+  ellipse(ctx, 0, y, radius, radius, outer);
   noShadow(ctx);
-  ellipse(ctx, x + side * 0.005, y + 0.01, radius * 0.56, radius * 0.56, inner);
+  shade(ctx, -radius, y - radius, radius, y + radius);
+  ellipse(ctx, side * 0.005, y + 0.01, radius * 0.56, radius * 0.56, inner);
+  shade(ctx, 0, y - radius * 0.5, 0, y + radius * 0.6, 0.24);
+  ctx.restore();
 }
 
 function whiskers(ctx, f, color = 'rgba(255,255,255,.92)') {
@@ -244,8 +275,8 @@ function drawPuppy(ctx, f) {
   [-1, 1].forEach((side) => {
     ctx.save();
     // "top" là chân tóc ở trán: tai phải gắn cao hơn đó một chút mới giống tai mọc trên đầu.
-    ctx.translate(f.top.x + side * 0.44, f.top.y - 0.12);
-    ctx.rotate(side * (0.12 + Math.sin(f.t * 2.4) * 0.025 + f.mouthOpen * 0.08));
+    // Tai cún rũ nặng nên đung đưa nhiều hơn.
+    earBase(ctx, f, side, f.top.x + side * 0.44, f.top.y - 0.12, side * (0.12 + Math.sin(f.t * 2.4) * 0.025 + f.mouthOpen * 0.08) + (f.sway || 0) * 0.6);
     shadow(ctx, f);
     ctx.beginPath();
     ctx.moveTo(-side * 0.12, -0.08);
@@ -255,6 +286,7 @@ function drawPuppy(ctx, f) {
     ctx.fillStyle = '#9a6440';
     ctx.fill();
     noShadow(ctx);
+    shade(ctx, -side * 0.1, -0.2, side * 0.3, 0.5, 0.38);
     ellipse(ctx, side * 0.15, 0.2, 0.065, 0.17, '#c78f63', -side * 0.18);
     ctx.restore();
   });
@@ -290,8 +322,7 @@ function drawCat(ctx, f) {
 function drawBunny(ctx, f) {
   [-1, 1].forEach((side) => {
     ctx.save();
-    ctx.translate(f.top.x + side * 0.2, f.top.y - 0.02);
-    ctx.rotate(side * 0.16 + Math.sin(f.t * 2 + side) * 0.03);
+    earBase(ctx, f, side, f.top.x + side * 0.2, f.top.y - 0.02, side * 0.16 + Math.sin(f.t * 2 + side) * 0.03 + (f.sway || 0) * 0.5);
     const bent = side === 1;
     shadow(ctx, f);
     ctx.beginPath();
@@ -309,6 +340,7 @@ function drawBunny(ctx, f) {
     ctx.fillStyle = '#fffafb';
     ctx.fill();
     noShadow(ctx);
+    shade(ctx, -0.18, -0.8, 0.2, 0.05, 0.2);
     ellipse(ctx, bent ? 0.0 : -0.005, -0.34, 0.052, 0.25, '#ffb3c8', bent ? -0.05 : -0.02);
     ctx.restore();
   });
@@ -504,6 +536,8 @@ function crownPath(ctx, x, y) {
 function drawCrown(ctx, f) {
   const x = f.top.x;
   const y = f.top.y - 0.01;
+  ctx.save();
+  wobble(ctx, f, x, y, 0.5);
   shadow(ctx, f);
   crownPath(ctx, x, y);
   const gradient = ctx.createLinearGradient(x, y - 0.36, x, y);
@@ -519,6 +553,7 @@ function drawCrown(ctx, f) {
   [-0.18, 0.18].forEach((dx) => ellipse(ctx, x + dx, y - 0.065, 0.032, 0.042, '#7cc6ff'));
   twinkle(ctx, x - 0.3, y - 0.34, 0.05 + 0.025 * Math.sin(f.t * 4), '#fff');
   twinkle(ctx, x + 0.26, y - 0.3, 0.045 + 0.025 * Math.sin(f.t * 4 + 2), '#fff');
+  ctx.restore();
   blush(ctx, f, 0.45);
 }
 
@@ -541,7 +576,7 @@ function drawBow(ctx, f) {
   const y = f.top.y - 0.04;
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(0.18 + Math.sin(f.t * 1.8) * 0.02);
+  ctx.rotate(0.18 + Math.sin(f.t * 1.8) * 0.02 + (f.sway || 0) * 0.8);
   shadow(ctx, f);
   [-1, 1].forEach((side) => {
     ctx.beginPath();
@@ -584,7 +619,23 @@ function drawHeartGlasses(ctx, f) {
   ctx.moveTo(f.eyeR.x + 0.16, y - 0.04);
   ctx.lineTo(f.right.x, y - 0.02);
   stroke(ctx, 0.028, '#ff2f86');
-  [f.eyeL, f.eyeR].forEach((eye) => ellipse(ctx, eye.x - 0.065, y - 0.055, 0.045, 0.022, 'rgba(255,255,255,.75)', -0.6));
+  const sweep = ((f.t * 0.55) % 1.8) - 0.4; // vệt sáng quét qua mắt kính
+  [f.eyeL, f.eyeR].forEach((eye) => {
+    ctx.save();
+    heartPath(ctx, eye.x, y, 0.3);
+    ctx.clip();
+    const x = eye.x - 0.2 + sweep * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 0.2);
+    ctx.lineTo(x + 0.06, y - 0.2);
+    ctx.lineTo(x - 0.06, y + 0.2);
+    ctx.lineTo(x - 0.12, y + 0.2);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.fill();
+    ctx.restore();
+    ellipse(ctx, eye.x - 0.065, y - 0.055, 0.045, 0.022, 'rgba(255,255,255,.75)', -0.6);
+  });
 }
 
 function drawRoundGlasses(ctx, f) {
@@ -1239,6 +1290,94 @@ function confettiScene(ctx, faces, env) {
   }
 }
 
+// ---- Hiệu ứng theo biểu cảm ----------------------------------------------------------------------------
+const PINKS = ['#ff3d7f', '#ff6fa8', '#ff9fc4', '#ff5c8a'];
+const STARS = ['#fff6a8', '#ffc1e3', '#ffffff', '#b9e3ff'];
+const SOAP = ['rgba(150,200,255,.95)', 'rgba(255,170,220,.95)', 'rgba(175,255,215,.95)'];
+
+/** Tim và sao xoay quanh đầu: nửa vòng phía sau bị đầu che nên trông như bay thật quanh người. */
+function drawOrbit(ctx, f) {
+  const items = Array.from({ length: 8 }, (_, i) => {
+    const angle = f.t * 1.7 + (i * TAU) / 8 + (f.yaw || 0);
+    const depth = Math.sin(angle);
+    return { i, depth, x: Math.cos(angle) * 0.86, y: f.top.y - 0.14 + depth * 0.14 + Math.sin(f.t * 3 + i) * 0.02 };
+  }).sort((a, b) => a.depth - b.depth);
+  for (const item of items) {
+    ctx.save();
+    if (item.depth < 0) {
+      ctx.beginPath();
+      ctx.rect(-4, -4, 8, 8);
+      ctx.moveTo(0.54, 0.02);
+      ctx.ellipse(0, 0.02, 0.54, 0.84, 0, 0, TAU);
+      ctx.clip('evenodd');
+    }
+    const size = 0.2 + item.depth * 0.065;
+    if (item.i % 2) heart(ctx, item.x, item.y, size, item.i % 4 === 1 ? '#ff4f8b' : '#ff9fc4', { outline: 'rgba(255,255,255,.9)' });
+    else twinkle(ctx, item.x, item.y, size * 0.7, item.i % 4 ? '#fff6a8' : '#ffffff');
+    ctx.restore();
+  }
+  blush(ctx, f, 0.35);
+}
+
+function drawBubbles(ctx, f) {
+  [[-0.68, -0.22, 0.17], [0.7, -0.42, 0.13], [0.64, 0.36, 0.095], [-0.6, 0.42, 0.07]].forEach(([x, y, r], i) => {
+    const bob = Math.sin(f.t * 1.6 + i * 2) * 0.05;
+    const gradient = ctx.createRadialGradient(x - r * 0.3, y + bob - r * 0.3, r * 0.1, x, y + bob, r);
+    gradient.addColorStop(0, 'rgba(255,255,255,.3)');
+    gradient.addColorStop(0.72, 'rgba(255,255,255,.04)');
+    gradient.addColorStop(1, SOAP[i % SOAP.length]);
+    ellipse(ctx, x, y + bob, r, r, gradient);
+    ellipse(ctx, x - r * 0.36, y + bob - r * 0.42, r * 0.24, r * 0.13, 'rgba(255,255,255,.95)', -0.7);
+  });
+  // Chu môi: que thổi bong bóng hiện ra trước miệng.
+  if (f.pucker > 0.4) {
+    const { x, y } = f.mouth;
+    ctx.beginPath();
+    ctx.moveTo(x + 0.04, y + 0.02);
+    ctx.lineTo(x + 0.3, y + 0.14);
+    stroke(ctx, 0.022, '#ff7db2');
+    ctx.beginPath();
+    ctx.arc(x, y, 0.05, 0, TAU);
+    stroke(ctx, 0.018, '#ff7db2');
+  }
+  blush(ctx, f, 0.4);
+}
+
+function drawBlinkStars(ctx, f) {
+  [f.eyeL, f.eyeR].forEach((eye, side) => {
+    for (let i = 0; i < 3; i += 1) {
+      const pulse = Math.max(0, Math.sin(f.t * 3 + i * 2.1 + side));
+      const angle = Math.PI * (side ? 1.7 + i * 0.16 : 1.3 - i * 0.16);
+      twinkle(ctx, eye.x + Math.cos(angle) * 0.17, eye.y + Math.sin(angle) * 0.13, 0.02 + 0.032 * pulse, i % 2 ? '#fff6a8' : '#ffffff');
+    }
+  });
+  blush(ctx, f, 0.3);
+}
+
+const EMITTERS = {
+  hearts: [
+    { when: 'mouth', from: 'mouth', shape: 'heart', rate: 16, speed: [0.8, 1.7], angle: [-2.35, -0.8], gravity: 0.5, life: [1, 1.9], size: [0.1, 0.22], colors: PINKS, spin: 1.5 },
+    { when: 'smile', from: 'cheeks', shape: 'heart', rate: 3, speed: [0.25, 0.55], angle: [-2.4, -0.7], life: [0.9, 1.4], size: [0.07, 0.12], colors: PINKS, spin: 1 }
+  ],
+  kiss: [{ when: 'pucker', from: 'mouth', shape: 'heart', rate: 7, speed: [0.5, 1.1], angle: [-2, -1.1], gravity: -0.2, life: [1.1, 1.8], size: [0.12, 0.24], colors: PINKS, spin: 1 }],
+  rainbow: [{ when: 'mouth', from: 'mouth', shape: 'star', rate: 14, speed: [0.7, 1.5], angle: [0.5, 2.6], gravity: 0.9, life: [0.8, 1.5], size: [0.08, 0.17], colors: STARS }],
+  unicorn: [{ when: 'mouth', from: 'mouth', shape: 'star', rate: 18, speed: [0.6, 1.4], angle: [-2.5, -0.65], gravity: 0.4, life: [0.9, 1.6], size: [0.09, 0.18], colors: ['#ff9ecb', '#ffd28a', '#a6e8c0', '#9ccaff', '#cfa8ff'] }],
+  sparkle: [
+    { when: 'always', from: 'head', shape: 'star', rate: 5, speed: [0.05, 0.2], angle: [0, TAU], life: [0.5, 1], size: [0.07, 0.15], colors: STARS },
+    { when: 'blink', from: 'eyes', shape: 'star', burst: 10, speed: [0.5, 1.2], angle: [0, TAU], gravity: 0.5, life: [0.5, 1], size: [0.07, 0.14], colors: STARS }
+  ],
+  flower: [{ when: 'always', from: 'head', shape: 'petal', rate: 4, speed: [0.1, 0.3], angle: [0.6, 2.5], gravity: 0.18, life: [1.6, 2.8], size: [0.07, 0.12], colors: ['#ffc2d8', '#ff9fc0', '#ffe3ee'], spin: 2.5 }],
+  bubbles: [
+    { when: 'pucker', from: 'mouth', shape: 'bubble', rate: 11, speed: [0.35, 0.85], angle: [-2.5, -0.65], gravity: -0.16, life: [1.6, 2.8], size: [0.08, 0.26], colors: SOAP, spin: 0 },
+    { when: 'always', from: 'head', shape: 'bubble', rate: 1.4, speed: [0.08, 0.2], angle: [-2.2, -0.9], gravity: -0.05, life: [1.8, 2.6], size: [0.06, 0.13], colors: SOAP, spin: 0 }
+  ],
+  blinkstar: [
+    { when: 'blink', from: 'eyes', shape: 'star', burst: 16, speed: [0.7, 1.7], angle: [0, TAU], gravity: 0.7, life: [0.6, 1.2], size: [0.09, 0.2], colors: STARS },
+    { when: 'smile', from: 'cheeks', shape: 'star', rate: 5, speed: [0.3, 0.7], angle: [0, TAU], life: [0.5, 0.9], size: [0.06, 0.12], colors: STARS }
+  ],
+  confetti: [{ when: 'mouth', from: 'mouth', shape: 'petal', rate: 30, speed: [1, 2.2], angle: [-2.4, -0.75], gravity: 1.6, life: [1, 1.8], size: [0.06, 0.11], colors: ['#ff5d8f', '#ffd23f', '#4ecdc4', '#7c83ff', '#ffffff'], spin: 8 }]
+};
+
 export const FILTER_GROUPS = [
   { id: 'pet', label: 'Thú cưng' },
   { id: 'style', label: 'Phụ kiện' },
@@ -1256,9 +1395,9 @@ export const FACE_FILTERS = [
   { id: 'deer', label: 'Nai xinh', group: 'pet', draw: drawDeer },
   { id: 'pig', label: 'Heo hồng', group: 'pet', draw: drawPig },
   { id: 'frog', label: 'Ếch xanh', group: 'pet', draw: drawFrog },
-  { id: 'unicorn', label: 'Kỳ lân', group: 'pet', draw: drawUnicorn },
+  { id: 'unicorn', label: 'Kỳ lân', group: 'pet', draw: drawUnicorn, emit: EMITTERS.unicorn, hint: 'Há miệng ra phép cầu vồng 🦄' },
   { id: 'crown', label: 'Công chúa', group: 'style', draw: drawCrown },
-  { id: 'flower', label: 'Vòng hoa', group: 'style', draw: drawFlowerCrown },
+  { id: 'flower', label: 'Vòng hoa', group: 'style', draw: drawFlowerCrown, emit: EMITTERS.flower },
   { id: 'bow', label: 'Nơ tiểu thư', group: 'style', draw: drawBow },
   { id: 'heartglasses', label: 'Kính tim', group: 'style', draw: drawHeartGlasses },
   { id: 'glasses', label: 'Kính tròn', group: 'style', draw: drawRoundGlasses },
@@ -1266,15 +1405,18 @@ export const FACE_FILTERS = [
   { id: 'nonla', label: 'Nón lá', group: 'style', draw: drawNonLa },
   { id: 'strawberry', label: 'Bé dâu', group: 'style', draw: drawStrawberry },
   { id: 'gentleman', label: 'Quý ông', group: 'style', draw: drawGentleman },
-  { id: 'party', label: 'Sinh nhật', group: 'style', draw: drawParty, scene: confettiScene },
+  { id: 'party', label: 'Sinh nhật', group: 'style', draw: drawParty, scene: confettiScene, emit: EMITTERS.confetti, hint: 'Há miệng thổi pháo giấy 🎉' },
   { id: 'santa', label: 'Noel', group: 'style', draw: drawSanta, scene: snowScene, hint: 'Há miệng để mọc râu ông già Noel 🎅' },
+  { id: 'orbit', label: 'Tim xoay', group: 'magic', draw: drawOrbit },
+  { id: 'blinkstar', label: 'Chớp sao', group: 'magic', draw: drawBlinkStars, emit: EMITTERS.blinkstar, hint: 'Chớp mắt là sao bắn ra ✨' },
+  { id: 'bubbles', label: 'Bong bóng', group: 'magic', draw: drawBubbles, emit: EMITTERS.bubbles, hint: 'Chu môi để thổi bong bóng 🫧', thumb: { pucker: 1 } },
+  { id: 'hearts', label: 'Tim bay', group: 'magic', draw: drawFloatingHearts, emit: EMITTERS.hearts, hint: 'Há miệng là tim bay ra 💗' },
   { id: 'blush', label: 'Má hồng', group: 'magic', draw: drawBlush },
-  { id: 'hearts', label: 'Tim bay', group: 'magic', draw: drawFloatingHearts, hint: 'Cười tươi là tim bay nhiều hơn 💗' },
   { id: 'hearteyes', label: 'Mắt tim', group: 'magic', draw: drawHeartEyes, hint: 'Cười hoặc há miệng nha 😍' },
-  { id: 'kiss', label: 'Hôn gió', group: 'magic', draw: drawKiss, hint: 'Chu môi để gửi nụ hôn 😘', thumb: { pucker: 1 } },
-  { id: 'rainbow', label: 'Cầu vồng', group: 'magic', draw: drawRainbow, hint: 'Há miệng ra cho cầu vồng chảy 🌈', thumb: { mouthOpen: 1 } },
+  { id: 'kiss', label: 'Hôn gió', group: 'magic', draw: drawKiss, emit: EMITTERS.kiss, hint: 'Chu môi để gửi nụ hôn 😘', thumb: { pucker: 1 } },
+  { id: 'rainbow', label: 'Cầu vồng', group: 'magic', draw: drawRainbow, emit: EMITTERS.rainbow, hint: 'Há miệng ra cho cầu vồng chảy 🌈', thumb: { mouthOpen: 1 } },
   { id: 'butterfly', label: 'Bướm xinh', group: 'magic', draw: drawButterflies },
-  { id: 'sparkle', label: 'Lấp lánh', group: 'magic', draw: drawSparkle },
+  { id: 'sparkle', label: 'Lấp lánh', group: 'magic', draw: drawSparkle, emit: EMITTERS.sparkle },
   { id: 'angel', label: 'Thiên thần', group: 'magic', draw: drawAngel },
   { id: 'devil', label: 'Quỷ nhỏ', group: 'magic', draw: drawDevil, hint: 'Cười lên là lộ răng nanh 😈', thumb: { smile: 1 } },
   { id: 'cloud', label: 'Mơ màng', group: 'magic', draw: drawDreamCloud },

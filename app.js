@@ -17,9 +17,18 @@ import { createNotifyPanel } from './notify-panel.js';
 import { loadRingtone, openRingtonePicker, shareRingtone } from './ringtone.js';
 import { openLuckyWheel } from './lucky-wheel.js';
 import {
-  artistInfo, artistOf, coverOf, loadPlayMode, loadSongMeta, neighbourInQueue, nextRepeat, openLyricCard, openQueueSheet,
+  artistInfo, artistOf, coverOf, loadPlayMode, loadSongMeta, nextRepeat, openLyricCard,
   renderSongCards, savePlayMode, shuffleQueue, thumbOf
 } from './player.js';
+import { NEW_KARAOKE_SONGS } from './karaoke-new-songs.js';
+import { createMusicApp } from './music-app.js';
+import { continuationSongs, nextPlayable, upcomingFrom } from './music-library.js';
+import { sizedImage } from './song-meta.js';
+import { paintIcons } from './music-icons.js';
+import {
+  applyTheme, bindBar, createSleepTimer, isDesktop, onLayoutChange, panelPreferred, preferPanel, renderBar, syncChrome,
+  tintFor, toggleTheme
+} from './player-chrome.js';
 
 const ADMIN_TOKEN_KEY = 'lich-cua-vy-admin-token-v1';
 const VY_TOKEN_KEY = 'lich-cua-vy-audio-session-v1';
@@ -56,16 +65,16 @@ const state = {
   selectedDate: null,
   selectedCode: null,
   selectedFoods: [],
-  karaokeCategory: 'all',
-  karaokeQuery: '',
-  karaokeShowSelected: false,
-  karaokeOfflineOnly: false,
   offlineAudioSongIds: new Set(),
   karaokeSelected: loadKaraokeSelection(),
   karaokeLyrics: loadKaraokeLyrics(),
   // Live lyrics are kept in memory only when the provider does not grant offline caching rights.
   karaokeLyricsSession: {},
-  karaokePlaybackQueue: [],
+  karaokePlaybackQueue: [],   // danh sách đang phát (playlist, nghệ sĩ...)
+  karaokeUserQueue: [],       // bài tự "Thêm vào hàng chờ", phát chen trước
+  karaokeCursor: '',          // bài gần nhất phát từ danh sách
+  karaokeContext: null,       // { key, kind, label, ids }
+  karaokeActive: false,       // đang có bài trong trình phát
   karaokeLyricsModal: createKaraokeLyricsModalState(),
   karaokeAudio: { songId: null, status: 'idle', message: '', requestId: 0, controller: null, entry: null, activeLineIndex: -1, objectUrl: '', offlineSaved: false, savingOffline: false },
   toastTimer: null,
@@ -206,7 +215,13 @@ const CALL_REMOTE_LEAVE_GRACE_MS = 8000;
 let incomingAlertTimer;
 let incomingAudioContext;
 let incomingAlertRole;
-let karaokeNextTrackTimer = 0;
+// Phát liên tục: nguồn của bài kế xin sẵn, các bài tự nối thêm khi hết danh sách, số bài lỗi liên tiếp.
+const PREPARED_TRACK_TTL_MS = 5 * 60 * 60 * 1000; // đường dẫn nghe sống 6 giờ
+let preparedTrack = null;
+let preparingTrackId = '';
+let prepareFailed = { songId: '', until: 0 };
+let failedTracksInRow = 0;
+const autoplayIds = new Set();
 let karaokeLyricsFollowPaused = false;
 let karaokeLyricsRafId = 0;
 const callUiStates = new Map();
@@ -494,6 +509,8 @@ function formatKaraokeTime(value) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+let lastPlayingSignature = '';
+
 function renderKaraokeAudioControls() {
   const session = state.karaokeAudio;
   const audio = $('#karaokeAudioElement');
@@ -505,7 +522,9 @@ function renderKaraokeAudioControls() {
   status.textContent = session.message || 'Chưa mở audio';
   status.dataset.state = session.status;
   if (saveOffline) {
-    saveOffline.textContent = session.savingOffline ? 'Đang lưu…' : session.offlineSaved ? '✓ Đã lưu offline · Xóa' : '⬇ Lưu để nghe offline';
+    const label = saveOffline.querySelector('[data-label]') || saveOffline;
+    label.textContent = session.savingOffline ? 'Đang tải xuống…' : session.offlineSaved ? 'Xóa bản đã tải' : 'Tải xuống để nghe offline';
+    saveOffline.classList.toggle('is-on', session.offlineSaved);
     saveOffline.disabled = session.savingOffline || !session.songId;
     saveOffline.setAttribute('aria-label', session.offlineSaved ? 'Xóa bản nhạc đã lưu offline' : 'Lưu bài nhạc để nghe offline');
   }
@@ -526,6 +545,13 @@ function renderKaraokeAudioControls() {
   ['#karaokeLyricsModal', '#npLyricsCard', '#npMini'].forEach((selector) => $(selector)?.classList.toggle('is-playing', playing));
   seek.style.setProperty('--np-progress', progress);
   $('#npMini')?.style.setProperty('--np-progress', progress);
+  $('#karaokeLyricsModal')?.classList.toggle('is-loading', session.status === 'loading' || session.status === 'buffering');
+  renderBar();
+  const signature = `${state.karaokeActive}|${state.karaokeLyricsModal.songId}|${playing}`;
+  if (signature !== lastPlayingSignature) {
+    lastPlayingSignature = signature;
+    musicApp?.updatePlaying();
+  }
 }
 
 function setNowLine(text) {
@@ -543,14 +569,15 @@ function setKaraokeAudioVolume(value) {
   if (audio && Number.isFinite(volume)) audio.volume = volume;
 }
 
-function resetKaraokeAudio(message = '', status = 'idle') {
+function resetKaraokeAudio(message = '', status = 'idle', { keepElement = false } = {}) {
   stopKaraokeLyricsFrameLoop();
   karaokeLyricPainter.clear();
   const previous = state.karaokeAudio;
   previous.requestId += 1;
   previous.controller?.abort();
   const audio = $('#karaokeAudioElement');
-  if (audio) {
+  // Đổi thẳng sang nguồn mới thì không gỡ src: khi iPhone đang khóa màn hình, gỡ ra là mất quyền phát tiếp.
+  if (audio && !keepElement) {
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -589,63 +616,104 @@ async function requestKaraokeAudioUrl(songId, signal) {
   return sendRequest();
 }
 
-async function prepareKaraokeAudio(songId) {
-  resetKaraokeAudio('Đang kiểm tra audio riêng tư…', 'loading');
+/** Nguồn phát của một bài: bản đã lưu trên máy trước, không có thì xin đường dẫn riêng tư từ máy chủ. */
+async function resolveAudioSource(songId, signal) {
+  try {
+    const cached = await getOfflineAudio(songId);
+    if (cached?.blob instanceof Blob && cached.blob.size > 0) {
+      const objectUrl = URL.createObjectURL(cached.blob);
+      return {
+        songId, url: objectUrl, objectUrl, at: Date.now(),
+        // Bản lưu trước khi nhạc chuyển sang bitrate cố định: iPhone tua sai trong file VBR làm lời chạy lệch.
+        stale: !String(cached.encoding || '').startsWith('cbr'),
+        entry: { songId, durationSeconds: Number(cached.durationSeconds) || null, audioSource: 'offline-cache', offline: true }
+      };
+    }
+  } catch (error) {
+    console.warn('Không đọc được bài nhạc offline:', error);
+  }
+  const urlResponse = await requestKaraokeAudioUrl(songId, signal);
+  const payload = await urlResponse.json().catch(() => ({}));
+  if (!urlResponse.ok) {
+    const error = new Error(payload.error || 'Máy chủ chưa cấp được đường dẫn audio riêng tư.');
+    error.code = payload.code || (urlResponse.status === 404 ? 'AUDIO_NOT_FOUND' : 'AUDIO_PRIVATE_UNAVAILABLE');
+    throw error;
+  }
+  if (payload.songId !== songId || typeof payload.mimeType !== 'string'
+    || !payload.mimeType.startsWith('audio/') || typeof payload.audioUrl !== 'string') {
+    throw new Error('Thông tin audio từ máy chủ không hợp lệ hoặc không khớp bài hát.');
+  }
+  const resolvedUrl = new URL(payload.audioUrl, window.location.origin);
+  if (resolvedUrl.protocol !== 'https:' && resolvedUrl.origin !== window.location.origin) throw new Error('Đường dẫn audio không an toàn; đã chặn phát.');
+  return {
+    songId, url: resolvedUrl.href, objectUrl: '', at: Date.now(), stale: false,
+    entry: { songId, durationSeconds: Number(payload.durationSeconds) || null, audioSource: payload.audioSource || '' }
+  };
+}
+
+const releaseAudioSource = (source) => { if (source?.objectUrl) URL.revokeObjectURL(source.objectUrl); };
+
+function dropPreparedTrack() {
+  releaseAudioSource(preparedTrack);
+  preparedTrack = null;
+}
+
+/** Gắn nguồn đã tìm được vào thẻ audio; bản lưu cũ thì tải lại bản mới ở phía sau. */
+function attachAudioSource(audio, audioState, source) {
+  audioState.objectUrl = source.objectUrl;
+  audioState.offlineSaved = Boolean(source.entry.offline);
+  audioState.entry = source.entry;
+  audio.src = source.url;
+  audio.load();
+  audioState.status = 'loading';
+  audioState.message = source.entry.offline ? 'Đang mở bài đã lưu trên thiết bị…' : 'Đang tải audio…';
+  if (source.stale) refreshStaleOfflineAudio(source.songId);
+}
+
+/**
+ * Đã xin sẵn nguồn thì gắn và phát ngay trong lượt chạy này (không chờ mạng): iPhone khóa màn hình chỉ cho
+ * chuyển bài theo cách đó. Chưa có sẵn thì tìm nguồn rồi chờ 'canplay' mới phát.
+ * auto: tự chuyển bài hoặc bấm tới/lùi; mở không được thì nhảy bài kế.
+ */
+function prepareKaraokeAudio(songId, { play = false, auto = false } = {}) {
+  const audio = $('#karaokeAudioElement');
+  const ready = audio && preparedTrack?.songId === songId && Date.now() - preparedTrack.at < PREPARED_TRACK_TTL_MS
+    ? preparedTrack : null;
+  if (ready) preparedTrack = null;
+  else if (preparedTrack?.songId === songId) dropPreparedTrack();
+  resetKaraokeAudio('Đang kiểm tra audio riêng tư…', 'loading', { keepElement: Boolean(ready) });
   const audioState = state.karaokeAudio;
   audioState.songId = songId;
-  const requestId = audioState.requestId;
+  audioState.autoAdvance = auto;
+  audioState.playWhenReady = play && !ready;
   const controller = new AbortController();
   audioState.controller = controller;
+  if (ready) {
+    attachAudioSource(audio, audioState, ready);
+    if (play) audio.play().catch(() => { audioState.playWhenReady = true; });
+    renderKaraokeAudioControls();
+    return;
+  }
   renderKaraokeAudioControls();
+  loadAudioSource(songId, audioState, controller.signal);
+}
+
+async function loadAudioSource(songId, audioState, signal) {
+  const { requestId } = audioState;
   try {
-    try {
-      const cachedAudio = await getOfflineAudio(songId);
-      if (cachedAudio?.blob instanceof Blob && cachedAudio.blob.size > 0) {
-        const audio = $('#karaokeAudioElement');
-        if (!audio || state.karaokeAudio.requestId !== requestId) return;
-        audioState.objectUrl = URL.createObjectURL(cachedAudio.blob);
-        audioState.offlineSaved = true;
-        audioState.entry = { songId, durationSeconds: Number(cachedAudio.durationSeconds) || null, audioSource: 'offline-cache', offline: true };
-        audio.src = audioState.objectUrl;
-        audio.load();
-        // Bản lưu trước khi nhạc chuyển sang bitrate cố định: iPhone tua sai trong file VBR làm lời chạy lệch,
-        // nên tải lại bản mới (mỗi bài một lần; mất mạng thì vẫn phát bản cũ).
-        if (!String(cachedAudio.encoding || '').startsWith('cbr')) refreshStaleOfflineAudio(songId);
-        audioState.status = 'loading';
-        audioState.message = 'Đang mở bài đã lưu trên thiết bị…';
-        renderKaraokeAudioControls();
-        return;
-      }
-    } catch (error) {
-      console.warn('Không đọc được bài nhạc offline:', error);
-    }
-    const urlResponse = await requestKaraokeAudioUrl(songId, controller.signal);
-    const payload = await urlResponse.json().catch(() => ({}));
-    if (state.karaokeAudio.requestId !== requestId) return;
-    if (!urlResponse.ok) {
-      const error = new Error(payload.error || 'Máy chủ chưa cấp được đường dẫn audio riêng tư.');
-      error.code = payload.code || (urlResponse.status === 404 ? 'AUDIO_NOT_FOUND' : 'AUDIO_PRIVATE_UNAVAILABLE');
-      throw error;
-    }
-    if (payload.songId !== songId || typeof payload.mimeType !== 'string'
-      || !payload.mimeType.startsWith('audio/') || typeof payload.audioUrl !== 'string') {
-      throw new Error('Thông tin audio từ máy chủ không hợp lệ hoặc không khớp bài hát.');
-    }
-    audioState.entry = { songId, durationSeconds: Number(payload.durationSeconds) || null, audioSource: payload.audioSource || '' };
-    const resolvedUrl = new URL(payload.audioUrl, window.location.origin);
-    if (resolvedUrl.protocol !== 'https:' && resolvedUrl.origin !== window.location.origin) throw new Error('Đường dẫn audio không an toàn; đã chặn phát.');
+    const source = await resolveAudioSource(songId, signal);
     const audio = $('#karaokeAudioElement');
-    if (!audio || state.karaokeAudio.requestId !== requestId) return;
-    audio.src = resolvedUrl.href;
-    audio.load();
-    audioState.status = 'loading';
-    audioState.message = 'Đang tải audio…';
+    if (!audio || state.karaokeAudio.requestId !== requestId) { releaseAudioSource(source); return; }
+    attachAudioSource(audio, audioState, source);
   } catch (error) {
     if (error.name === 'AbortError' || state.karaokeAudio.requestId !== requestId) return;
     audioState.status = error.code === 'AUDIO_NOT_FOUND' ? 'missing' : 'error';
     audioState.message = error.code === 'AUDIO_NOT_FOUND'
       ? 'Bài này chưa có nhạc, anh đang tìm bản chuẩn. Em vẫn xem lời được nhé.'
       : error.message || 'Không tải được audio.';
+    renderKaraokeAudioControls();
+    skipFailedTrack();
+    return;
   }
   renderKaraokeAudioControls();
 }
@@ -687,8 +755,7 @@ async function refreshStaleOfflineAudio(songId) {
     if (state.karaokeLyricsModal.songId !== songId) return;
     const audio = $('#karaokeAudioElement');
     const wasPlaying = Boolean(audio && !audio.paused);
-    prepareKaraokeAudio(songId);
-    state.karaokeAudio.playWhenReady = wasPlaying;
+    prepareKaraokeAudio(songId, { play: wasPlaying });
     showToast('Bản nhạc đã lưu là bản cũ, đã tải lại bản mới.');
   } catch (error) {
     console.warn('Chưa cập nhật được bản nhạc offline:', error);
@@ -1117,16 +1184,17 @@ function renderKaraokeLyricsModal() {
   const editorStatus = $('#karaokeLyricsEditorStatus');
 
   $('#karaokeLyricsTitle').textContent = song.title;
-  $('#karaokeLyricsTitle').classList.toggle('is-long-title', song.title.length > 38);
+  $('#npLyricsTitle').textContent = song.title;
   const metadata = session.metadata || {};
   const artist = metadata.artist || artistOf(song) || 'Chưa có thông tin ca sĩ / nhạc sĩ';
   $('#karaokeLyricsArtist').textContent = artist;
+  $('#npLyricsSubtitle').textContent = artist;
   const cover = $('#karaokeCoverArt');
-  const coverUrl = coverOf(song.songId) || metadata.coverUrl || '';
+  const coverUrl = sizedImage(coverOf(song.songId) || metadata.coverUrl || '', 1200); // ảnh bìa to cả màn hình
   if (!coverUrl) cover.removeAttribute('src');
   else if (cover.getAttribute('src') !== coverUrl) cover.src = coverUrl;
   cover.hidden = !coverUrl;
-  $('#npBackdrop').style.backgroundImage = coverUrl ? `url("${coverUrl}")` : '';
+  paintPlayerTint(song.songId, coverUrl);
   renderPlayerModes(song);
   $('#karaokeAlbumMeta').textContent = [metadata.album, metadata.year, metadata.durationSeconds ? formatKaraokeTime(metadata.durationSeconds) : ''].filter(Boolean).join(' · ');
   $('#karaokeLyricsCategory').textContent = karaokeCategoryLabel(song.category);
@@ -1138,7 +1206,6 @@ function renderKaraokeLyricsModal() {
   if (editorStatus) editorStatus.hidden = Boolean(session.text.trim());
   modal.classList.toggle('is-fullscreen', session.fullscreen);
   modal.style.setProperty('--lyrics-font-size', `${session.fontSize}px`);
-  modal.style.setProperty('--player-hue', String(karaokeSongHue(song.songId)));
   view.classList.toggle('is-left', session.align === 'left');
   view.classList.toggle('is-study', session.studyMode);
   if (fontSizeValue) fontSizeValue.textContent = `${session.fontSize}px`;
@@ -1149,7 +1216,7 @@ function renderKaraokeLyricsModal() {
   if (studyToggle) {
     studyToggle.classList.toggle('is-active', session.studyMode);
     studyToggle.setAttribute('aria-pressed', String(session.studyMode));
-    studyToggle.textContent = session.studyMode ? '🧠 Đang học thuộc' : '🧠 Học thuộc';
+    (studyToggle.querySelector('[data-label]') || studyToggle).textContent = session.studyMode ? 'Đang học thuộc lời' : 'Học thuộc lời';
   }
   if (fullscreenToggle) {
     fullscreenToggle.setAttribute('aria-label', session.fullscreen ? 'Thu nhỏ lời' : 'Phóng to lời');
@@ -1176,41 +1243,64 @@ function renderKaraokeLyricsModal() {
   if (session.editing && hasLyrics) view.hidden = false;
   renderKaraokeAudioControls();
   if (hasLyrics) renderKaraokeLyricsLines();
+  syncPlayerChrome();
+}
+
+function syncPlayerChrome() {
+  syncChrome({ loaded: state.karaokeActive });
+}
+
+/** Máy tính: bảng "Đang phát" thuộc về trình nghe nhạc, nên cất đi khi về trang lịch và hiện lại khi mở nhạc. */
+function followMusicApp() {
+  if (isDesktop() && state.karaokeActive) {
+    const modal = $('#karaokeLyricsModal');
+    if (!musicApp.isOpen()) {
+      state.karaokeLyricsModal.fullscreen = false;
+      modal.classList.remove('is-fullscreen');
+      modal.hidden = true;
+    } else if (modal.hidden && panelPreferred() && !musicApp.isQueueOpen()) expandKaraokePlayer();
+  }
+  syncPlayerChrome();
+}
+
+/** Nền trình phát đổi theo màu ảnh bìa; chưa đọc được ảnh thì dùng màu riêng của từng bài. */
+function paintPlayerTint(songId, coverUrl) {
+  const apply = (color) => {
+    if (state.karaokeLyricsModal.songId !== songId) return;
+    $('#karaokeLyricsModal')?.style.setProperty('--np-tint', color);
+    $('#npMini')?.style.setProperty('--np-tint', color);
+  };
+  const fallback = `hsl(${karaokeSongHue(songId)} 42% 32%)`;
+  if (!coverUrl) { apply(fallback); return; }
+  tintFor(coverUrl).then((color) => apply(color || fallback));
 }
 
 function closeKaraokeLyrics() {
   const modal = $('#karaokeLyricsModal');
   if (!modal) return;
-  window.clearTimeout(karaokeNextTrackTimer);
-  karaokeNextTrackTimer = 0;
+  state.karaokeActive = false;
+  dropPreparedTrack();
   resetKaraokeAudio();
   setKaraokeMorePanel(false);
-  hideMiniPlayer();
   updateKaraokeMediaSession(null);
   state.karaokeLyricsModal.requestId = `${state.karaokeLyricsModal.songId || 'closed'}:${Date.now()}`;
   modal.hidden = true;
-  document.body.classList.remove('karaoke-modal-open');
   state.karaokeLyricsModal.fullscreen = false;
+  modal.classList.remove('is-fullscreen');
+  syncPlayerChrome();
 }
 
-function hideMiniPlayer() {
-  const mini = $('#npMini');
-  if (mini) mini.hidden = true;
-  document.body.classList.remove('np-mini-on');
-}
-
-/** Mũi tên xuống: cất trình phát vào thanh nhỏ, nhạc vẫn chạy. Chưa có nhạc để phát thì đóng hẳn. */
+/** Mũi tên xuống / nút ×: cất trình phát vào thanh nhỏ, nhạc vẫn chạy. */
 function minimizeKaraokePlayer() {
-  const audio = $('#karaokeAudioElement');
   const song = currentKaraokeLyricsSong();
-  if (!song || !audio?.getAttribute('src')) { closeKaraokeLyrics(); return; }
+  if (!song || !state.karaokeActive) { closeKaraokeLyrics(); return; }
   setKaraokeMorePanel(false);
   state.karaokeLyricsModal.fullscreen = false;
+  $('#karaokeLyricsModal').classList.remove('is-fullscreen');
   $('#karaokeLyricsModal').hidden = true;
-  document.body.classList.remove('karaoke-modal-open');
-  $('#npMini').hidden = false;
-  document.body.classList.add('np-mini-on');
+  if (isDesktop()) preferPanel(false);
   renderMiniPlayer(song);
+  syncPlayerChrome();
 }
 
 function renderMiniPlayer(song) {
@@ -1223,26 +1313,50 @@ function renderMiniPlayer(song) {
 }
 
 function expandKaraokePlayer() {
-  hideMiniPlayer();
+  if (!state.karaokeActive) return;
+  musicApp?.closeQueue();
   $('#karaokeLyricsModal').hidden = false;
-  document.body.classList.add('karaoke-modal-open');
+  if (isDesktop()) preferPanel(true);
   renderKaraokeLyricsModal();
+  syncPlayerChrome();
+}
+
+/** Trang lời phóng to (nút micro trên thanh dưới của máy tính). */
+function showKaraokeLyricsView(full) {
+  if (!state.karaokeActive) return;
+  state.karaokeLyricsModal.fullscreen = full;
+  if (full) expandKaraokePlayer();
+  else renderKaraokeLyricsModal();
 }
 
 function renderPlayerModes(song) {
   const mode = loadPlayMode();
-  const queue = state.karaokePlaybackQueue;
-  $('#karaokePrevTrack').disabled = !queue.includes(song.songId);
-  $('#karaokeNextTrack').disabled = !neighbourInQueue(queue, song.songId, 1, mode.repeat);
-  $('#npShuffle').classList.toggle('is-on', mode.shuffle);
-  $('#npShuffle').setAttribute('aria-pressed', String(mode.shuffle));
-  $('#npRepeat').classList.toggle('is-on', mode.repeat !== 'off');
-  $('#npRepeat').setAttribute('aria-label', { off: 'Lặp lại: tắt', all: 'Lặp cả danh sách', one: 'Lặp một bài' }[mode.repeat]);
+  const nextId = upNext().songId;
+  $('#karaokePrevTrack').disabled = !state.karaokeActive;
+  $('#karaokeNextTrack').disabled = !nextId;
+  $('#barNext').disabled = !nextId;
+  for (const id of ['#npShuffle', '#barShuffle']) {
+    $(id).classList.toggle('is-on', mode.shuffle);
+    $(id).setAttribute('aria-pressed', String(mode.shuffle));
+  }
+  const repeatLabel = { off: 'Lặp lại: tắt', all: 'Lặp cả danh sách', one: 'Lặp một bài' }[mode.repeat];
+  for (const id of ['#npRepeat', '#barRepeat']) {
+    $(id).classList.toggle('is-on', mode.repeat !== 'off');
+    $(id).classList.toggle('is-one', mode.repeat === 'one');
+    $(id).setAttribute('aria-label', repeatLabel);
+  }
   $('#npRepeatOne').hidden = mode.repeat !== 'one';
   const liked = state.karaokeSelected.has(song.title);
-  $('#npFavorite').classList.toggle('is-on', liked);
-  $('#npFavorite').setAttribute('aria-pressed', String(liked));
-  $('#npContext').textContent = state.karaokeShowSelected ? 'Bài em thả tim' : karaokeCategoryLabel(state.karaokeCategory === 'all' ? song.category : state.karaokeCategory);
+  for (const id of ['#npFavorite', '#barLike']) {
+    $(id).classList.toggle('is-on', liked);
+    $(id).setAttribute('aria-pressed', String(liked));
+  }
+  $('[data-np-like-label]').textContent = liked ? 'Xóa khỏi Bài hát đã thích' : 'Thêm vào Bài hát đã thích';
+  $('[data-np="like"]').classList.toggle('is-on', liked);
+  const context = state.karaokeContext;
+  const suggested = autoplayIds.has(song.songId);
+  $('#npKicker').textContent = suggested ? 'Tự động phát' : `Đang phát từ ${context?.kind || 'Playlist'}`;
+  $('#npContext').textContent = suggested ? 'Gợi ý tiếp theo' : context?.label || karaokeCategoryLabel(song.category);
 }
 
 function refreshSongCards(song) {
@@ -1252,8 +1366,14 @@ function refreshSongCards(song) {
     song,
     extra: state.karaokeLyricsModal.metadata,
     songs: UNIQUE_KARAOKE_SONGS,
-    onPick: (songId) => openKaraokeLyrics(songId, { play: true })
+    onArtist: showArtist
   });
+}
+
+function showArtist(name) {
+  if (!isDesktop()) minimizeKaraokePlayer();
+  else if (state.karaokeLyricsModal.fullscreen) showKaraokeLyricsView(false);
+  musicApp?.openArtist(name);
 }
 
 function karaokeSongHue(songId) {
@@ -1262,19 +1382,176 @@ function karaokeSongHue(songId) {
   return hash;
 }
 
-function skipKaraokeTrack(step) {
-  const queue = state.karaokePlaybackQueue;
+// ---- Hàng chờ ------------------------------------------------------------------------------------------------
+function queuePosition(step) {
+  return {
+    queue: state.karaokePlaybackQueue,
+    cursor: state.karaokeCursor,
+    userQueue: state.karaokeUserQueue,
+    current: state.karaokeLyricsModal.songId,
+    step,
+    repeat: loadPlayMode().repeat
+  };
+}
+
+// Bài nào phát được lúc này: có file nhạc, và khi mất mạng thì phải đã tải về máy.
+const canPlayNow = (songId) => (navigator.onLine === false
+  ? state.offlineAudioSongIds.has(songId) : musicApp?.hasAudio(songId) ?? true);
+
+const upNext = (step = 1) => nextPlayable(queuePosition(step), canPlayNow);
+
+/** Hết danh sách mà không bật lặp thì nối thêm bài tương tự, để nhạc không bao giờ dừng giữa chừng. */
+function keepQueueGoing() {
+  if (!state.karaokeActive || loadPlayMode().repeat !== 'off' || upNext().songId) return;
   const current = state.karaokeLyricsModal.songId;
-  const index = queue.indexOf(current);
+  let queue = state.karaokePlaybackQueue;
+  if (!queue.includes(state.karaokeCursor) && !queue.includes(current)) {
+    queue = [...queue, current];
+    state.karaokeCursor = current;
+  }
+  const more = continuationSongs({
+    songs: UNIQUE_KARAOKE_SONGS, seedId: current, artistOf, isPlayable: canPlayNow, exclude: queue
+  }).filter((songId) => songId !== state.karaokeCursor);
+  const own = new Set(state.karaokeContext?.ids || []);
+  more.forEach((songId) => { if (!own.has(songId)) autoplayIds.add(songId); });
+  state.karaokePlaybackQueue = [...queue.filter((songId) => !more.includes(songId)), ...more];
+}
+
+/** Bật lặp lại thì bỏ phần gợi ý đã nối thêm, để lặp đúng danh sách đang nghe. */
+function dropSuggestionsWhenRepeating() {
+  if (loadPlayMode().repeat === 'off' || !autoplayIds.size) return;
+  state.karaokePlaybackQueue = state.karaokePlaybackQueue
+    .filter((songId) => !autoplayIds.has(songId) || songId === state.karaokeCursor);
+  autoplayIds.clear();
+}
+
+/** Xin sẵn nguồn của bài kế để lúc hết bài chuyển được ngay. Gọi nhiều lần cũng không sao. */
+async function prefetchNextTrack() {
+  if (!state.karaokeActive || preparingTrackId || loadPlayMode().repeat === 'one') return;
+  const { songId } = upNext();
+  if (!songId || songId === state.karaokeLyricsModal.songId) return;
+  if (songId === prepareFailed.songId && Date.now() < prepareFailed.until) return;
+  if (preparedTrack?.songId === songId && Date.now() - preparedTrack.at < PREPARED_TRACK_TTL_MS) return;
+  preparingTrackId = songId;
+  try {
+    const source = await resolveAudioSource(songId);
+    dropPreparedTrack();
+    preparedTrack = source;
+  } catch {
+    prepareFailed = { songId, until: Date.now() + 30000 }; // đến lượt bài đó thì vẫn tìm lại theo đường thường
+  } finally {
+    preparingTrackId = '';
+  }
+}
+
+/** Bài tự chuyển tới mà không mở được thì nhảy bài kế (tối đa vài bài), không để nhạc đứng im. */
+function skipFailedTrack() {
+  const audioState = state.karaokeAudio;
+  if (!audioState.autoAdvance || failedTracksInRow >= 4) return;
+  audioState.autoAdvance = false;
+  failedTracksInRow += 1;
+  keepQueueGoing();
+  const result = upNext();
+  if (!result.songId || result.songId === audioState.songId) return;
+  showToast('Bài đó chưa mở được, chuyển sang bài kế nhé.');
+  playAdvanced(result);
+}
+
+function playAdvanced(result) {
+  state.karaokeCursor = result.cursor;
+  state.karaokeUserQueue = result.userQueue;
+  openKaraokeLyrics(result.songId, { play: true, auto: true });
+  if (musicApp?.isQueueOpen()) musicApp.renderQueue();
+}
+
+function skipKaraokeTrack(step) {
   const audio = $('#karaokeAudioElement');
-  if (step < 0 && audio && (audio.currentTime > 3 || index <= 0)) {
+  if (step > 0) keepQueueGoing();
+  const result = upNext(step);
+  if (step < 0 && audio && (audio.currentTime > 3 || !result.songId)) {
     audio.currentTime = 0;
     updateKaraokeSyncedLyrics();
     renderKaraokeAudioControls();
     return;
   }
-  const next = neighbourInQueue(queue, current, step, loadPlayMode().repeat);
-  if (index >= 0 && next) openKaraokeLyrics(next, { continueQueue: true, play: true });
+  if (result.songId) playAdvanced(result);
+}
+
+function refreshPlayerQueueUi() {
+  dropSuggestionsWhenRepeating();
+  keepQueueGoing();
+  const song = currentKaraokeLyricsSong();
+  if (song && state.karaokeActive) renderPlayerModes(song);
+  if (musicApp?.isQueueOpen()) musicApp.renderQueue();
+  prefetchNextTrack();
+}
+
+function addToKaraokeQueue(...songIds) {
+  if (!songIds.length) return;
+  if (!state.karaokeActive) {
+    const [first, ...rest] = songIds;
+    state.karaokeUserQueue = rest;
+    playFromContext(first, { key: 'queue', kind: 'Hàng chờ', label: 'Hàng chờ', ids: [first] });
+    return;
+  }
+  state.karaokeUserQueue = [...state.karaokeUserQueue, ...songIds];
+  refreshPlayerQueueUi();
+  showToast(songIds.length > 1 ? `Đã thêm ${songIds.length} bài vào hàng chờ.` : 'Đã thêm vào hàng chờ.');
+}
+
+/**
+ * iPhone chỉ cho phát tiếng ngay trong lúc chạm. Đường dẫn nhạc phải xin từ máy chủ nên khi có được thì đã trễ;
+ * phát một đoạn im lặng ngay lúc chạm để thẻ audio được phép phát sau đó.
+ */
+let karaokeAudioUnlocked = false;
+function unlockKaraokeAudio() {
+  const audio = $('#karaokeAudioElement');
+  if (karaokeAudioUnlocked || !audio || audio.getAttribute('src')) return;
+  karaokeAudioUnlocked = true;
+  audio.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+  audio.play().catch(() => { /* Bị hủy khi nạp bài thật: không sao. */ });
+}
+
+/** Phát một bài và lấy danh sách đang xem làm "danh sách đang phát". */
+function playFromContext(songId, context) {
+  unlockKaraokeAudio();
+  state.karaokeContext = context;
+  autoplayIds.clear();
+  failedTracksInRow = 0;
+  state.karaokePlaybackQueue = loadPlayMode().shuffle ? shuffleQueue(context.ids, songId) : [...context.ids];
+  state.karaokeCursor = songId;
+  openKaraokeLyrics(songId, { play: true });
+}
+
+function toggleKaraokePlayback() {
+  $('#karaokeAudioPlay')?.click();
+}
+
+function toggleKaraokeShuffle() {
+  const mode = loadPlayMode();
+  mode.shuffle = !mode.shuffle;
+  savePlayMode(mode);
+  const ids = state.karaokeContext?.ids;
+  if (ids) {
+    const cursor = state.karaokeCursor;
+    state.karaokePlaybackQueue = mode.shuffle ? shuffleQueue(ids, cursor) : [...ids];
+  }
+  refreshPlayerQueueUi();
+  musicApp?.updatePlaying();
+  showToast(mode.shuffle ? 'Đang trộn bài.' : 'Phát theo thứ tự.');
+}
+
+function toggleKaraokeLike(songId) {
+  const song = UNIQUE_KARAOKE_SONGS.find((item) => item.songId === songId);
+  if (!song) return;
+  const liked = !state.karaokeSelected.has(song.title);
+  if (liked) state.karaokeSelected.add(song.title);
+  else state.karaokeSelected.delete(song.title);
+  saveKaraokeSelection();
+  renderKaraoke();
+  const current = currentKaraokeLyricsSong();
+  if (current && state.karaokeActive) renderPlayerModes(current);
+  showToast(liked ? 'Đã thêm vào Bài hát đã thích.' : 'Đã xóa khỏi Bài hát đã thích.');
 }
 
 function updateKaraokeMediaSession(song) {
@@ -1282,7 +1559,7 @@ function updateKaraokeMediaSession(song) {
   navigator.mediaSession.metadata = song
     ? new window.MediaMetadata({
       title: song.title, artist: artistOf(song), album: 'Lịch của Vy',
-      artwork: coverOf(song.songId) ? [{ src: coverOf(song.songId), sizes: '600x600', type: 'image/jpeg' }] : []
+      artwork: coverOf(song.songId) ? [600, 1200].map((size) => ({ src: sizedImage(coverOf(song.songId), size), sizes: `${size}x${size}`, type: 'image/jpeg' })) : []
     })
     : null;
 }
@@ -1305,6 +1582,15 @@ function setKaraokeMorePanel(open) {
   const panel = $('#karaokeMorePanel');
   const button = $('#karaokeMoreButton');
   if (!panel || !button) return;
+  const song = currentKaraokeLyricsSong();
+  if (open && song) {
+    const head = $('#npMoreHead');
+    const thumb = thumbOf(song.songId);
+    head.innerHTML = '<span class="sp-art"></span><span><strong></strong><small></small></span>';
+    if (thumb) head.firstElementChild.style.backgroundImage = `url("${thumb}")`;
+    head.querySelector('strong').textContent = song.title;
+    head.querySelector('small').textContent = artistOf(song);
+  }
   panel.hidden = !open;
   button.setAttribute('aria-expanded', String(open));
 }
@@ -1313,17 +1599,166 @@ const karaokeRoom = createKaraokeRoom({
   songs: UNIQUE_KARAOKE_SONGS,
   getToken: () => sessionToken($('#adminScreen')?.hidden === false ? 'admin' : 'vy'),
   isFavorite: (song) => state.karaokeSelected.has(song.title),
-  beforeOpen: () => { if (!$('#karaokeLyricsModal')?.hidden || !$('#npMini')?.hidden) closeKaraokeLyrics(); }
+  beforeOpen: () => { if (state.karaokeActive) closeKaraokeLyrics(); }
 });
 
-function karaokeQueueForSong(songId) {
-  const inAdmin = $('#adminScreen')?.hidden === false;
-  let songs;
-  if (inAdmin) songs = UNIQUE_KARAOKE_SONGS;
-  else if (state.karaokeShowSelected) songs = UNIQUE_KARAOKE_SONGS.filter((song) => state.karaokeSelected.has(song.title));
-  else songs = karaokeSongsForView();
-  if (!songs.some((song) => song.songId === songId)) songs = UNIQUE_KARAOKE_SONGS;
-  return songs.map((song) => song.songId);
+// ---- App nghe nhạc ----------------------------------------------------------------------------------------------
+let musicApp = null;
+const sleepTimer = createSleepTimer({ pause: () => $('#karaokeAudioElement')?.pause(), toast: (message) => showToast(message) });
+let downloadingSongs = false;
+
+async function downloadSongs(songIds, { confirmFirst = false, label = '' } = {}) {
+  const wanted = songIds.filter((id) => !state.offlineAudioSongIds.has(id));
+  if (!wanted.length) { showToast('Những bài này đã được tải sẵn rồi.'); return; }
+  if (downloadingSongs) { showToast('Đang tải dở, chờ xong rồi tải tiếp nhé.'); return; }
+  if (confirmFirst && !window.confirm(`Tải ${wanted.length} bài trong “${label}” về máy (khoảng ${Math.ceil(wanted.length * 5)} MB) để nghe offline?`)) return;
+  downloadingSongs = true;
+  let done = 0;
+  let failed = 0;
+  showToast(wanted.length > 1 ? `Đang tải ${wanted.length} bài…` : 'Đang tải xuống…');
+  for (const songId of wanted) {
+    try {
+      await putOfflineAudio(await downloadKaraokeAudio(songId));
+      state.offlineAudioSongIds.add(songId);
+      if (state.karaokeAudio.songId === songId) state.karaokeAudio.offlineSaved = true;
+      done += 1;
+    } catch (error) {
+      console.warn('Không tải được', songId, error);
+      failed += 1;
+      // Mất mạng hoặc hết phiên thì các bài sau cũng hỏng: dừng sớm.
+      if (failed >= 3 && !done) break;
+    }
+    renderKaraoke();
+    if (wanted.length > 5 && done && done % 5 === 0) showToast(`Đã tải ${done}/${wanted.length} bài…`);
+  }
+  downloadingSongs = false;
+  renderKaraokeAudioControls();
+  showToast(failed ? `Đã tải ${done} bài, ${wanted.length - done} bài chưa tải được.` : `Đã tải ${done} bài để nghe offline.`);
+}
+
+async function removeDownload(songId) {
+  try {
+    await deleteOfflineAudio(songId);
+    state.offlineAudioSongIds.delete(songId);
+    if (state.karaokeAudio.songId === songId) state.karaokeAudio.offlineSaved = false;
+    renderKaraoke();
+    renderKaraokeAudioControls();
+    showToast('Đã xóa bản đã tải khỏi máy.');
+  } catch (error) {
+    showToast(error.message || 'Chưa xóa được bản đã tải.');
+  }
+}
+
+function setupMusicApp() {
+  const newestIds = [...NEW_KARAOKE_SONGS].reverse()
+    .map((item) => UNIQUE_KARAOKE_SONGS.find((song) => song.title === item.title)?.songId).filter(Boolean);
+  applyTheme();
+  musicApp = createMusicApp({
+    songs: UNIQUE_KARAOKE_SONGS,
+    categories: KARAOKE_CATEGORIES,
+    newestIds,
+    isLiked: (songId) => state.karaokeSelected.has(UNIQUE_KARAOKE_SONGS.find((song) => song.songId === songId)?.title),
+    toggleLike: toggleKaraokeLike,
+    clearLikes: () => {
+      if (!window.confirm('Bỏ thích toàn bộ bài hát?')) return;
+      state.karaokeSelected.clear();
+      saveKaraokeSelection();
+      renderKaraoke();
+      refreshPlayerQueueUi();
+    },
+    offlineIds: () => state.offlineAudioSongIds,
+    download: downloadSongs,
+    removeDownload,
+    mode: loadPlayMode,
+    current: () => {
+      const audio = $('#karaokeAudioElement');
+      return state.karaokeActive
+        ? { songId: state.karaokeLyricsModal.songId, playing: Boolean(audio && !audio.paused && !audio.ended), contextKey: state.karaokeContext?.key || '' }
+        : { songId: '', playing: false, contextKey: '' };
+    },
+    play: playFromContext,
+    toggle: toggleKaraokePlayback,
+    expand: expandKaraokePlayer,
+    toggleShuffle: toggleKaraokeShuffle,
+    addToQueue: addToKaraokeQueue,
+    queueSnapshot: () => {
+      const upcoming = state.karaokeActive ? upcomingFrom(state.karaokePlaybackQueue, state.karaokeCursor, loadPlayMode().repeat) : [];
+      return {
+        current: state.karaokeActive ? state.karaokeLyricsModal.songId : '',
+        userQueue: state.karaokeUserQueue,
+        upcoming,
+        label: autoplayIds.has(upcoming[0]) ? 'Gợi ý tự động' : state.karaokeContext?.label || ''
+      };
+    },
+    playQueued: (index) => {
+      const songId = state.karaokeUserQueue[index];
+      if (!songId) return;
+      unlockKaraokeAudio();
+      playAdvanced({ songId, cursor: state.karaokeCursor, userQueue: state.karaokeUserQueue.slice(index + 1) });
+    },
+    playUpcoming: (songId) => {
+      unlockKaraokeAudio();
+      playAdvanced({ songId, cursor: songId, userQueue: state.karaokeUserQueue });
+    },
+    removeFromQueue: (index) => {
+      state.karaokeUserQueue = state.karaokeUserQueue.filter((_, position) => position !== index);
+      refreshPlayerQueueUi();
+    },
+    clearQueue: () => { state.karaokeUserQueue = []; refreshPlayerQueueUi(); },
+    openKaraoke: (songId) => karaokeRoom.open(songId),
+    toggleTheme,
+    onLayout: followMusicApp,
+    // Chuyển trang thì đóng trang lời đang che vùng giữa; trên điện thoại trình phát vốn đã đóng.
+    onNavigate: () => { if (state.karaokeLyricsModal.fullscreen) showKaraokeLyricsView(false); }
+  });
+  paintIcons();
+  document.querySelectorAll('[data-music-open]').forEach((button) => button.addEventListener('click', () => musicApp.open()));
+}
+
+function openSleepMenu() {
+  const options = [[5, '5 phút'], [15, '15 phút'], [30, '30 phút'], [45, '45 phút'], [60, '1 giờ'], ['end', 'Hết bài này']];
+  musicApp.openSheet({
+    anchor: $('#karaokeMoreButton'),
+    items: [
+      ...options.map(([value, label]) => ({ icon: sleepTimer.mode === value ? 'checkCircle' : 'timer', label, active: sleepTimer.mode === value, run: () => sleepTimer.set(value) })),
+      ...(sleepTimer.mode ? [{ icon: 'close', label: 'Tắt hẹn giờ', run: () => sleepTimer.set(0) }] : [])
+    ]
+  });
+}
+
+function bindPlayerExtras(audio) {
+  bindBar({ audio, toast: showToast, onSeek: () => { updateKaraokeSyncedLyrics(); renderKaraokeAudioControls(); } });
+  $('#barPanel')?.addEventListener('click', () => {
+    if ($('#karaokeLyricsModal').hidden || state.karaokeLyricsModal.fullscreen) {
+      state.karaokeLyricsModal.fullscreen = false;
+      expandKaraokePlayer();
+    } else minimizeKaraokePlayer();
+  });
+  $('#barLyrics')?.addEventListener('click', () => {
+    const showing = !$('#karaokeLyricsModal').hidden && state.karaokeLyricsModal.fullscreen;
+    if (!showing) {
+      const panelWasOpen = !$('#karaokeLyricsModal').hidden;
+      showKaraokeLyricsView(true);
+      preferPanel(panelWasOpen);
+    } else if (panelPreferred()) showKaraokeLyricsView(false);
+    else minimizeKaraokePlayer();
+  });
+  $('#barExpand')?.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen?.().catch(() => showToast('Trình duyệt này không cho phóng toàn màn hình.'));
+  });
+  $('#karaokeMorePanel')?.addEventListener('click', (event) => {
+    if (event.target.id === 'karaokeMorePanel') { setKaraokeMorePanel(false); return; }
+    const action = event.target.closest('[data-np]')?.dataset.np;
+    const song = currentKaraokeLyricsSong();
+    if (!action || !song) return;
+    setKaraokeMorePanel(false);
+    if (action === 'like') toggleKaraokeLike(song.songId);
+    else if (action === 'queue') addToKaraokeQueue(song.songId);
+    else if (action === 'artist') showArtist(state.karaokeLyricsModal.metadata?.artist || artistOf(song));
+    else if (action === 'sleep') openSleepMenu();
+  });
+  onLayoutChange(() => { musicApp?.closeMenu(); syncPlayerChrome(); musicApp?.refresh(); });
 }
 
 /**
@@ -1356,20 +1791,18 @@ async function refreshLyricsFromAppFile(song, requestId) {
   } catch { /* Giữ lời đang hiển thị. */ }
 }
 
-async function openKaraokeLyrics(songId, { continueQueue = false, play = false } = {}) {
+async function openKaraokeLyrics(songId, { play = false, expand, auto = false } = {}) {
   const modal = $('#karaokeLyricsModal');
   const song = UNIQUE_KARAOKE_SONGS.find((item) => item.songId === songId);
   if (!modal || !song) return;
-  window.clearTimeout(karaokeNextTrackTimer);
-  karaokeNextTrackTimer = 0;
-  if (!continueQueue) {
-    const ids = karaokeQueueForSong(songId);
-    state.karaokePlaybackQueue = loadPlayMode().shuffle ? shuffleQueue(ids, songId) : ids;
-  }
-  // Tự chuyển bài khi đang thu nhỏ thì vẫn để thu nhỏ, không bật trình phát lên giữa chừng.
-  const keepMinimized = continueQueue && $('#npMini')?.hidden === false;
+  // Đang mở trình phát thì giữ mở, đang thu nhỏ thì giữ thu nhỏ. Bài đầu tiên: máy tính mở bảng bên phải,
+  // điện thoại chỉ hiện thanh nhỏ (chạm vào mới mở cả màn hình), giống Spotify.
+  const wasOpen = !modal.hidden;
+  const show = expand ?? (state.karaokeActive ? wasOpen : isDesktop() && panelPreferred());
+  state.karaokeActive = true;
   setKaraokeMorePanel(false);
   updateKaraokeMediaSession(song);
+  musicApp?.noteRecent(songId);
   const lyricsBody = $('#karaokeLyricsBody');
   if (lyricsBody) lyricsBody.scrollTop = 0;
   const session = state.karaokeLyricsModal;
@@ -1380,8 +1813,7 @@ async function openKaraokeLyrics(songId, { continueQueue = false, play = false }
   const stored = karaokeLyricsForSong(song);
   const savedUi = lyricsUiForSong(song.songId);
   const requestId = `${song.songId}:${Date.now()}`;
-  prepareKaraokeAudio(song.songId);
-  state.karaokeAudio.playWhenReady = play; // bài trước/sau và tự chuyển bài thì phát luôn
+  prepareKaraokeAudio(song.songId, { play, auto }); // bài trước/sau và tự chuyển bài thì phát luôn
   ensureKaraokeSyncPayload(song.songId);
   session.songId = song.songId;
   session.text = stored?.text || '';
@@ -1401,16 +1833,14 @@ async function openKaraokeLyrics(songId, { continueQueue = false, play = false }
   session.importantLines = savedUi.importantLines;
   session.requestId = requestId;
   setNowLine('');
-  modal.hidden = keepMinimized;
+  modal.hidden = !show;
+  keepQueueGoing(); // đang ở bài cuối thì nối thêm ngay, để nút Tiếp và danh sách chờ có bài
   $('#karaokeAudioPanel').hidden = false;
   $('#karaokeLyricsBody').hidden = false;
-  if (keepMinimized) renderMiniPlayer(song);
-  else {
-    hideMiniPlayer();
-    document.body.classList.add('karaoke-modal-open');
-    $('#npScroll').scrollTop = 0;
-    $('#closeKaraokeLyrics')?.focus({ preventScroll: true });
-  }
+  renderMiniPlayer(song);
+  if (show) $('#npScroll').scrollTop = 0;
+  if (show && !wasOpen && !isDesktop()) $('#closeKaraokeLyrics')?.focus({ preventScroll: true });
+  renderPlayerModes(song);
   renderKaraokeLyricsModal();
   refreshSongCards(song);
   loadSongMeta().then(async (meta) => {
@@ -1418,7 +1848,7 @@ async function openKaraokeLyrics(songId, { continueQueue = false, play = false }
     const redraw = () => {
       renderKaraokeLyricsModal();
       refreshSongCards(song);
-      if (keepMinimized) renderMiniPlayer(song);
+      renderMiniPlayer(song);
     };
     redraw();
     if (meta.songs[song.songId] && artistInfo(artistOf(song))) return;
@@ -1526,136 +1956,11 @@ function karaokeCategoryLabel(categoryId) {
   return KARAOKE_CATEGORIES.find((category) => category.id === categoryId)?.label || 'Karaoke';
 }
 
-function karaokeSongFilterLabel(song) {
-  if (state.karaokeCategory !== 'all') {
-    const selectedFilter = KARAOKE_CATEGORIES.find((category) => category.id === state.karaokeCategory);
-    if (selectedFilter?.id === song.show) return selectedFilter.label;
-  }
-  return karaokeCategoryLabel(song.category);
-}
-
-function renderKaraokeCategories() {
-  const container = $('#karaokeCategories');
-  if (!container) return;
-  container.innerHTML = KARAOKE_CATEGORIES.map((category) => `
-    <button class="karaoke-category-tab${state.karaokeCategory === category.id ? ' active' : ''}" type="button" role="tab" aria-selected="${state.karaokeCategory === category.id}" data-karaoke-category="${category.id}">
-      <span>${category.emoji}</span>${category.label}
-    </button>
-  `).join('');
-  container.querySelectorAll('[data-karaoke-category]').forEach((button) => button.addEventListener('click', () => {
-    state.karaokeCategory = button.dataset.karaokeCategory;
-    renderKaraoke();
-  }));
-}
-
-function karaokeSongsForView() {
-  const query = state.karaokeQuery.trim().toLocaleLowerCase();
-  return UNIQUE_KARAOKE_SONGS.filter((song) => {
-    const matchesCategory = state.karaokeCategory === 'all'
-      || song.category === state.karaokeCategory
-      || song.show === state.karaokeCategory;
-    const matchesQuery = !query || song.title.toLocaleLowerCase().includes(query);
-    const matchesSelected = !state.karaokeShowSelected || state.karaokeSelected.has(song.title);
-    const matchesOffline = !state.karaokeOfflineOnly || state.offlineAudioSongIds.has(song.songId);
-    return matchesCategory && matchesQuery && matchesSelected && matchesOffline;
-  });
-}
-
-function renderKaraokeSelectedPanel() {
-  const panel = $('#karaokeSelectedPanel');
-  const list = $('#karaokeSelectedList');
-  const hint = $('#karaokeSelectedHint');
-  if (!panel || !list || !hint) return;
-  const selectedSongs = UNIQUE_KARAOKE_SONGS.filter((song) => state.karaokeSelected.has(song.title));
-  panel.hidden = !selectedSongs.length;
-  hint.textContent = selectedSongs.length ? `${selectedSongs.length} bài · bấm × để bỏ` : 'Chưa chọn bài nào';
-  list.innerHTML = selectedSongs.map((song) => `
-    <button class="karaoke-selected-chip" type="button" data-remove-karaoke="${escapeHtml(song.title)}" title="Bỏ ${escapeHtml(song.title)}">
-      <span>${escapeHtml(song.title)}</span><b aria-hidden="true">×</b>
-    </button>
-  `).join('');
-  list.querySelectorAll('[data-remove-karaoke]').forEach((button) => button.addEventListener('click', () => {
-    state.karaokeSelected.delete(button.dataset.removeKaraoke);
-    saveKaraokeSelection();
-    renderKaraoke();
-  }));
-}
-
+/** Danh sách nhạc nằm trong app nghe nhạc; ở trang lịch chỉ còn ô mở app. */
 function renderKaraoke() {
-  const list = $('#karaokeList');
-  if (!list) return;
-  renderKaraokeCategories();
-  const songs = karaokeSongsForView();
-  const categoryLabel = state.karaokeShowSelected ? 'Đã chọn' : karaokeCategoryLabel(state.karaokeCategory);
-  list.innerHTML = songs.map((song, index) => {
-    const selected = state.karaokeSelected.has(song.title);
-    return `
-      <article class="karaoke-song-card${selected ? ' is-selected' : ''}" role="button" tabindex="0" data-karaoke-song-id="${escapeHtml(song.songId)}" aria-label="Xem lời bài ${escapeHtml(song.title)}" style="--karaoke-index:${index}">
-        <button class="karaoke-song-check-button" type="button" data-select-karaoke="${escapeHtml(song.title)}" aria-label="${selected ? 'Bỏ chọn' : 'Chọn'} ${escapeHtml(song.title)}" aria-pressed="${selected}">
-          <span class="karaoke-song-check" aria-hidden="true">${selected ? '✓' : ''}</span>
-        </button>
-        <span class="karaoke-artwork" aria-hidden="true">${thumbOf(song.songId) ? `<img src="${escapeHtml(thumbOf(song.songId))}" alt="" loading="lazy" />` : '♫'}</span>
-        <span class="karaoke-song-copy"><strong>${escapeHtml(song.title)}</strong><small>${escapeHtml([artistOf(song), state.karaokeShowSelected ? karaokeSongFilterLabel(song) : categoryLabel].filter(Boolean).join(' · '))}</small></span>
-        ${state.offlineAudioSongIds.has(song.songId) ? '<span class="karaoke-offline-badge" title="Đã lưu nhạc trên thiết bị">✓ Offline</span>' : ''}
-        <span class="karaoke-song-action">Xem lời ↗</span>
-      </article>
-    `;
-  }).join('');
-  $('#karaokeEmpty').hidden = Boolean(songs.length);
-  $('#karaokeCount').textContent = `${state.karaokeSelected.size} bài đã chọn`;
-  const tileNote = $('#musicTileNote');
-  if (tileNote) tileNote.textContent = `${UNIQUE_KARAOKE_SONGS.length} bài hát · ${state.karaokeSelected.size} bài em thả tim`;
-  $('#showKaraokeSelected').classList.toggle('is-active', state.karaokeShowSelected);
-  $('#showKaraokeSelected').setAttribute('aria-pressed', String(state.karaokeShowSelected));
-  $('#showKaraokeSelected').textContent = state.karaokeShowSelected ? '☷ Xem tất cả' : '♡ Đã chọn';
-  const offlineToggle = $('#showKaraokeOffline');
-  if (offlineToggle) {
-    offlineToggle.classList.toggle('is-active', state.karaokeOfflineOnly);
-    offlineToggle.setAttribute('aria-pressed', String(state.karaokeOfflineOnly));
-    offlineToggle.textContent = `⬇ Đã lưu offline (${state.offlineAudioSongIds.size})`;
-  }
-  renderKaraokeSelectedPanel();
-  list.querySelectorAll('[data-karaoke-song-id]').forEach((card) => {
-    const openLyrics = () => openKaraokeLyrics(card.dataset.karaokeSongId);
-    card.addEventListener('click', openLyrics);
-    card.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      openLyrics();
-    });
-  });
-  list.querySelectorAll('[data-select-karaoke]').forEach((button) => button.addEventListener('click', (event) => {
-    event.stopPropagation();
-    const title = button.dataset.selectKaraoke;
-    if (state.karaokeSelected.has(title)) state.karaokeSelected.delete(title);
-    else state.karaokeSelected.add(title);
-    saveKaraokeSelection();
-    renderKaraoke();
-  }));
-}
-
-function renderAdminKaraokeList() {
-  const list = $('#adminKaraokeList');
-  const empty = $('#adminKaraokeEmpty');
-  if (!list || !empty) return;
-  const query = ($('#adminKaraokeSearch')?.value || '').trim().toLocaleLowerCase();
-  const songs = UNIQUE_KARAOKE_SONGS.filter((song) => !query || song.title.toLocaleLowerCase().includes(query));
-  list.innerHTML = songs.map((song, index) => `
-    <article class="karaoke-song-card" role="button" tabindex="0" data-admin-karaoke-song-id="${escapeHtml(song.songId)}" aria-label="Xem lời bài ${escapeHtml(song.title)}" style="--karaoke-index:${index}">
-      <span class="karaoke-song-copy"><strong>${escapeHtml(song.title)}</strong><small>${escapeHtml(karaokeCategoryLabel(song.category))}</small></span>
-      <span class="karaoke-song-action">Xem lời ↗</span>
-    </article>
-  `).join('');
-  empty.hidden = songs.length > 0;
-  list.querySelectorAll('[data-admin-karaoke-song-id]').forEach((card) => {
-    const openLyrics = () => openKaraokeLyrics(card.dataset.adminKaraokeSongId);
-    card.addEventListener('click', openLyrics);
-    card.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      openLyrics();
-    });
-  });
+  const note = $('#musicTileNote');
+  if (note) note.textContent = `${UNIQUE_KARAOKE_SONGS.length} bài hát · ${state.karaokeSelected.size} bài em đã thích`;
+  musicApp?.refresh();
 }
 
 function toggleAllKaraokeLyricsLines(shouldHide) {
@@ -1707,10 +2012,7 @@ function saveEditedKaraokeLyrics() {
 }
 
 function bindKaraoke() {
-  const search = $('#karaokeSearch');
-  const selectedToggle = $('#showKaraokeSelected');
-  const clearButton = $('#clearKaraokeSelected');
-  if (!search || !selectedToggle || !clearButton) return;
+  setupMusicApp();
   const audio = $('#karaokeAudioElement');
   if (audio) {
     setKaraokeAudioVolume($('#karaokeAudioVolume')?.value ?? 0.8);
@@ -1725,6 +2027,9 @@ function bindKaraoke() {
         audio.load();
         current.status = 'error';
         current.message = 'Thời lượng audio không khớp manifest; đã chặn phát nhầm bài.';
+        renderKaraokeAudioControls();
+        skipFailedTrack();
+        return;
       } else {
         current.status = 'ready';
         current.message = 'Sẵn sàng phát · nhấn nút để bắt đầu';
@@ -1760,6 +2065,10 @@ function bindKaraoke() {
       if (!current.songId || current.songId !== state.karaokeLyricsModal.songId) return;
       current.status = 'ready';
       current.message = 'Đang phát';
+      current.autoAdvance = false; // đã phát được thì lỗi giữa chừng không tự nhảy bài
+      current.playWhenReady = false;
+      failedTracksInRow = 0;
+      prefetchNextTrack();
       renderKaraokeAudioControls();
       updateKaraokeSyncedLyrics();
       startKaraokeLyricsFrameLoop();
@@ -1783,29 +2092,26 @@ function bindKaraoke() {
     audio.addEventListener('timeupdate', () => {
       renderKaraokeAudioControls();
       updateKaraokeSyncedLyrics();
+      if (!audio.paused) prefetchNextTrack(); // hàng chờ vừa đổi thì xin lại nguồn bài kế
     });
     audio.addEventListener('ended', () => {
+      // Đoạn im lặng mở khóa âm thanh trên iPhone không phải bài hát.
+      if (!state.karaokeAudio.songId || audio.currentSrc.startsWith('data:')) return;
       stopKaraokeLyricsFrameLoop();
       updateKaraokeSyncedLyrics();
-      const endedSongId = state.karaokeLyricsModal.songId;
       state.karaokeAudio.status = 'ready';
       state.karaokeAudio.message = 'Đã phát xong';
       renderKaraokeAudioControls();
-      const { repeat } = loadPlayMode();
-      if (repeat === 'one') {
+      if (sleepTimer.consumeEnd()) { showToast('Hết bài rồi, nhạc tạm dừng theo hẹn giờ 🌙'); return; }
+      if (loadPlayMode().repeat === 'one') {
         audio.currentTime = 0;
         audio.play().catch(() => {});
         return;
       }
-      const nextSongId = neighbourInQueue(state.karaokePlaybackQueue, endedSongId, 1, repeat);
-      if (!nextSongId) return;
-      state.karaokeAudio.message = 'Bài tiếp theo sẽ tự phát…';
-      renderKaraokeAudioControls();
-      karaokeNextTrackTimer = window.setTimeout(() => {
-        karaokeNextTrackTimer = 0;
-        if (state.karaokeLyricsModal.songId !== endedSongId) return;
-        openKaraokeLyrics(nextSongId, { continueQueue: true, play: true });
-      }, 350);
+      // Chuyển bài ngay trong sự kiện này, không hẹn giờ: iPhone đang khóa màn hình sẽ không chạy hẹn giờ.
+      keepQueueGoing();
+      const result = upNext();
+      if (result.songId) playAdvanced(result);
     });
     audio.addEventListener('error', () => {
       stopKaraokeLyricsFrameLoop();
@@ -1819,6 +2125,7 @@ function bindKaraoke() {
       renderKaraokeAudioControls();
       updateKaraokeSyncedLyrics();
       renderKaraokeLyricsModal();
+      skipFailedTrack();
     });
     audio.addEventListener('emptied', () => {
       stopKaraokeLyricsFrameLoop();
@@ -1851,46 +2158,26 @@ function bindKaraoke() {
     setKaraokeAudioVolume(event.target.value);
   });
   $('#closeKaraokeLyrics')?.addEventListener('click', minimizeKaraokePlayer);
-  $('#npMiniOpen')?.addEventListener('click', expandKaraokePlayer);
+  $('#npMiniOpen')?.addEventListener('click', () => {
+    // Máy tính: bấm lại ảnh bìa trên thanh dưới thì đóng bảng.
+    if (isDesktop() && !$('#karaokeLyricsModal').hidden) minimizeKaraokePlayer();
+    else expandKaraokePlayer();
+  });
   $('#npMiniClose')?.addEventListener('click', closeKaraokeLyrics);
-  ['#npMiniPlay', '#npLyricsPlay'].forEach((selector) => $(selector)?.addEventListener('click', () => $('#karaokeAudioPlay').click()));
-  $('#npFavorite')?.addEventListener('click', () => {
-    const song = currentKaraokeLyricsSong();
-    if (!song) return;
-    const liked = !state.karaokeSelected.has(song.title);
-    if (liked) state.karaokeSelected.add(song.title);
-    else state.karaokeSelected.delete(song.title);
-    saveKaraokeSelection();
-    renderKaraoke();
-    renderPlayerModes(song);
-    showToast(liked ? 'Đã thả tim, bài này vào danh sách của em 💗' : 'Đã bỏ tim bài này.');
-  });
-  $('#npShuffle')?.addEventListener('click', () => {
-    const song = currentKaraokeLyricsSong();
-    if (!song) return;
-    const mode = loadPlayMode();
-    mode.shuffle = !mode.shuffle;
-    savePlayMode(mode);
-    const ids = karaokeQueueForSong(song.songId);
-    state.karaokePlaybackQueue = mode.shuffle ? shuffleQueue(ids, song.songId) : ids;
-    renderPlayerModes(song);
-    showToast(mode.shuffle ? 'Đang trộn bài 🔀' : 'Phát theo thứ tự.');
-  });
+  ['#npMiniPlay', '#npLyricsPlay'].forEach((selector) => $(selector)?.addEventListener('click', toggleKaraokePlayback));
+  $('#npFavorite')?.addEventListener('click', () => toggleKaraokeLike(state.karaokeLyricsModal.songId));
+  $('#npShuffle')?.addEventListener('click', toggleKaraokeShuffle);
   $('#npRepeat')?.addEventListener('click', () => {
-    const song = currentKaraokeLyricsSong();
-    if (!song) return;
     const mode = loadPlayMode();
     mode.repeat = nextRepeat(mode.repeat);
     savePlayMode(mode);
-    renderPlayerModes(song);
-    showToast({ off: 'Đã tắt lặp lại.', all: 'Lặp cả danh sách 🔁', one: 'Lặp mãi bài này 🔂' }[mode.repeat]);
+    refreshPlayerQueueUi();
+    showToast({ off: 'Đã tắt lặp lại.', all: 'Lặp cả danh sách.', one: 'Lặp mãi bài này.' }[mode.repeat]);
   });
-  $('#npQueueButton')?.addEventListener('click', () => openQueueSheet({
-    queue: state.karaokePlaybackQueue,
-    current: state.karaokeLyricsModal.songId,
-    songs: UNIQUE_KARAOKE_SONGS,
-    onPick: (songId) => openKaraokeLyrics(songId, { continueQueue: true, play: true })
-  }));
+  $('#npQueueButton')?.addEventListener('click', () => {
+    if (musicApp.isQueueOpen()) musicApp.closeQueue();
+    else musicApp.openQueue();
+  });
   $('#npShare')?.addEventListener('click', () => {
     const song = currentKaraokeLyricsSong();
     if (!song) return;
@@ -1899,12 +2186,13 @@ function bindKaraoke() {
     openLyricCard({
       title: song.title,
       artist: artistOf(song),
-      cover: coverOf(song.songId) || state.karaokeLyricsModal.metadata?.coverUrl || '',
+      cover: sizedImage(coverOf(song.songId) || state.karaokeLyricsModal.metadata?.coverUrl || '', 1000),
       lines: karaokeStaticLyricsLines(state.karaokeLyricsModal),
       current: active >= 0 ? sync?.lines?.[active]?.index || 0 : 0,
       toast: showToast
     });
   });
+  bindPlayerExtras(audio);
   // Chọn sửa lời hay học thuộc xong thì cất bảng ⋯ đi cho khỏi che.
   ['#editKaraokeLyrics', '#toggleLyricsStudy'].forEach((selector) => $(selector)?.addEventListener('click', () => {
     setKaraokeMorePanel(false);
@@ -1976,8 +2264,20 @@ function bindKaraoke() {
     }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || $('#karaokeLyricsModal')?.hidden || karaokeRoom.isOpen()) return;
-    minimizeKaraokePlayer();
+    if (karaokeRoom.isOpen()) return;
+    const typing = event.target.closest?.('input, textarea, select, button, a, [role="button"]');
+    if (event.key === ' ' && !typing && state.karaokeActive && musicApp.isOpen()) {
+      event.preventDefault();
+      toggleKaraokePlayback();
+      return;
+    }
+    if (event.key !== 'Escape') return;
+    if (musicApp.isMenuOpen()) musicApp.closeMenu();
+    else if (musicApp.isQueueOpen()) musicApp.closeQueue();
+    else if (!$('#karaokeMorePanel').hidden) setKaraokeMorePanel(false);
+    else if (!$('#karaokeLyricsModal').hidden && state.karaokeLyricsModal.fullscreen) showKaraokeLyricsView(false);
+    else if (!$('#karaokeLyricsModal').hidden) minimizeKaraokePlayer();
+    else if (musicApp.isOpen()) musicApp.close();
   });
   $('#editKaraokeLyrics')?.addEventListener('click', () => {
     state.karaokeLyricsModal.editing = true;
@@ -2017,50 +2317,11 @@ function bindKaraoke() {
     renderKaraokeLyricsModal();
   });
   $('#toggleLyricsFullscreen')?.addEventListener('click', () => {
-    state.karaokeLyricsModal.fullscreen = !state.karaokeLyricsModal.fullscreen;
-    renderKaraokeLyricsModal();
+    showKaraokeLyricsView(!state.karaokeLyricsModal.fullscreen);
   });
   $('#syncKaraokeLyrics')?.addEventListener('click', syncKaraokeLibrary);
-  search.addEventListener('input', () => {
-    state.karaokeQuery = search.value;
-    renderKaraoke();
-  });
-  $('#adminKaraokeSearch')?.addEventListener('input', renderAdminKaraokeList);
-  renderAdminKaraokeList();
-  selectedToggle.addEventListener('click', () => {
-    state.karaokeShowSelected = !state.karaokeShowSelected;
-    if (state.karaokeShowSelected) {
-      state.karaokeCategory = 'all';
-      state.karaokeQuery = '';
-      search.value = '';
-    }
-    renderKaraoke();
-  });
-  $('#showKaraokeOffline')?.addEventListener('click', () => {
-    state.karaokeOfflineOnly = !state.karaokeOfflineOnly;
-    if (state.karaokeOfflineOnly) {
-      state.karaokeCategory = 'all';
-      state.karaokeShowSelected = false;
-      state.karaokeQuery = '';
-      search.value = '';
-    }
-    renderKaraoke();
-  });
-  clearButton.addEventListener('click', () => {
-    if (!state.karaokeSelected.size) return;
-    state.karaokeSelected.clear();
-    saveKaraokeSelection();
-    state.karaokeShowSelected = false;
-    renderKaraoke();
-    showToast('Đã bỏ toàn bộ bài karaoke đã chọn.');
-  });
   renderKaraoke();
   loadSongMeta().then(renderKaraoke);
-  document.querySelectorAll('.music-tile').forEach((tile) => tile.addEventListener('click', () => {
-    const folded = tile.closest('.music-fold').classList.toggle('is-folded');
-    tile.setAttribute('aria-expanded', String(!folded));
-    if (folded) tile.scrollIntoView({ block: 'nearest' });
-  }));
   loadKaraokeSyncStatus();
 }
 
@@ -2227,6 +2488,7 @@ function renderChatMessages(messages, selector, viewerRole) {
 
 function handleAdminSessionExpired() {
   closeKaraokeLyrics();
+  musicApp?.close();
   closeLiveFeatures();
   localStorage.removeItem(ADMIN_TOKEN_KEY);
   state.authenticatedRole = null;
@@ -3759,6 +4021,7 @@ function handleIncomingNotificationTarget() {
   }
   const section = params.get('section');
   if (!section) return false;
+  musicApp?.close(); // thông báo trỏ tới một mục trên trang lịch: đừng để trình nghe nhạc che mất
   if (section === 'location') {
     const role = state.authenticatedRole;
     if (!role) return false;
@@ -3862,6 +4125,7 @@ async function restoreAuthenticatedSession() {
 function showAdminScreen() {
   if (state.authenticatedRole !== 'admin') return;
   closeKaraokeLyrics();
+  musicApp?.close();
   $('#loginScreen').hidden = true;
   $('#appShell').classList.remove('is-unlocked');
   $('#appShell').hidden = true;
@@ -3878,6 +4142,7 @@ function showAdminScreen() {
 
 function leaveAdminScreen() {
   closeKaraokeLyrics();
+  musicApp?.close();
   closeLiveFeatures();
   startCoupleWidgets(null);
   attendance.stop();
@@ -4402,6 +4667,7 @@ function setAuthenticated(authenticated) {
     startCoupleWidgets('vy');
   } else {
     closeKaraokeLyrics();
+    musicApp?.close();
     stopChatPolling();
     attendance.stop();
     startCoupleWidgets(null);
@@ -4440,6 +4706,7 @@ async function handleLogin(event) {
 
 function handleLogout() {
   closeKaraokeLyrics();
+  musicApp?.close();
   closeLiveFeatures();
   localStorage.removeItem(VY_TOKEN_KEY);
   localStorage.removeItem(VY_SCHEDULE_CACHE_KEY);

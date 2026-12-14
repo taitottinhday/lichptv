@@ -13,7 +13,7 @@ import {
   slotDeadlineMs,
   slotStartMs
 } from '../attendance-core.js';
-import { ALARM_TONES, buildFallbackCalendar, readSavedTone } from '../attendance-ui.js';
+import { ALARM_TONES, buildFallbackCalendar } from '../attendance-ui.js';
 
 const DAY = '2026-12-14'; // Thứ Hai
 const at = (hh, mm, ss = 0, day = DAY) => slotStartMs(day, 'checkin') - (7 * 3600 + 30 * 60) * 1000 + ((hh * 60 + mm) * 60 + ss) * 1000;
@@ -176,9 +176,6 @@ test('giai điệu chuông hợp lệ: nốt nằm trong chu kỳ, tần số h�
       assert.ok(['sine', 'square', 'triangle'].includes(note.type));
     }
   }
-  assert.equal(readSavedTone({ getItem: () => 'chime' }), 'chime');
-  assert.equal(readSavedTone({ getItem: () => 'không-có' }), 'classic');
-  assert.equal(readSavedTone({ getItem: () => { throw new Error('bị chặn'); } }), 'classic');
 });
 
 test('file .ics dự phòng: 2 sự kiện lặp Thứ Hai–Thứ Bảy, mỗi sự kiện 6 chuông nhắc, đúng giờ', () => {

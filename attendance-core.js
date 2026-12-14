@@ -46,6 +46,24 @@ export const ATTENDANCE_SLOTS = {
   }
 };
 
+/** Giọng đọc nhắc chấm công của từng mốc: file /alarms/<mốc>-<giọng>.mp3 (trong app) và .caf (Bark). */
+export const ALARM_VOICES = {
+  checkin: [{ id: 'adam', label: '🧔 Giọng Adam' }, { id: 'eva', label: '👩 Giọng Eva' }],
+  checkout: [{ id: 'adam', label: '🧔 Giọng Adam' }, { id: 'eva', label: '👩 Giọng Eva' }],
+  evening: [{ id: 'duet', label: '👫 Adam và Eva' }]
+};
+
+/** Ngoài giọng đọc: đoạn nhạc tự cắt từ bài hát ('custom') và các chuông tổng hợp sẵn. */
+export const ALARM_SYNTH_IDS = ['classic', 'chime', 'melody'];
+
+export const isAlarmSound = (slotId, value) => Boolean(ALARM_VOICES[slotId])
+  && (value === 'custom' || ALARM_SYNTH_IDS.includes(value) || ALARM_VOICES[slotId].some((voice) => voice.id === value));
+
+/** Đường dẫn file giọng đọc; '' nếu lựa chọn không phải giọng đọc. */
+export const alarmVoicePath = (slotId, value, extension = 'mp3') => (
+  ALARM_VOICES[slotId]?.some((voice) => voice.id === value) ? `/alarms/${slotId}-${value}.${extension}` : ''
+);
+
 export const ATTENDANCE_RING = {
   repeatMinutes: 2, // Nhắc lại mỗi 2 phút cho đến khi bấm tắt.
   burstSeconds: 30, // Bật "reo dồn dập": lúc đầu cứ 30 giây đẩy một thông báo...
@@ -64,6 +82,10 @@ export const DEFAULT_ATTENDANCE_SETTINGS = {
   checkinTime: ATTENDANCE_SLOTS.checkin.time,
   checkoutTime: ATTENDANCE_SLOTS.checkout.time,
   eveningTime: '', // trống = chưa đặt giờ, chưa nhắc
+  // Chuông của từng mốc (xem ALARM_VOICES).
+  checkinSound: 'adam',
+  checkoutSound: 'adam',
+  eveningSound: 'duet',
   // App Bark trên iPhone: reo đoạn nhạc 30 giây mỗi lần nhắc, kể cả khi gạt im lặng.
   barkKey: '',
   barkVolume: 7,
@@ -108,6 +130,7 @@ export function normalizeAttendanceSettings(input, role = 'vy') {
     if (isValidTime(input?.[`${slotId}Time`])) result[`${slotId}Time`] = input[`${slotId}Time`];
     // Mốc không có giờ mặc định thì xóa giờ được (để trống = thôi nhắc mốc đó).
     else if (input?.[`${slotId}Time`] === '' && !ATTENDANCE_SLOTS[slotId].time) result[`${slotId}Time`] = '';
+    if (isAlarmSound(slotId, input?.[`${slotId}Sound`])) result[`${slotId}Sound`] = input[`${slotId}Sound`];
     const changedAt = input?.[`${slotId}TimeChangedAtMs`];
     if (Number.isFinite(changedAt)) result[`${slotId}TimeChangedAtMs`] = changedAt;
   }

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'lich-cua-vy-v18';
-const OFFLINE_ASSET_EXTENSIONS = new Set(['.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest']);
+const CACHE_NAME = 'lich-cua-vy-v19';
+const OFFLINE_ASSET_EXTENSIONS = new Set(['.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest', '.woff2']);
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -96,7 +96,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   const extension = url.pathname.slice(url.pathname.lastIndexOf('.')).toLowerCase();
-  if (OFFLINE_ASSET_EXTENSIONS.has(extension)) {
+  if (OFFLINE_ASSET_EXTENSIONS.has(extension) || (url.pathname.startsWith('/alarms/') && extension === '.mp3')) {
     event.respondWith(handleStaticAsset(request));
   }
 });
