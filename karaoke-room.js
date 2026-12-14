@@ -6,6 +6,7 @@ import { audioDurationMatches, normalizeLyricText, validateSyncPayload } from '.
 import { OFFSET_STEP_SECONDS, clampOffset, lineTokens, nextInLine, offsetLabel, stageAt, wordFill, wordTimes } from './karaoke-stage.js';
 import { MIN_LINE_SAMPLES, karaokePitchFromBuffer, lineGrade, lineScore, summarizePerformance, voiceThreshold } from './karaoke-judge.js';
 import { showScore } from './karaoke-score.js';
+import { createKaraokeScenery } from './karaoke-scenery.js';
 
 const NEXT_SONG_DELAY_MS = 2500;
 const JUDGE_LIMIT_SECONDS = 480;
@@ -57,6 +58,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
   const countdown = $('krCountdown');
   const lineElements = [$('krLineTop'), $('krLineBottom')];
   const slotState = new WeakMap();
+  const scenery = createKaraokeScenery({ root, stage: $('krStage') });
 
   let readySongs = [];
   let catalogMessage = '';
@@ -344,6 +346,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     waiting = waiting.filter((songId) => songId !== song.songId);
     clearStage();
     showCard('♪ BÀI TIẾP THEO', song.title, song.artist || '');
+    scenery.show(song);
     $('krSongMeta').textContent = [song.title, song.artist].filter(Boolean).join(' · ');
     setStatus('Đang tải beat và lời…');
     renderControls();
@@ -561,6 +564,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     stopAudio();
     current = null;
     clearStage();
+    scenery.show(null);
     showPicker(!songId);
     showCard('🎤 PHÒNG KARAOKE', 'Chọn một bài để hát', 'Chỉ có nhạc nền, không có giọng ca sĩ.');
     $('krSongMeta').textContent = 'Chọn một bài để hát';
@@ -598,6 +602,7 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     keepAwake(false);
     current = null;
     clearStage();
+    scenery.clear();
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
     root.hidden = true;
     document.body.classList.remove('karaoke-room-open');
@@ -622,13 +627,14 @@ export function createKaraokeRoom({ songs, getToken, isFavorite = () => false, b
     if (autoplay) tryPlay();
   });
   audio.addEventListener('playing', () => {
+    scenery.setPlaying(true);
     setStatus(judge ? 'Mic đã bật, hát thôi!' : '');
     keepAwake(true);
     updateMediaSession();
     renderControls();
     startLoop();
   });
-  audio.addEventListener('pause', () => { stopLoop(); keepAwake(false); renderControls(); render(); });
+  audio.addEventListener('pause', () => { scenery.setPlaying(false); stopLoop(); keepAwake(false); renderControls(); render(); });
   audio.addEventListener('waiting', () => { if (current?.ready) setStatus('Đang tải thêm nhạc…'); });
   audio.addEventListener('seeked', render);
   audio.addEventListener('timeupdate', () => { if (!frameId) render(); });

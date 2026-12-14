@@ -1,0 +1,85 @@
+/* Nền phòng karaoke theo từng bài. Lớp cảnh nằm sau lời; lớp phủ tối phía dưới giữ chữ luôn đọc được. */
+
+.karaoke-room { --kr-hue: 280; isolation: isolate; }
+.karaoke-room > .kr-head, .karaoke-room > .kr-main, .karaoke-room > .kr-controls { position: relative; z-index: 1; }
+.karaoke-room .kr-controls { background: rgba(6, 5, 16, .5); }
+
+.kr-scene { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; background: #0c0a1d; }
+.kr-scene-art { position: absolute; inset: -12%; background: center / cover no-repeat; filter: blur(22px) saturate(1.45) brightness(.78); transition: opacity 1s; animation: kr-drift 28s ease-in-out infinite alternate; }
+.kr-scene-art.is-empty { opacity: 0; }
+.kr-scene-tint { position: absolute; inset: 0; background:
+  radial-gradient(ellipse at 12% 6%, hsla(var(--kr-hue), 90%, 62%, .5), transparent 52%),
+  radial-gradient(ellipse at 92% 38%, hsla(calc(var(--kr-hue) + 46), 85%, 60%, .34), transparent 50%),
+  radial-gradient(ellipse at 40% 104%, hsla(calc(var(--kr-hue) - 40), 85%, 52%, .38), transparent 55%); }
+.kr-scene-shade { position: absolute; inset: 0; background: linear-gradient(rgba(8, 6, 22, .34), rgba(8, 6, 22, .14) 30%, rgba(8, 6, 22, .58) 58%, rgba(8, 6, 22, .8)); }
+.kr-scene-fx { position: absolute; inset: 0; }
+.kr-scene-fx i { position: absolute; left: var(--x); font-style: normal; line-height: 1; }
+
+/* Mưa: vệt mảnh rơi xiên */
+[data-scene="rain"] .kr-scene-fx i { top: -90px; width: 1.5px; height: calc(34px + var(--s) * 46px); background: linear-gradient(transparent, rgba(190, 222, 255, .75)); transform: rotate(9deg); animation: kr-rain calc(.85s + var(--d) * .7s) linear calc(var(--n) * -1.6s) infinite; }
+/* Tuyết */
+[data-scene="snow"] .kr-scene-fx i { top: -20px; width: calc(3px + var(--s) * 6px); height: calc(3px + var(--s) * 6px); border-radius: 50%; background: rgba(255, 255, 255, .85); animation: kr-fall calc(8s + var(--d) * 9s) linear calc(var(--n) * -17s) infinite; }
+/* Đêm: sao lấp lánh và một vầng trăng */
+[data-scene="night"] .kr-scene-fx i { top: calc(var(--y) * .62); width: calc(1.5px + var(--s) * 2.5px); height: calc(1.5px + var(--s) * 2.5px); border-radius: 50%; background: #fff; box-shadow: 0 0 8px 1px rgba(255, 244, 200, .8); animation: kr-twinkle calc(1.8s + var(--d) * 3s) ease-in-out calc(var(--n) * -5s) infinite alternate; }
+[data-scene="night"] .kr-scene-fx::before { position: absolute; top: 9%; right: 10%; width: 54px; height: 54px; border-radius: 50%; box-shadow: -14px 8px 0 0 #ffeeb0; content: ''; filter: drop-shadow(0 0 14px rgba(255, 232, 150, .7)); }
+/* Biển: bọt nước nổi lên và sóng dưới đáy */
+[data-scene="sea"] .kr-scene-fx i { bottom: -30px; width: calc(5px + var(--s) * 16px); height: calc(5px + var(--s) * 16px); border: 1px solid rgba(200, 248, 255, .65); border-radius: 50%; animation: kr-rise calc(7s + var(--d) * 8s) linear calc(var(--n) * -15s) infinite; }
+[data-scene="sea"] .kr-scene-fx::before, [data-scene="sea"] .kr-scene-fx::after { position: absolute; bottom: 24%; left: -50%; width: 200%; height: 120px; border-radius: 44%; background: rgba(70, 200, 220, .12); content: ''; animation: kr-wave 9s ease-in-out infinite alternate; }
+[data-scene="sea"] .kr-scene-fx::after { bottom: 20%; background: rgba(90, 140, 240, .12); animation-duration: 13s; animation-direction: alternate-reverse; }
+/* Lá thu, cánh hoa: rơi và lắc nhẹ */
+:is([data-scene="autumn"], [data-scene="petals"]) .kr-scene-fx i { top: -30px; font-size: calc(11px + var(--s) * 13px); opacity: .85; animation: kr-leaf calc(8s + var(--d) * 8s) linear calc(var(--n) * -16s) infinite; }
+/* Tim bay lên */
+[data-scene="hearts"] .kr-scene-fx i { bottom: -30px; font-size: calc(10px + var(--s) * 15px); opacity: .8; animation: kr-rise calc(8s + var(--d) * 8s) linear calc(var(--n) * -16s) infinite; }
+/* Đốm sáng ấm (nắng) và đốm màu (mặc định) */
+:is([data-scene="sun"], [data-scene="bokeh"]) .kr-scene-fx i { top: var(--y); width: calc(16px + var(--s) * 58px); height: calc(16px + var(--s) * 58px); border-radius: 50%; background: radial-gradient(circle, hsla(calc(var(--kr-hue) + var(--d) * 60), 95%, 76%, .55), transparent 70%); animation: kr-float calc(6s + var(--d) * 8s) ease-in-out calc(var(--s) * -9s) infinite alternate; }
+
+/* Đĩa than xoay: nằm trong khoảng trống phía trên lời nên không bao giờ đè chữ */
+.kr-art { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; overflow: hidden; }
+.kr-art[hidden] { display: none; }
+.kr-disc { display: grid; place-items: center; flex: 0 0 auto; width: min(54vw, 250px, calc(var(--room, 210px) - 54px)); aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, #151020 0 2px, #241c36 3px 4px); box-shadow: 0 0 0 6px rgba(255, 255, 255, .08), 0 0 46px 6px hsla(var(--kr-hue), 95%, 65%, .42), 0 18px 40px rgba(0, 0, 0, .5); animation: kr-spin 16s linear infinite; animation-play-state: paused; transition: width .4s; }
+.kr-disc-label { display: grid; place-items: center; width: 70%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(140deg, hsl(var(--kr-hue), 80%, 62%), hsl(calc(var(--kr-hue) + 60), 75%, 52%)) center / cover no-repeat; font-size: 40px; }
+.kr-disc-label.has-art span { display: none; }
+.kr-disc-label::after { width: 13px; height: 13px; border: 3px solid rgba(255, 255, 255, .8); border-radius: 50%; background: #151020; content: ''; grid-area: 1 / 1; }
+.kr-eq { display: flex; flex: 0 0 auto; align-items: flex-end; gap: 4px; height: 18px; }
+.kr-eq i { width: 4px; height: 18px; border-radius: 3px; background: hsl(var(--kr-hue), 95%, 74%); transform: scaleY(.25); transform-origin: bottom; }
+.is-playing .kr-disc { animation-play-state: running; }
+.is-playing .kr-eq i { animation: kr-eq .7s ease-in-out infinite alternate; }
+.is-playing .kr-eq i:nth-child(2) { animation-duration: .5s; }
+.is-playing .kr-eq i:nth-child(3) { animation-duration: .9s; }
+.is-playing .kr-eq i:nth-child(4) { animation-duration: .6s; }
+.is-playing .kr-eq i:nth-child(5) { animation-duration: .8s; }
+.kr-stage:has(.kr-hud:not([hidden])) .kr-art { margin-top: 84px; }
+/* Đĩa đã nhận hết khoảng trống nên thẻ nhạc dạo nằm ngay dưới đĩa */
+.kr-art:not([hidden]) ~ .kr-card { margin-block: 0; }
+/* Dành sẵn một vùng cho lời để đĩa không nhảy to nhỏ theo độ dài câu hát; lúc nhạc dạo thì trả chỗ cho đĩa */
+@media (min-height: 641px) and (orientation: portrait) {
+  .karaoke-room .kr-lines { align-content: end; min-height: min(29vh, 240px); }
+  .karaoke-room .kr-stage:has(#krCard:not([hidden])) .kr-lines { min-height: 0; }
+  .karaoke-room .kr-stage:has(#krCard:not([hidden])) .kr-line:empty { min-height: 0; }
+}
+/* Chỗ còn lại quá ít thì cất đĩa, chỉ để nền */
+.kr-art.is-tight > * { display: none; }
+
+/* Chữ: viền tối dày hơn để đọc rõ trên nền có hình */
+.karaoke-room .kr-word { text-shadow: 0 2px 0 rgba(0, 0, 0, .65), 0 0 6px rgba(0, 0, 0, .85), 0 0 18px rgba(0, 0, 0, .7); }
+.karaoke-room .kr-word::after { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .9)); text-shadow: none; }
+.karaoke-room .kr-card { text-shadow: 0 2px 14px rgba(0, 0, 0, .75); }
+
+/* Màn hình thấp (xoay ngang): bỏ đĩa để dành chỗ cho lời */
+@media (max-height: 640px) { .kr-art { display: none; } }
+
+@keyframes kr-drift { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.16) rotate(3deg); } }
+@keyframes kr-spin { to { transform: rotate(360deg); } }
+@keyframes kr-eq { to { transform: scaleY(1); } }
+@keyframes kr-rain { to { transform: translate(-18vh, 115vh) rotate(9deg); } }
+@keyframes kr-fall { 50% { transform: translate(26px, 55vh); } to { transform: translate(-8px, 110vh); } }
+@keyframes kr-leaf { 25% { transform: translate(30px, 28vh) rotate(90deg); } 50% { transform: translate(-14px, 55vh) rotate(190deg); } 75% { transform: translate(24px, 82vh) rotate(280deg); } to { transform: translate(0, 112vh) rotate(380deg); } }
+@keyframes kr-rise { 10% { opacity: .85; } 50% { transform: translate(20px, -48vh); } to { opacity: 0; transform: translate(-10px, -96vh); } }
+@keyframes kr-twinkle { from { opacity: .15; transform: scale(.7); } to { opacity: 1; transform: scale(1.25); } }
+@keyframes kr-float { to { opacity: .5; transform: translate(22px, -30px) scale(1.2); } }
+@keyframes kr-wave { from { transform: translateX(-6%) rotate(-2deg); } to { transform: translateX(6%) rotate(2deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kr-scene-art, .kr-disc, .kr-eq i, .kr-scene-fx i, .kr-scene-fx::before, .kr-scene-fx::after { animation: none !important; }
+  [data-scene="rain"] .kr-scene-fx i, [data-scene="snow"] .kr-scene-fx i, [data-scene="hearts"] .kr-scene-fx i, [data-scene="sea"] .kr-scene-fx i, [data-scene="petals"] .kr-scene-fx i, [data-scene="autumn"] .kr-scene-fx i { display: none; }
+}
