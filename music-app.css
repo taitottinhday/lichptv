@@ -382,7 +382,9 @@ body.sp-open .call-overlay, body.np-mini-on .call-overlay, body.karaoke-modal-op
 /* Vùng giữa hẹp (bảng bên mở, hoặc màn hình nhỏ): bỏ cột Album, thêm cột ở ô nhanh khi rộng */
 @media (min-width: 900px) {
   @container (max-width: 640px) {
-    .sp-row, .sp-search-first .sp-row { grid-template-columns: 24px minmax(0, 1fr) 32px 52px 32px; }
+    .sp-row { grid-template-columns: 24px minmax(0, 1fr) 32px 52px 32px; }
+    /* Mục tìm kiếm ẩn cột số thứ tự: còn chừa cột 24px thì tên bài bị dồn vào đó và biến mất. */
+    .sp-search-first .sp-row { grid-template-columns: minmax(0, 1fr) 32px 52px 32px; }
     .sp-row .sp-cell-album { display: none; }
     .sp-search-top { grid-template-columns: 1fr; }
   }
