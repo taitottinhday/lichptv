@@ -133,7 +133,9 @@ const durationOf = async (path) => Number(await run('ffprobe', ['-v', 'error', '
 
 async function upload(songId, file) {
   const body = await readFile(file);
-  const objectKey = `audio/${songId}.cbr.mp3`;
+  // Đổi file nhạc của bài đang phát hành: đặt "version" trong kế hoạch để tải lên khóa mới, không ghi đè bản đang chạy.
+  const version = plan[songId]?.version;
+  const objectKey = `audio/${songId}${version ? `.v${version}` : ''}.cbr.mp3`;
   const response = await fetch(signR2Url('PUT', objectKey, 'audio/mpeg', 900), {
     method: 'PUT', headers: { 'Content-Type': 'audio/mpeg' }, body, signal: AbortSignal.timeout(300_000)
   });

@@ -512,11 +512,23 @@
    "md5": "f2019eee9b1a62312e9fc75ea63c2572",
    "durationSeconds": 288.725
   },
+  "co-oi": {
+   "objectKey": "instrumental/co-oi.mp3",
+   "bytes": 3513407,
+   "md5": "26a422cd4de16b9816e912341d53649e",
+   "durationSeconds": 219.52
+  },
   "con-buom-xuan": {
    "objectKey": "instrumental/con-buom-xuan.mp3",
    "bytes": 3824787,
    "md5": "451ea9ee5e91cad7c047d23b329ad793",
    "durationSeconds": 238.991
+  },
+  "con-co": {
+   "objectKey": "instrumental/con-co.mp3",
+   "bytes": 4663213,
+   "md5": "c88edb56080c6b0f324f5521aee9e767",
+   "durationSeconds": 291.392
   },
   "con-gi-dep-hon": {
    "objectKey": "instrumental/con-gi-dep-hon.mp3",
@@ -1195,6 +1207,12 @@
    "bytes": 5117953,
    "md5": "cc8b807debd27ea0321ab01c162c73d5",
    "durationSeconds": 319.808
+  },
+  "loi-thi-tham": {
+   "objectKey": "instrumental/loi-thi-tham.mp3",
+   "bytes": 4764777,
+   "md5": "b3b5374b4bb0b6f661494962af6771cd",
+   "durationSeconds": 297.726
   },
   "love-sand": {
    "objectKey": "instrumental/love-sand.mp3",
@@ -1975,6 +1993,18 @@
    "bytes": 4142436,
    "md5": "2d19ac2d6ddd9ecd5ff953a954dc7e23",
    "durationSeconds": 258.837
+  },
+  "toi-yeu-viet-nam": {
+   "objectKey": "instrumental/toi-yeu-viet-nam.mp3",
+   "bytes": 3556039,
+   "md5": "da51060e5e940a65056aa9081a234b4e",
+   "durationSeconds": 222.18
+  },
+  "tran-tinh": {
+   "objectKey": "instrumental/tran-tinh.mp3",
+   "bytes": 4582965,
+   "md5": "1949cf316cd77886124aeb5c1a4d8726",
+   "durationSeconds": 286.354
   },
   "trap-boy": {
    "objectKey": "instrumental/trap-boy.mp3",

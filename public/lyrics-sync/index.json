@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-13T17:51:24Z",
+ "generatedAt": "2026-12-14T00:37:53Z",
  "songs": {
   "1-cay-vang": {
    "status": "partial",
@@ -650,6 +650,12 @@
    "agreement": 0.989,
    "audioDuration": 288.725
   },
+  "co-oi": {
+   "status": "verified",
+   "goodLines": 1.0,
+   "agreement": 0.971,
+   "audioDuration": 219.52
+  },
   "colors": {
    "status": "partial",
    "goodLines": 0.748,
@@ -661,6 +667,12 @@
    "goodLines": 0.988,
    "agreement": 1.0,
    "audioDuration": 238.991
+  },
+  "con-co": {
+   "status": "verified",
+   "goodLines": 0.978,
+   "agreement": 1.0,
+   "audioDuration": 291.392
   },
   "con-gi-dep-hon": {
    "status": "verified",
@@ -1507,6 +1519,12 @@
    "goodLines": 0.891,
    "agreement": 0.98,
    "audioDuration": 319.808
+  },
+  "loi-thi-tham": {
+   "status": "verified",
+   "goodLines": 0.964,
+   "agreement": 0.686,
+   "audioDuration": 297.726
   },
   "loi-thu-toi": {
    "status": "partial",
@@ -2439,16 +2457,22 @@
    "audioDuration": 258.837
   },
   "toi-yeu-viet-nam": {
-   "status": "unsynced",
-   "goodLines": 0.077,
-   "agreement": 0.0,
-   "audioDuration": 230.574
+   "status": "verified",
+   "goodLines": 0.831,
+   "agreement": 0.821,
+   "audioDuration": 222.18
   },
   "tran-bo-nho": {
    "status": "partial",
    "goodLines": 0.725,
    "agreement": 0.9,
    "audioDuration": 208.689
+  },
+  "tran-tinh": {
+   "status": "verified",
+   "goodLines": 0.787,
+   "agreement": 0.848,
+   "audioDuration": 286.354
   },
   "trap-boy": {
    "status": "verified",

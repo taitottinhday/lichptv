@@ -991,19 +991,6 @@
       "bytes": 4417440,
       "md5": "ba876d149e7a0c96724ab56ab7a8945a"
     },
-    "toi-yeu-viet-nam": {
-      "songId": "toi-yeu-viet-nam",
-      "objectKey": "audio/toi-yeu-viet-nam.cbr.mp3",
-      "mimeType": "audio/mpeg",
-      "title": "Tôi yêu Việt Nam",
-      "artist": "",
-      "sourceFile": "TÔI YÊU VIỆT NAM ｜ VIETNAM KUN ｜ OFFICIAL MUSIC VIDEO [K6p8ARa9A3A].mp3",
-      "matchMethod": "unique-normalized-title-substring",
-      "durationSeconds": 230.57,
-      "encoding": "cbr-160k",
-      "bytes": 4612800,
-      "md5": "9f62a9e48c0e517f965965fb13876bd7"
-    },
     "viet-tiep-cau-chuyen-hoa-binh": {
       "songId": "viet-tiep-cau-chuyen-hoa-binh",
       "objectKey": "audio/viet-tiep-cau-chuyen-hoa-binh.cbr.mp3",
@@ -6695,6 +6682,37 @@
         "endSeconds": 224,
         "sourceSeconds": 242.4
       }
+    },
+    "toi-yeu-viet-nam": {
+      "songId": "toi-yeu-viet-nam",
+      "objectKey": "audio/toi-yeu-viet-nam.v2.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Tôi yêu Việt Nam",
+      "artist": "Huyền Trang, OPlus",
+      "sourceFile": "I Love Vietnam - Huyền Trang & Oplus [7H3iLcYkmxk]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 222,
+      "encoding": "cbr-160k",
+      "bytes": 4444800,
+      "md5": "d0d5ce6cd4166ed82822f07cae762e2e",
+      "trimmed": {
+        "startSeconds": 1.55,
+        "endSeconds": 223.73,
+        "sourceSeconds": 227.33
+      }
+    },
+    "loi-thi-tham": {
+      "songId": "loi-thi-tham",
+      "objectKey": "audio/loi-thi-tham.cbr.mp3",
+      "mimeType": "audio/mpeg",
+      "title": "Lời Thì Thầm",
+      "artist": "Cheng",
+      "sourceFile": "Lời Thì Thầm Của Gió - Cheng - Video Lyrics by Yeah1 [U8sKb1ljDlk]",
+      "matchMethod": "youtube-search-2026-12",
+      "durationSeconds": 298,
+      "encoding": "cbr-160k",
+      "bytes": 5955840,
+      "md5": "6bd1950b6df1600ee1a131e397f99edd"
     }
   }
 }
