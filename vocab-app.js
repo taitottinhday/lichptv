@@ -1,13 +1,16 @@
 /** Giao diện "Vườn từ": trang vườn, bài học, tra từ và cài đặt nhắc học. */
 import {
   STAGES, buildOf, clozeOf, dayKey, dueIds, emptyState, entriesOfPack, exerciseFor, mergeStates, optionsFor,
-  packFiles, plantSeed, recordAnswer, sameAnswer, sanitizeState, seedIds, shuffle, summarize, wordOfDay
+  packFiles, plantSeed, recordAnswer, sameAnswer, sanitizeState, seedIds, shuffle, summarize, wordOfDay,
+  dictionaryWord, foldText as fold, meaningScore, shardKey
 } from './vocab-core.js';
 
 const STORE = 'lich-vocab-v1';
 const REVIEW_LIMIT = 20;
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-const fold = (text) => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+// Cambridge có bản quyền nên không chép nội dung; chỉ mở đúng từ trên trang của họ.
+const cambridgeLink = (entry) => (/^[A-Za-z][A-Za-z' -]*$/.test(entry.w)
+  ? `<a class="vc-cambridge" href="https://dictionary.cambridge.org/dictionary/english-vietnamese/${encodeURIComponent(entry.w.toLowerCase().replace(/ /g, '-'))}" target="_blank" rel="noopener noreferrer">Xem trên Cambridge ↗</a>` : '');
 
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
 function speak(text) {
@@ -33,6 +36,8 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
   let syncTimer = 0;
   let online = true;
   let query = '';
+  let lookupTimer = 0;
+  let searching = false;
   const files = new Map();
   const known = new Map(); // id -> mục từ, từ mọi file đã tải
 
@@ -50,7 +55,7 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
     if (!files.has(id)) {
       const rows = await fetchJson(id);
       files.set(id, rows);
-      for (const entry of rows) known.set(entry.id, entry);
+      for (const entry of rows) if (!known.has(entry.id)) known.set(entry.id, entry);
     }
     return files.get(id);
   }
@@ -64,9 +69,16 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
     await loadManifest();
     await Promise.all([...manifest.levels, ...manifest.special].map((item) => loadFile(item.id)));
   }
-  /** Từ trong vườn có thể thuộc gói khác gói đang học (được tặng, tự tra): thiếu thì tải hết. */
+  async function loadShard(key) {
+    await loadManifest();
+    if (manifest.dictionary?.shards.includes(key)) await loadFile(`dict/${key}`);
+  }
+  /** Từ trong vườn có thể thuộc gói khác gói đang học (được tặng, tự tra): tải mảnh kho lớn, chưa có thì tải các trình độ. */
   async function ensureEntries(ids) {
-    if (ids.some((id) => !known.has(id))) await loadEverything();
+    const missing = () => ids.filter((id) => !known.has(id));
+    const keys = new Set(missing().map(dictionaryWord).filter(Boolean).map(shardKey));
+    await Promise.all([...keys].map(loadShard));
+    if (missing().length) await loadEverything();
     return ids.map((id) => known.get(id)).filter(Boolean);
   }
 
@@ -191,14 +203,15 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
   // ---- Trang vườn -------------------------------------------------------------------------------------------
   function packName(pack) {
     if (pack.startsWith('topic:')) return manifest.topics.find((item) => item.id === pack.slice(6))?.name || pack;
-    return manifest.special.find((item) => item.id === pack)?.name || `Trình độ ${pack.toUpperCase()}`;
+    return [...manifest.special, ...(manifest.more || [])].find((item) => item.id === pack)?.name || `Trình độ ${pack.toUpperCase()}`;
   }
 
-  function freshEntries() {
+  function packRows() {
     const ids = packFiles(state.settings.pack, manifest);
-    const rows = entriesOfPack(state.settings.pack, Object.fromEntries(ids.map((id) => [id, files.get(id) || []])));
-    return rows.filter((entry) => !state.words[entry.id]);
+    return entriesOfPack(state.settings.pack, Object.fromEntries(ids.map((id) => [id, files.get(id) || []])));
   }
+  const freshEntries = () => packRows().filter((entry) => !state.words[entry.id]);
+  const dictionarySize = () => manifest.levels.reduce((sum, level) => sum + level.count, 0) + (manifest.dictionary?.count || 0);
 
   function homeView() {
     const now = Date.now();
@@ -232,7 +245,7 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
         <button type="button" class="vc-button" data-action="learn" ${newCount ? '' : 'disabled'}>🌰 Gieo ${newCount} hạt mới</button>
       </div>
       <p class="vc-packline">Đang gieo từ: <b>${escapeHtml(packName(state.settings.pack))}</b> <button type="button" class="vc-small" data-action="show-packs">Đổi gói</button></p>
-      <button type="button" class="vc-searchbar" data-action="search">🔎 Tra từ trong ${manifest.levels.reduce((sum, level) => sum + level.count, 0).toLocaleString('vi-VN')} mục từ…</button>
+      <button type="button" class="vc-searchbar" data-action="search">🔎 Tra từ trong ${dictionarySize().toLocaleString('vi-VN')} mục từ…</button>
       ${daily ? `<section class="vc-card">
         <p class="vc-kicker">TỪ CỦA HÔM NAY</p>
         <div class="vc-headword"><button type="button" class="vc-link" data-action="word" data-id="${escapeHtml(daily.id)}">${escapeHtml(daily.w)}</button> <em>${escapeHtml(daily.i || '')}</em> ${sayButton(daily.w)}</div>
@@ -256,6 +269,8 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
         <div class="vc-chips">${manifest.levels.map((level) => chip(level.id, `${level.name}`)).join('')}</div>
         <div class="vc-chips">${manifest.topics.map((topic) => chip(`topic:${topic.id}`, `${topic.icon} ${escapeHtml(topic.name)}`)).join('')}</div>
         <small>A1 là mới bắt đầu, C2 là rất giỏi.</small>
+        <p class="vc-kicker">HỌC THÊM NỮA · TỪ HAY GẶP XẾP TRƯỚC</p>
+        <div class="vc-chips">${(manifest.more || []).map((item) => chip(item.id, `${item.icon} ${escapeHtml(item.name)}`)).join('')}</div>
       </section>
       <section class="vc-card vc-settings">
         <p class="vc-kicker">CÀI ĐẶT</p>
@@ -274,10 +289,12 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
 
   // ---- Bài học ----------------------------------------------------------------------------------------------
   function distractorPool(entry) {
-    for (const rows of files.values()) {
-      if (rows.includes(entry) && rows.length >= 8) return rows;
+    // Mảnh kho tra cứu toàn chữ cùng vần và từ hiếm, không dùng làm đáp án nhiễu.
+    for (const [name, rows] of files) {
+      if (!name.startsWith('dict/') && rows.length >= 8 && rows.some((item) => item.id === entry.id)) return rows;
     }
-    return [...known.values()];
+    const current = packRows();
+    return current.length >= 8 ? current : [...known.values()];
   }
 
   function makeStep(entry, type, extra = {}) {
@@ -318,7 +335,7 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
     const ids = due.length ? due : shuffle(Object.keys(state.words).filter((id) => state.words[id].s > 0)).slice(0, 10);
     const entries = await ensureEntries(ids);
     if (!entries.length) { toast('Vườn chưa có cây nào để tưới nha.'); return; }
-    if (entries.some((entry) => distractorPool(entry).length < 8)) await loadPack(state.settings.pack);
+    await loadPack(state.settings.pack);
     begin(entries.map((entry) => stepFor(entry)));
   }
 
@@ -380,6 +397,7 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
         ${entry.d?.length ? `<p class="vc-other">Nghĩa khác: ${entry.d.map(escapeHtml).join(' · ')}</p>` : ''}
         ${state.words[entry.id]?.note ? `<p class="vc-note">💌 ${escapeHtml(state.words[entry.id].note)}</p>` : ''}
         ${exampleBlock(entry, 2)}
+        ${cambridgeLink(entry)}
         <button type="button" class="vc-button vc-wide" data-action="next">Đã hiểu, thử ngay</button>`;
     }
     if (type === 'meaning') return `<p class="vc-kicker">TỪ NÀY NGHĨA LÀ GÌ?</p><h3 class="vc-big">${escapeHtml(entry.w)} ${sayButton(entry.w)}</h3><p class="vc-ipa">${escapeHtml(entry.i || '')}</p>${choices('m')}`;
@@ -445,17 +463,55 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
   function searchResults() {
     const needle = fold(query.trim());
     if (needle.length < 2) return '<p class="vc-empty">Gõ từ tiếng Anh hoặc nghĩa tiếng Việt (ít nhất 2 chữ).</p>';
+    const typed = query.trim().toLowerCase().normalize('NFC');
     const scored = [];
     for (const entry of known.values()) {
       const word = entry.w.toLowerCase();
-      const score = word === needle ? 0 : word.startsWith(needle) ? 1 : fold([entry.m, ...(entry.d || [])].join(' ; ')).includes(needle) ? 2 : word.includes(needle) ? 3 : null;
-      if (score !== null) scored.push([score, word.length, entry]);
+      let score = word === needle ? 0 : word.startsWith(needle) ? 1 : null;
+      if (score === null) {
+        const meaning = meaningScore(entry, typed, !/[^\u0000-\u007f]/.test(typed));
+        score = meaning !== null ? 2 + meaning : fold([entry.m, ...(entry.d || [])].join(' ; ')).includes(needle) ? 4 : word.includes(needle) ? 5 : null;
+      }
+      if (score !== null) scored.push([score, -(entry.f || 0), word.length, entry]);
     }
-    scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    if (!scored.length) return '<p class="vc-empty">Không thấy từ này trong kho.</p>';
-    return scored.slice(0, 40).map(([, , entry]) => `<button type="button" class="vc-result" data-action="word" data-id="${escapeHtml(entry.id)}">
+    scored.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    const busy = searching ? '<p class="vc-empty">Đang tìm trong kho lớn…</p>' : '';
+    if (!scored.length) return busy || '<p class="vc-empty">Không thấy từ này trong kho.</p>';
+    // Gói soạn riêng và kho lớn có thể cùng một mục: chỉ hiện một lần.
+    const shown = new Set();
+    const unique = scored.filter(([, , , entry]) => {
+      const key = `${entry.w.toLowerCase()}|${entry.m}`;
+      if (shown.has(key)) return false;
+      shown.add(key);
+      return true;
+    });
+    return unique.slice(0, 40).map(([, , , entry]) => `<button type="button" class="vc-result" data-action="word" data-id="${escapeHtml(entry.id)}">
       <span><strong>${escapeHtml(entry.w)}</strong> <em>${escapeHtml(entry.p)}</em><small>${escapeHtml(entry.m)}</small></span>
-      <b aria-hidden="true">${state.words[entry.id] ? STAGES[state.words[entry.id].s].icon : '›'}</b></button>`).join('');
+      <b aria-hidden="true">${state.words[entry.id] ? STAGES[state.words[entry.id].s].icon : '›'}</b></button>`).join('') + busy;
+  }
+
+  const showResults = () => { const list = root.querySelector('#vcResults'); if (list) list.innerHTML = searchResults(); };
+
+  /** Chờ gõ xong rồi mới tra kho lớn: chữ tiếng Anh tải đúng mảnh, nghĩa tiếng Việt thì nhờ server tìm. */
+  function lookup() {
+    window.clearTimeout(lookupTimer);
+    const typed = query.trim().toLowerCase().normalize('NFC');
+    searching = typed.length >= 2;
+    showResults();
+    if (!searching) return;
+    lookupTimer = window.setTimeout(async () => {
+      try {
+        const english = /^[a-z][a-z' -]*$/.test(typed);
+        if (english) await loadShard(shardKey(typed));
+        if (!english || ![...known.values()].some((entry) => entry.w.toLowerCase().startsWith(typed))) {
+          const response = await fetch(`/api/vocab/search?q=${encodeURIComponent(typed)}`, { headers: getHeaders(role) });
+          if (response.ok) for (const entry of (await response.json()).results) if (!known.has(entry.id)) known.set(entry.id, entry);
+        }
+      } catch { /* Mất mạng: vẫn còn kết quả từ phần đã tải. */ }
+      if (typed !== query.trim().toLowerCase().normalize('NFC')) return;
+      searching = false;
+      showResults();
+    }, 350);
   }
 
   function searchView() {
@@ -476,6 +532,7 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
         ${entry.d?.length ? `<p class="vc-other">Nghĩa khác: ${entry.d.map(escapeHtml).join(' · ')}</p>` : ''}
         ${word?.note ? `<p class="vc-note">💌 ${escapeHtml(word.note)}</p>` : ''}
         ${exampleBlock(entry, 2)}
+        ${cambridgeLink(entry)}
         ${word ? `<p class="vc-other">${STAGES[word.s].icon} ${STAGES[word.s].name}${word.s ? ` · ôn lại ${word.due <= Date.now() ? 'ngay bây giờ' : `ngày ${dayKey(word.due).split('-').reverse().join('/')}`}` : ' · chờ gieo'}</p>`
           : `<button type="button" class="vc-button vc-wide" data-action="plant" data-id="${escapeHtml(entry.id)}">🌰 Thêm vào vườn</button>`}
         ${partner ? `<form class="vc-gift" data-form="gift" data-id="${escapeHtml(entry.id)}"><input name="note" maxlength="140" placeholder="Lời nhắn (tùy chọn)" aria-label="Lời nhắn kèm" /><button class="vc-small">🎁 Tặng ${escapeHtml(partner.name)}</button></form>` : ''}
@@ -532,7 +589,7 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
       view = 'search';
       render();
       root.querySelector('#vcSearch')?.focus();
-      loadEverything().then(() => { const list = root.querySelector('#vcResults'); if (list) list.innerHTML = searchResults(); }).catch((error) => toast(error.message));
+      loadEverything().then(() => lookup()).catch((error) => toast(error.message));
     } else if (action === 'show-packs') root.querySelector('#vcPacks')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else if (action === 'word') { await ensureEntries([id]); sheetId = id; render(); }
     else if (action === 'plant') { if (plantSeed(state, id, Date.now())) { save(); toast('Đã thêm hạt vào vườn 🌰'); render(); } }
@@ -577,7 +634,7 @@ export function createVocabApp({ getRole, getHeaders, toast, enablePush, onUnaut
   function onInput(event) {
     if (event.target.id !== 'vcSearch') return;
     query = event.target.value;
-    root.querySelector('#vcResults').innerHTML = searchResults();
+    lookup();
   }
 
   function onChange(event) {

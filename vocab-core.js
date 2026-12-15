@@ -310,6 +310,37 @@ export function wordOfDay(packEntries, now) {
   return withExample[hash % withExample.length];
 }
 
+// ---- Kho tra cứu lớn: chia mảnh theo hai chữ đầu ---------------------------------------------------------------
+
+/** Trùng với shard_key trong scripts/build-vocab.py. */
+export function shardKey(word) {
+  const text = String(word).toLowerCase();
+  return text[0] + (/^[a-z]$/.test(text[1] || '') ? text[1] : '_');
+}
+
+/** Mã "take off:v" thuộc chữ "take off"; mã của gói soạn riêng (er:0:...) không nằm trong kho lớn. */
+export const dictionaryWord = (id) => (id.split(':').length === 2 ? id.split(':')[0] : '');
+
+export const foldText = (text) => String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+/** Tra ngược Việt -> Anh: 0 đúng nguyên một nghĩa, 1 khớp trọn chữ, +0,5 nếu chỉ ở nghĩa phụ; không khớp thì null. */
+export function meaningScore(entry, needle, fold = false) {
+  const plain = (text) => (fold ? foldText(text) : text.toLowerCase().normalize('NFC'));
+  const wanted = plain(needle);
+  const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const whole = new RegExp(`(^|[^\\p{L}])${escaped}($|[^\\p{L}])`, 'u');
+  const rate = (meanings) => {
+    const all = plain(meanings);
+    if (!all.includes(wanted)) return null;
+    if (all.replace(/\([^)]*\)/g, '').split(/[;,]/).some((piece) => piece.trim() === wanted)) return 0;
+    return whole.test(all) ? 1 : null;
+  };
+  const main = rate(entry.m);
+  const other = main === 0 || !entry.d?.length ? null : rate(entry.d.join(' ; '));
+  const scores = [main, other === null ? null : other + 0.5].filter((score) => score !== null);
+  return scores.length ? Math.min(...scores) : null;
+}
+
 /** Gói từ nào nằm trong file nào: trình độ và gói riêng một file, chủ đề thì lọc từ các trình độ. */
 export function packFiles(pack, manifest) {
   if (pack.startsWith('topic:')) return manifest.levels.map((level) => level.id);

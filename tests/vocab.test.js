@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   DAY, MAX_STAGE, buildOf, clozeOf,dayKey, dueIds, emptyState, exerciseFor, mergeStates, optionsFor, plantSeed, recordAnswer,
-  reminderDue, reminderMessage, reminderWord, sameAnswer, sanitizeState, streakOf, wordOfDay
+  reminderDue, reminderMessage, reminderWord, sameAnswer, sanitizeState, streakOf, wordOfDay, dictionaryWord, meaningScore, shardKey
 } from '../vocab-core.js';
+import { registerOfflineShellRoute } from '../offline-shell.js';
 import { createMemoryVocabStore, createVocabService, createWordLibrary } from '../vocab-service.js';
 
 const at = (text) => Date.parse(`${text}+07:00`);
@@ -126,6 +129,69 @@ test('kho từ: đủ sáu trình độ và gói riêng, mỗi mục có nghĩa 
   assert.ok(ids.size > 8000 && examples > 8000, `${ids.size} mục, ${examples} có ví dụ`);
   assert.ok((await load('er')).length >= 60);
   assert.ok(wordOfDay(await load('b1'), at('2026-12-15T10:00:00')).x.length);
+});
+
+test('kho tra cứu lớn: hơn trăm nghìn mục, đúng mảnh, nghĩa sạch', async () => {
+  const manifest = await load('index');
+  const { count, shards } = manifest.dictionary;
+  assert.ok(count > 100_000, `${count} mục`);
+  assert.deepEqual((await readdir(new URL('dict/', root))).map((name) => name.replace('.json', '')).sort(), [...shards].sort());
+  let total = 0;
+  const bad = [];
+  for (const key of shards) {
+    for (const entry of await load(`dict/${key}`)) {
+      total += 1;
+      if (shardKey(entry.w) !== key || entry.id !== `${entry.w}:${entry.p}`) bad.push(`${key}: sai chỗ ${entry.id}`);
+      for (const text of [entry.m, ...(entry.d || [])]) {
+        if (!text || text.split('(').length !== text.split(')').length || /[[\]{}_|]/.test(text)) bad.push(`${entry.id}: ${text}`);
+      }
+    }
+  }
+  assert.equal(total, count);
+  assert.deepEqual(bad.slice(0, 10), []);
+  for (const pack of manifest.more) assert.equal((await load(pack.id)).length, pack.count, pack.id);
+});
+
+test('tra kho lớn: theo mã, theo nghĩa tiếng Việt, và gói học mở rộng', async () => {
+  assert.equal(shardKey('Take off'), 'ta');
+  assert.equal(shardKey('a bit'), 'a_');
+  assert.equal(dictionaryWord('take off:v'), 'take off');
+  assert.equal(dictionaryWord('er:0:triage'), '');
+  assert.equal(meaningScore({ m: 'con mèo' }, 'con mèo'), 0);
+  assert.equal(meaningScore({ m: 'mèo rừng, mèo hoang' }, 'mèo'), 1);
+  assert.equal(meaningScore({ m: 'méo mó' }, 'mèo'), null);
+  assert.equal(meaningScore({ m: 'trốn tránh', d: ['phù du'] }, 'phù du'), 0.5, 'nghĩa phụ xếp sau nghĩa chính');
+  assert.equal(meaningScore({ m: 'kiên cường' }, 'kien cuong', true), 0);
+
+  const library = createWordLibrary(libraryRoot);
+  const manifest = await load('index');
+  const sample = (await load('x3'))[0];
+  assert.equal((await library.find(sample.id)).w, sample.w);
+  assert.equal(await library.find('khong co chu nay:v'), null);
+  assert.equal(await library.find('../../package:n'), null);
+  assert.equal((await library.pack('x1')).length, manifest.more.find((item) => item.id === 'x1').count);
+  const found = await library.searchMeaning('phù du');
+  // Server chỉ quét kho lớn; từ theo trình độ (ephemeral) máy khách tự tra.
+  assert.ok(found.some((entry) => entry.w === 'fleeting'), found.map((entry) => entry.w).join(', '));
+  assert.ok(found.length <= 30);
+  assert.deepEqual(await library.searchMeaning('a'), []);
+});
+
+test('điện thoại không tự tải trước hơn chục MB kho từ mở rộng', async () => {
+  const dist = await mkdtemp(join(tmpdir(), 'vocab-offline-'));
+  try {
+    await mkdir(join(dist, 'vocab', 'dict'), { recursive: true });
+    for (const name of ['index.json', 'a1.json', 'pv.json', 'x1.json', 'phrasal.json', 'idiom.json', 'dict/ta.json']) {
+      await writeFile(join(dist, 'vocab', name), '[]');
+    }
+    let handler;
+    registerOfflineShellRoute({ get: (_path, fn) => { handler = fn; } }, dist);
+    let body;
+    await handler({}, { set() { return this; }, json(value) { body = value; } });
+    assert.deepEqual(body.files.sort(), ['/vocab/a1.json', '/vocab/index.json', '/vocab/pv.json']);
+  } finally {
+    await rm(dist, { recursive: true, force: true });
+  }
 });
 
 test('server: đồng bộ, xem vườn người kia, tặng hạt và nhắc học', async () => {

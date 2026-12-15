@@ -1485,6 +1485,10 @@ app.get('/api/vocab/state', sessionRoute(async (role, _request, response) => {
   response.json(await vocab.overview(role));
 }, 'Không đọc được vườn từ.'));
 
+app.get('/api/vocab/search', sessionRoute(async (_role, request, response) => {
+  response.json(await vocab.search(String(request.query.q || '')));
+}));
+
 app.put('/api/vocab/state', sessionRoute(async (role, request, response) => {
   response.json(await vocab.sync(role, request.body?.state));
 }, 'Không lưu được vườn từ.'));

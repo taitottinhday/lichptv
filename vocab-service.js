@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   ROLES, dueIds, emptyState, entriesOfPack, mergeStates, packFiles, plantSeed, reminderDue, reminderMessage,
-  reminderWord, sanitizeState, summarize, dayKey
+  reminderWord, sanitizeState, summarize, dayKey, dictionaryWord, meaningScore, shardKey
 } from './vocab-core.js';
 
 export function createMemoryVocabStore() {
@@ -56,13 +56,14 @@ export function createWordLibrary(root) {
     return cache.get(name);
   };
   const manifest = () => read('index');
-  async function fileIds() {
+  async function fileIds(withMore = false) {
     const index = await manifest();
-    return [...index.levels, ...index.special].map((item) => item.id);
+    return [...index.levels, ...index.special, ...(withMore ? index.more || [] : [])].map((item) => item.id);
   }
+  const shardKeys = async () => (await manifest()).dictionary?.shards || [];
   async function pack(name) {
     const index = await manifest();
-    const known = await fileIds();
+    const known = await fileIds(true);
     const files = packFiles(name, index).filter((file) => known.includes(file));
     const rows = Object.fromEntries(await Promise.all(files.map(async (file) => [file, await read(file)])));
     return entriesOfPack(name, rows);
@@ -72,9 +73,36 @@ export function createWordLibrary(root) {
       const found = (await read(file)).find((entry) => entry.id === id);
       if (found) return found;
     }
-    return null;
+    const word = dictionaryWord(id);
+    const key = word && shardKey(word);
+    if (!key || !(await shardKeys()).includes(key)) return null;
+    return (await read(`dict/${key}`)).find((entry) => entry.id === id) || null;
   }
-  return { pack, find };
+  // Quét lần lượt từng mảnh và không giữ lại trong bộ nhớ; mỗi lúc chỉ một lượt quét.
+  let scanning = Promise.resolve();
+  async function scan(needle, fold, limit) {
+    const found = [];
+    const keys = await shardKeys();
+    for (let start = 0; start < keys.length; start += 16) {
+      const shards = await Promise.all(keys.slice(start, start + 16).map((key) => readFile(join(root, 'dict', `${key}.json`), 'utf8')));
+      for (const shard of shards) {
+        for (const entry of JSON.parse(shard)) {
+          const score = meaningScore(entry, needle, fold);
+          if (score !== null) found.push([score, -(entry.f || 0), entry.w.length, entry]);
+        }
+      }
+    }
+    found.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    return found.slice(0, limit).map((row) => row[3]);
+  }
+  function searchMeaning(query, limit = 30) {
+    const needle = String(query).trim().toLowerCase().normalize('NFC');
+    if (needle.length < 2 || needle.length > 60) return Promise.resolve([]);
+    const run = scanning.then(() => scan(needle, !/[^\u0000-\u007f]/.test(needle), limit));
+    scanning = run.catch(() => {});
+    return run;
+  }
+  return { pack, find, searchMeaning };
 }
 
 const NAMES = { admin: 'Anh', vy: 'Vy' };
@@ -166,6 +194,7 @@ export function createVocabService({ store, library, sendPush, now = Date.now, l
     sync: (role, state) => serialized(() => syncLocked(role, state)),
     gift: (role, body) => serialized(() => giftLocked(role, body || {})),
     tick: () => serialized(tickLocked),
+    search: async (query) => ({ ok: true, results: await library.searchMeaning(query) }),
     sendTest: (role) => serialized(async () => ({ ok: true, sent: await remind(role, (await read(role)).state, '') }))
   };
 }

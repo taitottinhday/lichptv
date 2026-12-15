@@ -56,6 +56,15 @@ IRREGULAR = {
     'break': 'broke broken', 'choose': 'chose chosen', 'forget': 'forgot forgotten', 'fall': 'fell fallen', 'hold': 'held', 'hear': 'heard', 'understand': 'understood', 'catch': 'caught',
     'teach': 'taught', 'fight': 'fought', 'seek': 'sought', 'lie': 'lay lain lying', 'die': 'died dying', 'child': 'children', 'man': 'men', 'woman': 'women', 'person': 'people',
     'foot': 'feet', 'tooth': 'teeth', 'mouse': 'mice', 'good': 'better best', 'bad': 'worse worst',
+    'become': 'became becoming', 'wake': 'woke woken', 'steal': 'stole stolen', 'hang': 'hung', 'bite': 'bit bitten', 'blow': 'blew blown',
+    'feed': 'fed', 'forgive': 'forgave forgiven', 'freeze': 'froze frozen', 'hide': 'hid hidden', 'lay': 'laid', 'lead': 'led', 'lend': 'lent',
+    'light': 'lit', 'mean': 'meant', 'shake': 'shook shaken', 'shine': 'shone', 'shoot': 'shot', 'show': 'shown', 'sink': 'sank sunk',
+    'slide': 'slid', 'spin': 'spun', 'spring': 'sprang sprung', 'stick': 'stuck', 'strike': 'struck stricken', 'swear': 'swore sworn',
+    'sweep': 'swept', 'swing': 'swung', 'tear': 'tore torn', 'weave': 'wove woven', 'weep': 'wept', 'wind': 'wound', 'arise': 'arose arisen',
+    'bear': 'bore born borne', 'beat': 'beaten', 'bend': 'bent', 'bleed': 'bled', 'breed': 'bred', 'cling': 'clung', 'creep': 'crept',
+    'deal': 'dealt', 'flee': 'fled', 'forbid': 'forbade forbidden', 'kneel': 'knelt', 'leap': 'leapt', 'learn': 'learnt', 'mistake': 'mistook mistaken',
+    'overcome': 'overcame', 'shrink': 'shrank shrunk', 'sow': 'sown', 'tread': 'trod trodden', 'withdraw': 'withdrew withdrawn', 'dream': 'dreamt',
+    'grind': 'ground', 'plead': 'pled', 'undergo': 'underwent undergone', 'overtake': 'overtook overtaken', 'swell': 'swollen',
 }
 
 
@@ -90,15 +99,32 @@ def read_words(source):
     return words
 
 
-def read_dictionary(source, wanted):
+def headwords(source):
+    """Mọi từ có trong danh sách CEFR, kể cả loại từ không làm thẻ (the, of, her...)."""
+    found = set()
+    for name in ('cefrj-vocabulary-profile-1.5.csv', 'octanove-vocabulary-profile-c1c2-1.0.csv'):
+        for row in csv.DictReader((source / name).open(encoding='utf-8-sig')):
+            found.update(part.strip().lower() for part in row['headword'].split('/'))
+    return found
+
+
+def read_dictionary(source):
+    """Mọi mục tiếng Anh có nghĩa tiếng Việt, chỉ giữ phần cần dùng cho đỡ tốn bộ nhớ."""
     entries = collections.defaultdict(list)
     with gzip.open(source / 'raw-wiktextract-data.jsonl.gz', 'rt', encoding='utf-8') as handle:
         for line in handle:
             if '"en"' not in line:
                 continue
             item = json.loads(line)
-            if item.get('lang_code') == 'en' and item.get('word') in wanted:
-                entries[item['word']].append(item)
+            if item.get('lang_code') == 'en' and item.get('word'):
+                senses = [{'glosses': s.get('glosses', [])[:1],
+                           'examples': [{'text': e.get('text'), 'translation': e.get('translation')} for e in s.get('examples', [])[:2]]}
+                          for s in item.get('senses', [])]
+                sounds = [{'ipa': s['ipa']} for s in item.get('sounds', []) if s.get('ipa')][:2]
+                # Cụm động từ và thành ngữ của từ nằm ở "related" ("to give up", kèm ví dụ).
+                related = [{'word': r['word'], 'senses': r.get('senses') or [r.get('sense') or '']}
+                           for r in item.get('related', []) if ' ' in r.get('word', '')]
+                entries[item['word']].append({'pos': item.get('pos'), 'senses': senses, 'sounds': sounds, 'related': related})
     return entries
 
 
@@ -159,6 +185,12 @@ def strip_notes(text):
 def clean_gloss(text):
     text = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', text)  # liên kết wiki
     text = re.sub(r'\[[^\]]*\]', ' ', text)  # "[từ thế kỷ XV]"
+    if '#switch' in text or 'cần một định nghĩa' in text:
+        return ''
+    text = re.sub(r'\[\[|\]\]|\|\S*', ' ', text)  # ngoặc và gạch wiki còn sót
+    text = re.sub(r'\((?:từ|nghĩa) (?:mỹ|anh)[^()]*\)', ' ', text, flags=re.I)
+    if text.strip(' .').lower() in ('trạng từ', 'phó từ', 'tính từ', 'danh từ', 'động từ'):
+        return ''
     text = strip_notes(text)
     text = text.replace('_', ' ').replace('{', '').replace('}', '')
     text = re.sub(r'\(\s+', '(', text)
@@ -232,7 +264,10 @@ BEFORE_NOUN = set('a an the my your his her its our their this that these those 
 BEFORE_VERB = set("to will would can could should must may might i you we they he she it don't didn't doesn't can't won't couldn't wouldn't shouldn't let's please not never always".split())
 BEFORE_ADJECTIVE = set("is are was were be been being am very so too quite really more most less feel feels felt seem seems seemed look looks looked become becomes became a an the it's that's he's she's i'm you're we're they're".split())
 # Câu chỉ có tiếng Anh thì không đối chiếu được bản dịch, nên lọc chặt hơn.
-BLOCK_ENGLISH_ONLY = re.compile(r"\b(die|died|dies|dead|death|hate\w*|stupid|idiot\w*|war|bomb\w*|drugs?|divorce\w*|cancer)\b", re.I)
+BLOCK_ENGLISH_ONLY = re.compile(r"\b(die|died|dies|dead|death|hate\w*|stupid|idiot\w*|war|bomb\w*|drugs?|divorce\w*|cancer"
+                                r"|homo\w*|gay|lesbian|islam\w*|muslim\w*|christian\w*|jew\w*|judaism|zion\w*|israel\w*|palestin\w*|algeria\w*|berber\w*|kabyl\w*"
+                                r"|immigra\w*|communis\w*|terror\w*|slave\w*|racis\w*|trump|biden|putin|obama|dictator\w*|government"
+                                r"|topless|sadis\w*|erotic\w*|porn\w*|virgin\w*|breasts?|condom\w*|masturbat\w*|intercourse|orgasm\w*|seduc\w*)\b", re.I)
 
 
 def fits_pos(pos, word, tokens, at):
@@ -246,40 +281,278 @@ def fits_pos(pos, word, tokens, at):
     return before not in BEFORE_NOUN and (before in BEFORE_VERB or form.endswith('ed'))
 
 
-def add_english_examples(source, lacking, words):
-    """Từ nào chưa có câu song ngữ thì lấy câu tiếng Anh của Tatoeba (để trống phần dịch)."""
-    kinds = collections.Counter(word for word, _ in words)
-    wanted = collections.defaultdict(list)
-    for number, (_, word, _) in enumerate(lacking):
-        for form in forms(word.lower()):
-            wanted[form].append(number)
-    best = collections.defaultdict(list)
+def make_lemma(core, others):
+    """Trả về hàm đổi một chữ trong câu về từ gốc; từ thông dụng được ưu tiên hơn từ hiếm trùng mặt chữ."""
+    def inflections(heads):
+        table = {}
+        for head in heads:
+            for form in forms(head):
+                if form not in heads and len(head) > len(table.get(form, '')):
+                    table[form] = head
+        return table
+    core_forms, other_forms = inflections(core), inflections(others)
+
+    def lemma(token):
+        if token in core:
+            return token
+        if token in core_forms:
+            return core_forms[token]
+        return token if token in others else other_forms.get(token)
+    return lemma
+
+
+def usable_sentences(source):
+    """Câu tiếng Anh ngắn, sạch của Tatoeba: (mã số, câu, các chữ viết thường)."""
     with bz2.open(source / 'eng_sentences.tsv.bz2', 'rt', encoding='utf-8') as handle:
         for line in handle:
             key, _, english = line.rstrip('\n').split('\t')[:3]
             if len(english) > 75 or not english[:1].isupper() or english[-1:] not in '.?!' or '"' in english or not english.isascii() or re.search(r'\d', english):
                 continue
             tokens = re.findall(r"[a-z']+", english.lower())
-            if not 4 <= len(tokens) <= 13:
-                continue
-            for at, token in enumerate(tokens):
-                for number in wanted.get(token, ()):
-                    _, word, pos = lacking[number]
-                    fits = fits_pos(pos, word.lower(), tokens, at)
-                    if not fits and kinds[word] > 1:
-                        continue
-                    if any(pattern.search(english) and not pattern.search(word) for pattern in (BLOCK_EN, BLOCK_ENGLISH_ONLY)):
-                        continue
-                    names = sum(1 for t in tokens if t in ('tom', "tom's", 'mary', "mary's"))
-                    found = best[number]
-                    if any(sentence == english for _, sentence in found):
-                        continue
-                    found.append(((not fits, names, abs(len(tokens) - 8), len(english), int(key)), english))
-                    found.sort()
-                    del found[2:]
+            if 4 <= len(tokens) <= 13:
+                yield int(key), english, tokens
+
+
+def add_english_examples(source, lacking, kinds, lemma, keep=2):
+    """Từ nào chưa có câu song ngữ thì lấy câu tiếng Anh của Tatoeba (để trống phần dịch)."""
+    wanted = collections.defaultdict(list)
+    for number, (_, word, _) in enumerate(lacking):
+        wanted[word.lower()].append(number)
+    best = collections.defaultdict(list)
+    for key, english, tokens in usable_sentences(source):
+        for at, token in enumerate(tokens):
+            for number in wanted.get(lemma(token), ()):
+                _, word, pos = lacking[number]
+                fits = fits_pos(pos, word.lower(), tokens, at)
+                if not fits and kinds[word] > 1:
+                    continue
+                if any(pattern.search(english) and not pattern.search(word) for pattern in (BLOCK_EN, BLOCK_ENGLISH_ONLY)):
+                    continue
+                names = sum(1 for t in tokens if t in ('tom', "tom's", 'mary', "mary's"))
+                found = best[number]
+                if any(sentence == english for _, sentence in found):
+                    continue
+                found.append(((not fits, names, abs(len(tokens) - 8), len(english), key), english))
+                found.sort()
+                del found[keep:]
     for number, found in best.items():
         lacking[number][0]['x'] = [[english, ''] for _, english in found]
     return len(best)
+
+
+# ---- Kho tra cứu mở rộng: mọi từ và cụm từ còn lại ------------------------------------------------------------
+SINGLE = re.compile(r'[a-z]+(?:-[a-z]+)*')
+PHRASE = re.compile(r"[a-z][a-z'-]*(?: [a-z][a-z'-]*){1,4}")
+POS_EXTENDED = {'noun': 'n', 'verb': 'v', 'adj': 'adj', 'adv': 'adv', 'intj': 'thán từ', 'num': 'số', 'phrase': 'cụm từ',
+                'proverb': 'tục ngữ', 'prep': 'giới từ', 'conj': 'liên từ', 'pron': 'đại từ', 'det': 'hạn định từ'}
+PARTICLES = set('up down out in on off after for with away back over into about around through along across by at to of forward apart together'.split())
+# Nghĩa kiểu này để tra thì được, không đem làm thẻ học.
+NOT_FOR_STUDY = re.compile(r'quá khứ|phân từ|số nhiều của|viết tắt|dạng (viết|quá khứ|số nhiều|hiện tại|phân từ|rút gọn)|từ cổ|từ hiếm|từ lóng|tục tĩu|miệt thị|cách viết|biến thể|ngôi thứ|so sánh (hơn|nhất) của|^(\([^)]*\) )?(xem|như) ', re.I)
+BAND_SIZE, BAND_LIMIT = 2000, 10
+
+
+def shard_key(word):
+    second = word[1] if len(word) > 1 and word[1].isascii() and word[1].isalpha() else '_'
+    return word[0] + second
+
+
+def phrase_variants(phrases):
+    """"give up" cũng phải khớp "gave up", "gives up"."""
+    table = {}
+    for phrase in phrases:
+        first, *rest = phrase.split(' ')
+        for form in forms(first):
+            table.setdefault(' '.join([form, *rest]), phrase)
+        table.setdefault(phrase + 's', phrase)
+    return table
+
+
+def follows_article(tokens, phrase, variants):
+    return any(at and tokens[at - 1] in BEFORE_NOUN and variants.get(' '.join(tokens[at:at + length])) == phrase
+               for at in range(len(tokens)) for length in range(2, 6))
+
+
+def phrases_in(tokens, variants, starts):
+    found = set()
+    for at, token in enumerate(tokens):
+        if token not in starts:
+            continue
+        for length in range(2, 6):
+            phrase = variants.get(' '.join(tokens[at:at + length]))
+            if phrase:
+                found.add(phrase)
+    return found
+
+
+def related_senses(texts):
+    """Mỗi nghĩa của một cụm: dòng đầu là nghĩa, các dòng "*#: câu — dịch" là ví dụ."""
+    for text in texts:
+        lines = text.split('\n')
+        examples = []
+        for line in lines[1:]:
+            english, separator, vietnamese = re.sub(r'^\W+', '', line).partition(' — ')
+            if separator:
+                examples.append({'text': english.strip(), 'translation': vietnamese.strip()})
+        gloss = clean_gloss(lines[0])
+        if gloss:
+            yield {'gloss': gloss, 'examples': examples}
+
+
+def add_phrases(grouped, dictionary, core_ids):
+    """Đưa cụm động từ / thành ngữ vào kho: "to give up" thành động từ "give up"."""
+    for items in dictionary.values():
+        for item in items:
+            for related in item.get('related', []):
+                phrase = related['word'].strip()
+                verb = phrase.startswith('to ')
+                phrase = phrase[3:] if verb else phrase
+                pos = 'v' if verb or (phrase, 'v') in grouped else 'cụm từ'
+                if not (SINGLE.fullmatch(phrase) or PHRASE.fullmatch(phrase)) or f'{phrase}:{pos}' in core_ids:
+                    continue
+                if not verb and any((phrase, other) in grouped for other in ('n', 'v', 'adj', 'adv')):
+                    continue
+                group = grouped.setdefault((phrase, pos), {'senses': [], 'sounds': []})
+                for sense in related_senses(related['senses']):
+                    if all(sense['gloss'] != other['gloss'] for other in group['senses']):
+                        group['senses'].append(sense)
+
+
+def build_dictionary(source, dictionary, pairs, all_vi, ipa, overrides, core_ids, core_heads, lemma, base_cache, phrasebook):
+    grouped = {}
+    examples_by_hand = {}
+    for phrase, meaning, english, vietnamese in phrasebook:
+        grouped[(phrase, 'v')] = {'senses': [{'gloss': meaning, 'examples': []}], 'sounds': []}
+        overrides[(phrase, 'v')] = meaning
+        examples_by_hand[f'{phrase}:v'] = [[english, vietnamese]]
+    for word, items in dictionary.items():
+        if not (SINGLE.fullmatch(word) or PHRASE.fullmatch(word)):
+            continue
+        for item in items:
+            pos = POS_EXTENDED.get(item['pos'])
+            if not pos or f'{word}:{pos}' in core_ids:
+                continue
+            group = grouped.setdefault((word, pos), {'senses': [], 'sounds': []})
+            for sense in item['senses']:
+                for gloss in sense['glosses']:
+                    gloss = clean_gloss(gloss)
+                    if gloss and all(gloss != other['gloss'] for other in group['senses']):
+                        group['senses'].append({'gloss': gloss, 'examples': sense['examples']})
+            group['sounds'] += item['sounds']
+    add_phrases(grouped, dictionary, core_ids)
+
+    phrases = {word for word, _ in grouped if ' ' in word}
+    variants = phrase_variants(phrases)
+    starts = {variant.split(' ')[0] for variant in variants}
+
+    paired = collections.defaultdict(list)  # từ -> các câu song ngữ có dùng nó
+    for number, (english, _) in enumerate(pairs):
+        tokens = re.findall(r"[a-z']+", english.lower())
+        for head in {lemma(token) for token in tokens} | phrases_in(tokens, variants, starts):
+            if head:
+                paired[head].append(number)
+
+    frequency = collections.Counter()
+    phrase_examples = {}
+    for key, english, tokens in usable_sentences(source):
+        # Chữ viết hoa giữa câu thường là tên riêng (Tom, Boston), không tính.
+        for token in {t for t in re.findall(r"[A-Za-z']+", english) if t.islower()}:
+            head = lemma(token)
+            if head:
+                frequency[head] += 1
+        for phrase in phrases_in(tokens, variants, starts):
+            # "a blow in the face" không phải cụm động từ "blow in".
+            if (phrase, 'v') in grouped and follows_article(tokens, phrase, variants):
+                continue
+            frequency[phrase] += 1
+            if BLOCK_EN.search(english) or BLOCK_ENGLISH_ONLY.search(english):
+                continue
+            rank = (abs(len(tokens) - 8), len(english), key)
+            if phrase not in phrase_examples or rank < phrase_examples[phrase][0]:
+                phrase_examples[phrase] = (rank, english)
+
+    entries, lacking, bilingual = [], [], set()
+    for (word, pos), group in sorted(grouped.items()):
+        candidates = group['senses']
+        override = overrides.get((word, pos))
+        if not candidates and not override:
+            continue
+        numbers = paired.get(word, [])[:200]
+        chosen = None
+        if candidates:
+            chosen, _ = pick_sense(candidates, [all_vi[n] for n in numbers], len(all_vi), base_cache, all_vi)
+        meaning = shorten(override or candidates[chosen]['gloss'])
+        entry = {'id': f'{word}:{pos}', 'w': word, 'p': pos, 'm': meaning}
+        sound = ipa.get(word) or next((s['ipa'] for s in group['sounds'] if str(s['ipa']).startswith('/')), '')
+        if sound:
+            entry['i'] = sound
+        others = [c['gloss'] for i, c in enumerate(candidates) if i != chosen and len(c['gloss']) <= 60 and not c['gloss'].startswith('(') and c['gloss'] != meaning][:2]
+        if others:
+            entry['d'] = others
+        terms = gloss_terms(meaning)
+        scored = []
+        for number in numbers:
+            english, vietnamese = pairs[number]
+            count = len(english.split())
+            if 3 <= count <= 14 and len(english) <= 80 and len(vietnamese) <= 90 and not BLOCK_VI.search(vietnamese) and (not BLOCK_EN.search(english) or BLOCK_EN.search(word)):
+                scored.append(((not any(has_term(vietnamese.lower(), term) for term in terms), abs(count - 7), len(english), number), english, vietnamese))
+        if scored:
+            _, english, vietnamese = min(scored)
+            entry['x'] = [[english, vietnamese]]
+            bilingual.add(entry['id'])
+        elif chosen is not None:
+            for example in candidates[chosen]['examples']:
+                if example.get('text') and example.get('translation') and len(example['text']) <= 80 and not BLOCK_EN.search(example['text']):
+                    entry['x'] = [[example['text'], example['translation']]]
+                    break
+        if 'x' not in entry:
+            if word in phrase_examples:
+                entry['x'] = [[phrase_examples[word][1], '']]
+            elif ' ' not in word and word in frequency and pos in ('n', 'v', 'adj', 'adv'):
+                lacking.append((entry, word, {'n': 'noun', 'v': 'verb', 'adj': 'adjective', 'adv': 'adverb'}[pos]))
+        if entry['id'] in examples_by_hand:
+            entry['x'] = examples_by_hand[entry['id']]
+            bilingual.add(entry['id'])
+            lacking[:] = [row for row in lacking if row[0] is not entry]
+        entries.append(entry)
+
+    kinds = collections.Counter(word for word, _ in grouped)
+    add_english_examples(source, lacking, kinds, lemma, keep=1)
+    for entry in entries:  # "f": số câu có dùng từ, để kết quả tra xếp từ hay gặp lên trước
+        if frequency[entry['w']]:
+            entry['f'] = frequency[entry['w']]
+    return entries, frequency, bilingual
+
+
+def study_packs(entries, frequency, bilingual, known_words):
+    """Các gói học lấy từ kho mở rộng: từ hay gặp nhất trước."""
+    fine = lambda entry: 'x' in entry and not NOT_FOR_STUDY.search(entry['m']) and not BLOCK_VI.search(entry['m']) and not BLOCK_EN.search(entry['w'])
+    order = ('n', 'v', 'adj', 'adv')
+    best = {}
+    phrasal, idiom, seen = [], [], set()
+    for entry in entries:
+        word, pos = entry['w'], entry['p']
+        if not fine(entry):
+            continue
+        if ' ' in word:
+            if re.match(r'\((thông tục|từ lóng)\)', entry['m'], re.I):
+                continue
+            parts = word.split(' ')
+            if frequency[word] >= 1 and word not in seen:
+                seen.add(word)
+                (phrasal if pos == 'v' and len(parts) <= 3 and parts[1] in PARTICLES else idiom).append(entry)
+        elif pos in order and len(word) >= 3 and word not in known_words and len(entry['m']) <= 70 and frequency[word] >= 2:
+            rank = (entry['id'] not in bilingual, order.index(pos))
+            if word not in best or rank < best[word][0]:
+                best[word] = (rank, entry)
+    common = sorted((entry for _, entry in best.values()), key=lambda e: (-frequency[e['w']], e['w']))
+    by_use = lambda rows: sorted(rows, key=lambda e: (-frequency[e['w']], e['w']))
+    packs = [{'id': 'phrasal', 'name': 'Cụm động từ', 'icon': '🧩', 'rows': by_use(phrasal)},
+             {'id': 'idiom', 'name': 'Thành ngữ & cụm từ', 'icon': '💬', 'rows': by_use(idiom)}]
+    for number in range(BAND_LIMIT):
+        rows = common[number * BAND_SIZE:(number + 1) * BAND_SIZE]
+        if len(rows) >= 100:
+            packs.append({'id': f'x{number + 1}', 'name': f'Mở rộng {number + 1}', 'icon': '📚', 'rows': rows})
+    return packs
 
 
 def read_overrides():
@@ -296,7 +569,7 @@ def read_overrides():
 def main():
     source = pathlib.Path(sys.argv[1])
     words = read_words(source)
-    dictionary = read_dictionary(source, {word for word, _ in words})
+    dictionary = read_dictionary(source)
     pairs = read_pairs(source)
     ipa = read_ipa(source)
     overrides = read_overrides()
@@ -379,13 +652,16 @@ def main():
             lacking.append((entry, word, pos))
 
     # Thêm sau khi đã xếp thứ tự: câu một thứ tiếng không làm từ được ưu tiên học trước.
-    english_only = add_english_examples(source, lacking, words)
+    core_heads = {word.lower() for word, _ in words}
+    other_heads = {word for word in dictionary if SINGLE.fullmatch(word)} - core_heads
+    lemma = make_lemma(core_heads, other_heads)
+    english_only = add_english_examples(source, lacking, collections.Counter(word for word, _ in words), lemma)
     if len(sys.argv) > 2:  # danh sách nghĩa máy tự đoán, để người rà và ghi vào vocab-overrides.txt
         pathlib.Path(sys.argv[2]).write_text('\n'.join(sorted(unsure)) + '\n', encoding='utf-8')
 
     OUT.mkdir(parents=True, exist_ok=True)
     curated = json.loads((ROOT / 'scripts' / 'vocab-curated.json').read_text(encoding='utf-8'))
-    manifest = {'version': 1, 'levels': [], 'topics': [], 'special': []}
+    manifest = {'version': 2, 'levels': [], 'topics': [], 'special': [], 'more': []}
     seen_ids = set()
     everything = []
     for level in LEVELS:
@@ -411,7 +687,36 @@ def main():
             rows.append(entry)
         write(OUT / f"{pack['id']}.json", rows)
         manifest['special'].append({'id': pack['id'], 'name': pack['name'], 'icon': pack['icon'], 'note': pack['note'], 'count': len(rows)})
+    core_ids = {entry['id'] for _, entry in everything}
+    phrasebook = next((pack['items'] for pack in curated['packs'] if pack['id'] == 'pv'), [])
+    entries, frequency, bilingual = build_dictionary(source, dictionary, pairs, all_vi, ipa, overrides, core_ids, core_heads, lemma, base_cache, phrasebook)
+    function_words = {word for word, items in dictionary.items() if any(item['pos'] in ('pron', 'det', 'prep', 'conj', 'article') for item in items)}
+    familiar = core_heads | headwords(source)
+    # Dạng biến đổi của từ đã biết (became, younger, stolen) không phải từ mới để học.
+    familiar |= {form for word in familiar for form in forms(word)}
+    # Từ theo trình độ cũng cần "f" để khi tra ngược không bị từ hiếm chen lên trước.
+    for level in LEVELS:
+        rows = [entry for name, entry in everything if name == level.lower()]
+        for entry in rows:
+            if frequency[entry['w'].lower()]:
+                entry['f'] = frequency[entry['w'].lower()]
+        write(OUT / f'{level.lower()}.json', rows)
+    for pack in study_packs(entries, frequency, bilingual, familiar | function_words | set('ought gonna wanna gotta cannot'.split())):
+        rows = pack.pop('rows')
+        write(OUT / f"{pack['id']}.json", rows)
+        manifest['more'].append({**pack, 'count': len(rows)})
+    shards = collections.defaultdict(list)
+    for entry in entries:
+        shards[shard_key(entry['w'])].append(entry)
+    (OUT / 'dict').mkdir(exist_ok=True)
+    for stale in (OUT / 'dict').glob('*.json'):
+        stale.unlink()
+    for key, rows in shards.items():
+        write(OUT / 'dict' / f'{key}.json', rows)
+    manifest['dictionary'] = {'count': len(entries), 'shards': sorted(shards)}
     write(OUT / 'index.json', manifest)
+    print(f"kho mo rong: {len(entries)} muc, {sum(1 for e in entries if 'x' in e)} co cau vi du, {len(shards)} manh;",
+          'goi:', {p['id']: p['count'] for p in manifest['more']})
     total_words = sum(level['count'] for level in manifest['levels'])
     with_example = sum(1 for _, entry in everything if entry.get('x'))
     print(f'{total_words} tu theo trinh do, {with_example} co cau vi du ({english_only} chi co tieng Anh); bo {missing} tu khong co nghia')

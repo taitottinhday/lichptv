@@ -22,7 +22,10 @@ async function listOfflineFiles(distRoot, directory = distRoot) {
     if (!isAlarmVoice && !CACHEABLE_EXTENSIONS.has(extname(entry.name).toLowerCase())) continue;
     const fileInfo = await stat(filePath);
     if (fileInfo.size > MAX_CACHEABLE_FILE_SIZE) continue;
-    files.push(`/${relative(distRoot, filePath).split(sep).join('/')}`);
+    const served = relative(distRoot, filePath).split(sep).join('/');
+    // Kho từ mở rộng (hàng trăm file, hơn chục MB) chỉ tải khi tra hay học tới, không tải trước.
+    if (/^vocab\/(dict\/|x\d+\.json$|phrasal\.json$|idiom\.json$)/.test(served)) continue;
+    files.push(`/${served}`);
   }
 
   return files;
