@@ -1650,6 +1650,18 @@ async function removeDownload(songId) {
   }
 }
 
+// iPhone đã ghim app ra màn hình chính mở link web trong khung trình duyệt riêng, chưa đăng nhập TikTok.
+// Gọi thẳng app TikTok (snssdk1233 là scheme TikTok đăng ký) để dùng tài khoản đang có trên máy.
+function setupTikTokTiles() {
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!isIos) return; // Android và máy tính: link https tự mở app (nếu có) hoặc trang TikTok.
+  document.querySelectorAll('[data-tiktok-open]').forEach((link) => {
+    link.href = 'snssdk1233://';
+    link.removeAttribute('target');
+  });
+  document.querySelectorAll('[data-tiktok-web]').forEach((link) => { link.hidden = false; });
+}
+
 function setupMusicApp() {
   const newestIds = [...NEW_KARAOKE_SONGS].reverse()
     .map((item) => UNIQUE_KARAOKE_SONGS.find((song) => song.title === item.title)?.songId).filter(Boolean);
@@ -2014,6 +2026,7 @@ function saveEditedKaraokeLyrics() {
 
 function bindKaraoke() {
   setupMusicApp();
+  setupTikTokTiles();
   const audio = $('#karaokeAudioElement');
   if (audio) {
     setKaraokeAudioVolume($('#karaokeAudioVolume')?.value ?? 0.8);

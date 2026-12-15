@@ -245,6 +245,16 @@ body.sp-open .call-overlay, body.np-mini-on .call-overlay, body.karaoke-modal-op
 .music-tile b { font-size: 30px; }
 @keyframes music-spin { to { transform: rotate(360deg); } }
 
+/* ---- Ô "Lướt TikTok": mở app TikTok trên máy ---- */
+.tiktok-tile { display: flex; align-items: center; gap: 14px; margin: 12px 0 0; padding: 16px 18px; border-radius: 18px; background: #121212; color: #fff; text-align: left; text-decoration: none; box-shadow: -4px 0 0 rgba(37, 244, 238, .85), 4px 0 0 rgba(254, 44, 85, .85), 0 12px 26px rgba(18, 18, 18, .24); }
+.tiktok-tile > span:nth-child(2) { flex: 1; min-width: 0; }
+.tiktok-tile strong { display: block; font-size: 19px; letter-spacing: -.02em; }
+.tiktok-tile small { display: block; color: rgba(255, 255, 255, .8); font-size: 12px; font-weight: 600; }
+.tiktok-tile b { font-size: 30px; }
+.tiktok-disc { display: grid; flex: 0 0 48px; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .12); font-size: 24px; }
+.tiktok-web { display: block; margin-top: 10px; color: inherit; font-size: 12px; font-weight: 600; text-align: center; opacity: .75; }
+.tiktok-web[hidden] { display: none; }
+
 /* ---- Máy tính bảng ngang / máy tính ---- */
 @media (min-width: 900px) {
   .sp-app { display: grid; grid-template-columns: var(--sp-side-w) minmax(0, 1fr); grid-template-rows: 64px minmax(0, 1fr); gap: 0 8px; padding: 0 8px 8px; background: var(--sp-base); }
