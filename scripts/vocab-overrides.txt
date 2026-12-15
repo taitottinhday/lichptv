@@ -1,0 +1,1326 @@
+# Nghĩa sửa tay cho các từ mà cách chọn tự động lấy nghĩa lạ. Mỗi dòng: từ|loại|nghĩa
+have|v|có
+get|v|nhận được, có được; trở nên
+say|v|nói
+make|v|làm, tạo ra
+like|v|thích
+go|v|đi
+come|v|đến, tới
+how|adv|như thế nào; bao nhiêu
+very|adv|rất
+time|n|thời gian; lần
+tell|v|kể, bảo, nói cho ai biết
+need|modal|cần
+see|v|nhìn thấy; hiểu
+take|v|lấy, cầm; mất (thời gian)
+look|n|cái nhìn; vẻ ngoài
+look|v|nhìn; trông có vẻ
+love|n|tình yêu
+give|v|cho, đưa, tặng
+rain|v|mưa
+school|n|trường học
+play|n|vở kịch
+play|v|chơi; chơi (nhạc cụ)
+could|modal|có thể (quá khứ của can)
+house|n|ngôi nhà
+only|adj|duy nhất
+try|n|lần thử
+still|adj|đứng yên
+call|n|cuộc gọi
+feel|v|cảm thấy
+drink|v|uống
+happen|v|xảy ra
+way|n|cách; con đường
+back|adv|trở lại
+right|adj|đúng; bên phải
+right|adv|đúng, ngay
+change|n|sự thay đổi; tiền lẻ
+back|n|lưng
+night|n|ban đêm
+turn|n|lượt; chỗ rẽ
+turn|v|rẽ, quay
+watch|n|đồng hồ đeo tay
+watch|v|xem, theo dõi
+finish|n|phần kết thúc
+open|adj|đang mở
+run|n|cuộc chạy
+put|v|đặt, để
+student|n|học sinh, sinh viên
+walk|n|cuộc đi bộ
+break|v|làm vỡ, làm gãy
+forget|v|quên
+swim|n|lần bơi
+brother|n|anh trai, em trai
+hard|adv|chăm chỉ, hết sức
+wear|v|mặc, đeo, đội
+woman|n|phụ nữ
+kill|v|giết
+cry|n|tiếng khóc, tiếng kêu
+answer|n|câu trả lời
+sorry|adj|xin lỗi; lấy làm tiếc
+often|adv|thường xuyên
+important|adj|quan trọng
+phone|n|điện thoại
+phone|v|gọi điện
+same|adj|giống nhau
+sister|n|chị gái, em gái
+happy|adj|vui, hạnh phúc
+job|n|công việc
+great|adj|tuyệt vời; to lớn
+sell|v|bán
+miss|v|nhớ; lỡ, bỏ lỡ
+move|n|bước đi; việc chuyển nhà
+catch|n|cú bắt
+catch|v|bắt lấy; kịp (xe, tàu)
+cook|n|người nấu ăn
+apple|n|quả táo
+free|adj|rảnh; miễn phí; tự do
+pretty|adj|xinh xắn
+bring|v|mang đến
+reading|n|việc đọc
+show|v|cho xem, chỉ cho
+matter|n|vấn đề, chuyện
+visit|n|chuyến thăm
+glass|n|cái ly; thủy tinh
+enjoy|v|thích thú, tận hưởng
+sick|adj|ốm, bị bệnh
+six|số|sáu
+wish|n|điều ước
+worry|n|nỗi lo
+check|n|việc kiểm tra
+fine|adj|ổn, khỏe; tốt
+chicken|n|con gà; thịt gà
+exercise|v|tập thể dục
+point|n|điểm; ý chính
+solve|v|giải quyết
+drop|v|đánh rơi, làm rơi
+date|n|ngày tháng; buổi hẹn hò
+post|n|bưu điện; bài đăng
+body|n|cơ thể
+shower|n|vòi tắm hoa sen; cơn mưa rào
+ice|n|đá lạnh
+present|n|món quà
+past|adv|ngang qua
+feed|n|thức ăn cho vật nuôi
+well|adj|khỏe mạnh
+well|adv|tốt, giỏi
+information|n|thông tin
+paper|n|giấy; tờ báo
+plane|n|máy bay
+match|n|trận đấu; que diêm
+club|n|câu lạc bộ
+practice|n|sự luyện tập
+step|v|bước
+strong|adj|mạnh, khỏe
+in|adv|ở trong
+on|adv|tiếp tục; đang bật
+all|adv|hoàn toàn
+up|adv|lên; dậy
+so|adv|vì vậy; đến thế
+use|n|việc sử dụng; công dụng
+help|n|sự giúp đỡ
+try|v|cố gắng; thử
+lot|n|rất nhiều
+still|adv|vẫn còn
+call|v|gọi; gọi điện
+feel|n|cảm giác
+after|adv|sau đó
+back|adj|phía sau
+next|adv|tiếp theo
+die|v|chết, qua đời
+lose|v|mất; thua
+sure|adv|chắc chắn
+fall|v|rơi, ngã
+break|n|giờ nghỉ
+space|n|không gian; chỗ trống
+train|v|luyện tập; đào tạo
+drive|v|lái xe
+hand|v|đưa cho
+interest|n|sự quan tâm, sở thích
+move|v|di chuyển; chuyển nhà
+trust|v|tin tưởng
+travel|n|việc du lịch
+check|v|kiểm tra
+exist|v|tồn tại
+market|n|chợ; thị trường
+order|v|gọi món, đặt hàng; ra lệnh
+suggest|v|gợi ý, đề nghị
+head|v|đi về hướng; đứng đầu
+blood|n|máu
+drop|n|giọt
+weight|n|cân nặng
+clear|adj|rõ ràng
+voice|n|giọng nói
+pass|v|đi qua; thi đỗ
+wet|adj|ướt
+wallet|n|cái ví
+force|n|lực; lực lượng
+land|v|hạ cánh
+effort|n|nỗ lực
+improve|v|cải thiện, tiến bộ
+deal|n|thỏa thuận
+offer|n|lời đề nghị
+license|v|cấp phép
+issue|n|vấn đề; số phát hành
+figure|n|con số; hình dáng; nhân vật
+current|adj|hiện tại
+approach|n|cách tiếp cận
+content|n|nội dung
+sector|n|lĩnh vực, khu vực (kinh tế)
+stereotype|n|định kiến, khuôn mẫu
+disability|n|sự khuyết tật
+resilient|adj|kiên cường, mau hồi phục
+schedule|n|lịch trình, thời khóa biểu
+shift|v|chuyển, dời, thay đổi
+ward|n|khoa, buồng bệnh; phường
+bank|n|ngân hàng
+spring|n|mùa xuân
+capital|n|thủ đô; vốn
+term|n|học kỳ; thuật ngữ; kỳ hạn
+claim|v|khẳng định; đòi (quyền lợi)
+park|n|công viên
+light|adj|nhẹ; sáng
+leave|v|rời đi; để lại
+set|v|đặt; thiết lập
+order|n|thứ tự; đơn hàng; mệnh lệnh
+plant|n|cây, thực vật
+note|n|ghi chú
+fit|adj|khỏe mạnh; vừa vặn
+pressure|n|áp lực; áp suất
+environment|n|môi trường
+sensible|adj|biết điều, hợp lý
+cherish|v|trân trọng, nâng niu
+present|adj|có mặt; hiện tại
+subject|n|chủ đề; môn học
+right|n|quyền
+present|v|trình bày; trao tặng
+own|v|sở hữu, làm chủ
+short|adv|đột ngột; bị hụt, không tới đích
+live|adj|trực tiếp (truyền hình); còn sống
+room|v|ở trọ, ở chung phòng
+extreme|adj|cực độ, vô cùng; cực đoan
+prehistoric|adj|(thuộc) tiền sử
+back|v|ủng hộ; lùi (xe)
+please|v|làm vui lòng, làm hài lòng
+DVD|n|đĩa DVD
+Friday|n|thứ Sáu
+Monday|n|thứ Hai
+TV|n|ti vi, máy truyền hình
+Thursday|n|thứ Năm
+Tuesday|n|thứ Ba
+Wednesday|n|thứ Tư
+about|adv|khoảng, chừng; quanh quẩn
+along|adv|đi tiếp, tiến lên; đi cùng
+are|v|là, thì, ở (đi với you, we, they)
+band|n|ban nhạc; dải băng
+bar|n|quán bar; thanh, thỏi
+basketball|n|bóng rổ
+bedroom|n|phòng ngủ
+bed|n|cái giường
+below|adv|ở phía dưới
+be|v|là, thì, ở
+bike|n|xe đạp
+birth|n|sự sinh ra, sự ra đời
+block|n|tòa nhà, khu nhà; khối, tảng
+board|n|cái bảng; tấm ván
+boat|n|thuyền, tàu nhỏ
+bye|n|lời chào tạm biệt
+cafe|n|quán cà phê
+cartoon|n|phim hoạt hình; tranh biếm họa
+cheese|n|phô mai
+classroom|n|phòng học, lớp học
+clean|v|lau dọn, làm sạch
+closed|adj|đóng, đóng cửa
+coat|n|áo khoác
+coke|n|nước ngọt Coca
+college|n|trường cao đẳng, đại học
+color|v|tô màu; nhuộm
+contest|n|cuộc thi
+couch|n|ghế sofa dài
+cousin|n|anh chị em họ
+cow|n|con bò (sữa)
+cute|adj|dễ thương, xinh xắn
+delicious|adj|ngon, thơm ngon
+design|n|thiết kế; bản phác thảo
+did|v|đã làm (quá khứ của do)
+dinner|n|bữa tối
+doctor|n|bác sĩ
+does|v|làm (đi với he, she, it)
+doing|v|đang làm
+drama|n|kịch; phim chính kịch
+dress|n|váy liền, đầm
+drive|n|chuyến lái xe
+either|adv|cũng (không)
+eye|n|con mắt
+favorite|n|người hay thứ mình thích nhất
+favorite|adj|yêu thích nhất
+file|n|tệp, hồ sơ
+grandpa|n|ông (nội, ngoại)
+gray|adj|màu xám
+gray|n|màu xám
+had|v|đã có (quá khứ của have)
+hamburger|n|bánh hăm-bơ-gơ
+has|v|có (đi với he, she, it)
+headache|n|cơn đau đầu
+hello|n|lời chào
+hi|thán từ|chào!
+is|v|là, thì, ở (đi với he, she, it)
+jeans|n|quần bò, quần jean
+jewelry|n|đồ trang sức
+kid|n|đứa trẻ, trẻ con
+kite|n|con diều
+leaf|n|chiếc lá
+mail|n|thư từ, bưu phẩm
+meeting|n|cuộc họp, buổi gặp
+mommy|n|mẹ, má
+movie|n|bộ phim
+mum|n|mẹ
+neighbor|n|hàng xóm
+no|adv|không
+office|n|văn phòng
+orange|adj|màu cam
+outside|adv|ở ngoài, bên ngoài
+pants|n|quần dài
+partner|n|bạn đời; đối tác, bạn cùng cặp
+pet|n|thú cưng
+piano|n|đàn piano
+pop|n|nhạc pop
+practice|v|luyện tập
+purple|n|màu tím
+reporter|n|phóng viên
+restaurant|n|nhà hàng, quán ăn
+review|n|bài đánh giá; sự xem lại
+ride|n|chuyến đi (xe, ngựa)
+row|n|hàng, dãy
+ruler|n|cái thước kẻ
+salad|n|món rau trộn, xa lát
+sandwich|n|bánh mì kẹp
+self|n|bản thân
+shelf|n|cái kệ, cái giá
+sixteen|số|mười sáu
+social|adj|thuộc xã hội; giao lưu
+sofa|n|ghế sofa
+spell|n|một đợt ngắn; bùa mê
+stand|n|quầy, sạp; khán đài
+stop|n|trạm dừng; sự dừng lại
+supermarket|n|siêu thị
+super|adj|tuyệt vời, siêu
+surf|n|sóng vỗ bờ
+survey|n|cuộc khảo sát
+taxi|n|xe taxi
+technology|n|công nghệ
+television|n|truyền hình, ti vi
+ten|số|mười
+thirty|số|ba mươi
+today|adv|hôm nay
+trousers|n|quần dài
+tube|n|cái ống; tàu điện ngầm (Anh)
+underline|n|đường gạch dưới
+vacation|n|kỳ nghỉ
+video|n|video, đoạn phim
+waiter|n|nam phục vụ bàn
+waitress|n|nữ phục vụ bàn
+wake|n|vệt nước sau tàu
+warm|adj|ấm, ấm áp
+was|v|đã là, đã ở (quá khứ của be, số ít)
+welcome|thán từ|chào mừng!
+were|v|đã là, đã ở (quá khứ của be, số nhiều)
+would|modal|sẽ (trong quá khứ); muốn, xin (lịch sự)
+yet|adv|chưa; vẫn còn
+zoo|n|sở thú
+wonderful|adj|tuyệt vời, kỳ diệu
+usually|adv|thường, thường thường
+rainy|adj|có mưa, hay mưa
+sad|adj|buồn, buồn bã
+sailor|n|thủy thủ
+shopping|n|việc mua sắm
+sight|n|thị lực; cảnh tượng
+snowy|adj|phủ đầy tuyết
+speech|n|bài phát biểu; lời nói
+spy|n|gián điệp
+start|n|sự bắt đầu, lúc bắt đầu
+bowl|n|cái bát, cái tô
+boring|adj|chán, tẻ nhạt
+both|adv|cả hai
+breakfast|n|bữa sáng
+bucket|n|cái xô
+chocolate|n|sô cô la
+cinema|n|rạp chiếu phim
+circle|n|hình tròn, vòng tròn
+collection|n|bộ sưu tập
+cover|n|bìa sách; vỏ bọc
+daddy|n|ba, bố
+dear|adj|thân mến, thân yêu
+driver|n|tài xế, người lái xe
+excited|adj|hào hứng, phấn khích
+exciting|adj|hấp dẫn, thú vị
+excuse|n|lời xin lỗi; cái cớ
+fun|n|niềm vui, trò vui
+glad|adj|vui mừng
+guitar|n|đàn ghi ta
+hall|n|hội trường, sảnh
+hobby|n|sở thích
+interviewer|n|người phỏng vấn
+item|n|món, mục
+later|adv|sau đó, lát nữa
+little|adj|nhỏ, bé
+lunch|n|bữa trưa
+notebook|n|quyển vở, sổ ghi chép
+picnic|n|buổi dã ngoại
+wheel|n|bánh xe
+festival|n|lễ hội
+celebrate|v|ăn mừng, tổ chức kỷ niệm
+celebration|n|lễ kỷ niệm, buổi ăn mừng
+broken|adj|bị vỡ, bị hỏng
+album|n|tập ảnh; album nhạc
+IT|n|công nghệ thông tin
+additional|adj|thêm, bổ sung
+addition|n|phép cộng; sự thêm vào
+adjust|v|điều chỉnh
+adult|adj|trưởng thành, người lớn
+advanced|adj|nâng cao; tiên tiến
+advantage|n|lợi thế, ưu điểm
+affair|n|công việc, sự việc; chuyện ngoại tình
+agency|n|cơ quan, đại lý, công ty dịch vụ
+agent|n|đại lý, người đại diện
+aisle|n|lối đi giữa hai dãy (ghế, kệ hàng)
+alright|adv|ổn, được
+anywhere|adv|bất cứ đâu
+apartment|n|căn hộ
+apart|adv|cách nhau; tách ra
+apparently|adv|hình như, có vẻ như
+apply|v|nộp đơn xin; áp dụng; bôi
+appointment|n|cuộc hẹn; sự bổ nhiệm
+appreciate|v|trân trọng, biết ơn
+argue|v|tranh cãi, tranh luận
+assistant|adj|phụ, trợ lý
+association|n|hiệp hội; sự liên kết
+attempt|n|sự cố gắng, lần thử
+award|n|giải thưởng
+awful|adj|tồi tệ, kinh khủng
+badly|adv|tệ, dở; rất, lắm
+bake|v|nướng (bằng lò)
+banking|n|ngành ngân hàng
+bank|v|gửi tiền ở ngân hàng
+barbecue|n|tiệc nướng ngoài trời
+barber|n|thợ cắt tóc (nam)
+bargain|n|món hời; sự mặc cả
+batch|n|mẻ, đợt
+battery|n|pin, ắc quy
+bay|n|vịnh
+bear|v|chịu đựng; mang
+been|v|đã (từng) là, ở (phân từ của be)
+bench|n|ghế dài
+blonde|adj|(tóc) vàng hoe
+brainstorm|n|buổi động não; ý tưởng chợt đến
+bra|n|áo ngực
+breeze|n|làn gió nhẹ
+brilliant|adj|xuất sắc; rực rỡ
+cafeteria|n|nhà ăn tự phục vụ
+can|n|lon, hộp kim loại
+carrot|n|củ cà rốt
+cassette|n|băng cát xét
+center|n|trung tâm
+centimeter|n|xăng-ti-mét
+cereal|n|ngũ cốc
+chart|n|biểu đồ, sơ đồ
+chili|n|quả ớt
+chirp|n|tiếng chim hót líu lo
+cleaner|n|người dọn vệ sinh; chất tẩy rửa
+click|v|nhấp chuột, bấm
+climbing|n|môn leo núi
+cola|n|nước ngọt cô la
+comic|n|truyện tranh; diễn viên hài
+comparative|n|cấp so sánh hơn
+confuse|v|làm bối rối; nhầm lẫn
+contact|n|sự liên lạc; người quen
+contact|v|liên lạc, liên hệ
+cooker|n|bếp nấu, nồi nấu
+cooler|n|thùng giữ lạnh
+copy|v|sao chép; bắt chước
+correctly|adv|một cách đúng, chính xác
+court|n|tòa án; sân (tennis...)
+crazy|adj|điên; mê, cuồng
+credit|n|tín dụng; công lao
+cricket|n|môn cricket; con dế
+crime|n|tội phạm, tội ác
+crisp|n|khoai tây lát chiên giòn
+cross|n|cây thánh giá; dấu chữ thập
+crown|n|vương miện
+cruise|n|chuyến du ngoạn bằng tàu biển
+cupboard|n|tủ đựng (bát đĩa, đồ)
+curry|n|món cà ri
+curse|n|lời nguyền; câu chửi
+cycling|n|môn đạp xe
+dancer|n|vũ công, người nhảy
+daylight|n|ánh sáng ban ngày
+diet|n|chế độ ăn; ăn kiêng
+direction|n|phương hướng; chỉ dẫn
+direct|adj|trực tiếp, thẳng
+disco|n|sàn nhảy; nhạc disco
+display|n|sự trưng bày; màn hình
+done|v|đã làm xong (phân từ của do)
+downtown|adv|ở hoặc vào trung tâm thành phố
+draw|n|trận hòa; sự rút thăm
+drill|n|máy khoan; bài luyện tập
+drugstore|n|hiệu thuốc (kiêm bán tạp hóa)
+editor|n|biên tập viên
+educational|adj|mang tính giáo dục
+elderly|adj|lớn tuổi, cao tuổi
+elsewhere|adv|ở nơi khác
+embarrassing|adj|đáng xấu hổ, ngượng ngùng
+ending|n|đoạn kết, phần cuối
+energetic|adj|tràn đầy năng lượng
+entrance|n|lối vào
+episode|n|tập (phim); giai đoạn
+essay|n|bài tiểu luận, bài văn
+euro|n|đồng euro
+exam|n|kỳ thi, bài thi
+expression|n|sự biểu lộ; cách diễn đạt
+express|n|tàu nhanh; chuyển phát nhanh
+extra|adj|thêm, phụ
+extra|adv|thêm; đặc biệt
+fancy|adj|sang trọng, cầu kỳ
+fantastic|adj|tuyệt vời
+fascinating|adj|hấp dẫn, cuốn hút
+fault|n|lỗi
+fee|n|phí, lệ phí
+fiction|n|truyện hư cấu, tiểu thuyết
+figure|v|nghĩ, cho rằng; tính ra
+final|n|trận chung kết
+fix|n|cách khắc phục
+folder|n|bìa kẹp hồ sơ; thư mục
+fool|n|kẻ ngốc
+forward|adv|về phía trước
+fridge|n|tủ lạnh
+frying|n|sự chiên rán
+fry|n|khoai tây chiên
+function|v|hoạt động, vận hành
+furniture|n|đồ nội thất
+further|adj|thêm nữa; xa hơn
+gallery|n|phòng trưng bày
+garlic|n|tỏi
+gas|n|khí đốt; (Mỹ) xăng
+given|adj|cụ thể, nhất định
+globe|n|quả địa cầu
+good-looking|adj|ưa nhìn, đẹp
+granddad|n|ông (nội, ngoại)
+granny|n|bà (nội, ngoại)
+greatly|adv|rất nhiều, vô cùng
+grilled|adj|được nướng (trên vỉ)
+half-price|adv|với nửa giá
+hate|v|ghét, căm ghét
+headphone|n|tai nghe
+highway|n|đường cao tốc, quốc lộ
+hike|n|chuyến đi bộ đường dài
+horror|n|nỗi kinh hoàng; thể loại kinh dị
+host|n|chủ nhà; người dẫn chương trình
+however|adv|tuy nhiên; dù thế nào
+impact|n|tác động, ảnh hưởng
+importantly|adv|một cách quan trọng
+impossible|adj|không thể, bất khả thi
+inch|n|in-sơ (2,54 cm)
+instant|adj|tức thì; (đồ) ăn liền
+intelligence|n|trí thông minh
+jam|n|mứt; tắc đường
+jelly|n|thạch
+junior|adj|cấp dưới; nhỏ tuổi hơn
+junk|n|đồ bỏ đi, đồ linh tinh
+kindly|adj|tử tế, tốt bụng
+kind|adj|tử tế, tốt bụng
+kit|n|bộ đồ nghề, bộ dụng cụ
+latest|adj|mới nhất
+left-hand|adj|bên tay trái
+left|n|phía bên trái
+leisure|n|thời gian rảnh
+level|n|mức độ, trình độ; tầng
+load|n|khối hàng; gánh nặng
+loose|adj|lỏng, rộng
+loudly|adv|to tiếng, ầm ĩ
+magic|adj|kỳ diệu, thuộc phép thuật
+magic|n|phép thuật; ảo thuật
+major|adj|chính, lớn, quan trọng
+male|n|đàn ông, nam giới; con đực
+mall|n|trung tâm mua sắm
+marvelous|adj|tuyệt diệu
+matter|v|quan trọng, có ý nghĩa
+mean|adj|keo kiệt; xấu tính
+medical|adj|thuộc y tế, y khoa
+melon|n|quả dưa (dưa lưới)
+midday|n|buổi trưa
+might|modal|có lẽ, có thể
+mood|n|tâm trạng
+motorway|n|đường cao tốc
+mug|n|cái ca, cốc có quai
+native|adj|bản địa; (tiếng) mẹ đẻ
+net|adj|(trọng lượng, thu nhập) ròng
+occupation|n|nghề nghiệp
+offer|v|đề nghị, mời; cung cấp
+opposite|adj|đối diện; ngược lại
+overweight|adj|thừa cân
+pal|n|bạn thân, bạn chí cốt
+panic|n|sự hoảng loạn
+park|v|đỗ xe
+passage|n|đoạn văn; lối đi
+pass|n|thẻ ra vào; sự thi đỗ
+peaceful|adj|yên bình, thanh bình
+pence|n|xu (tiền Anh)
+perform|v|biểu diễn; thực hiện
+perfume|n|nước hoa
+petrol|n|xăng
+physically|adv|về thể chất
+physical|adj|thuộc thể chất; vật chất
+pile|n|đống, chồng
+pink|n|màu hồng
+plastic|adj|bằng nhựa
+plate|n|cái đĩa
+playful|adj|tinh nghịch, ham vui
+policewoman|n|nữ cảnh sát
+pollute|v|làm ô nhiễm
+post|v|gửi (thư); đăng (bài)
+pride|n|niềm tự hào; lòng tự trọng
+probably|adv|có lẽ, chắc là
+progressive|adj|tiến bộ; tăng dần
+provide|v|cung cấp
+pro|n|dân chuyên nghiệp
+punctuation|n|dấu câu
+purple|adj|màu tím
+quietly|adv|một cách lặng lẽ, khẽ khàng
+quiz|n|câu đố, cuộc thi đố
+racket|n|cái vợt
+range|n|phạm vi, loạt
+rap|n|nhạc rap
+rating|n|sự xếp hạng, điểm đánh giá
+ray|n|tia (sáng, nắng)
+realize|v|nhận ra
+receipt|n|biên lai, hóa đơn
+receptionist|n|nhân viên lễ tân
+recycle|v|tái chế
+refer|v|nhắc đến; tham khảo
+refrigerator|n|tủ lạnh
+regular|adj|đều đặn, thường xuyên
+relaxed|adj|thư giãn, thoải mái
+relax|v|thư giãn, nghỉ ngơi
+remind|v|nhắc nhở
+remote|adj|xa xôi, hẻo lánh
+retired|adj|đã nghỉ hưu
+retire|v|nghỉ hưu
+reveal|v|tiết lộ, để lộ
+roll|n|cuộn; ổ bánh mì nhỏ
+romantic|adj|lãng mạn
+rope|n|dây thừng
+roughly|adv|khoảng chừng; thô bạo
+roundabout|n|bùng binh, vòng xoay
+royal|adj|thuộc hoàng gia
+ruin|v|làm hỏng, phá hủy
+rumor|n|tin đồn
+runner|n|người chạy bộ, vận động viên chạy
+rush|n|sự vội vã
+sake|n|lợi ích (for the sake of: vì)
+scale|n|quy mô; cái cân; vảy
+scene|n|cảnh; hiện trường
+scientific|adj|thuộc khoa học
+script|n|kịch bản
+semester|n|học kỳ
+senior|adj|cấp cao; lớn tuổi hơn
+sew|v|may, khâu
+shade|n|bóng râm, bóng mát
+shampoo|n|dầu gội đầu
+shell|n|vỏ (sò, trứng)
+short|n|quần soóc; phim ngắn
+shout|n|tiếng hét
+significant|adj|đáng kể, quan trọng
+silently|adv|một cách im lặng
+sink|n|bồn rửa
+situation|n|tình huống, hoàn cảnh
+skate|n|giày trượt
+skiing|n|môn trượt tuyết
+slide|n|cầu trượt; trang chiếu
+smooth|adj|mịn, nhẵn; suôn sẻ
+snack|n|món ăn vặt
+soda|n|nước sô đa, nước ngọt có ga
+soft|adj|mềm, mềm mại
+softly|adv|nhẹ nhàng, êm ái
+somewhere|adv|ở đâu đó
+spaghetti|n|mì Ý
+specific|adj|cụ thể
+split|adj|bị chia ra, bị nứt
+spread|n|sự lan rộng
+staff|n|nhân viên
+steak|n|bít tết
+strength|n|sức mạnh
+string|n|sợi dây
+suit|n|bộ com lê, bộ vét
+superstar|n|siêu sao
+supper|n|bữa tối
+surname|n|họ (trong họ tên)
+sweater|n|áo len chui đầu
+sweet|n|kẹo, món ngọt
+swimsuit|n|đồ bơi
+symbol|n|biểu tượng
+terrify|v|làm kinh hãi, làm khiếp sợ
+text|n|văn bản; tin nhắn
+text|v|nhắn tin
+tidy|v|dọn dẹp, sắp xếp gọn gàng
+tights|n|quần tất
+tip|n|mẹo; tiền boa
+track|n|đường ray; dấu vết; bài hát
+tram|n|xe điện
+traveler|n|du khách, người đi du lịch
+treasure|n|kho báu
+trouble|n|rắc rối, khó khăn
+underwater|adj|ở dưới nước
+unhappy|adj|không vui, bất hạnh
+unhealthy|adj|không lành mạnh, không tốt cho sức khỏe
+uniform|adj|đồng đều, giống nhau
+unit|n|đơn vị; bài (trong sách)
+unpleasant|adj|khó chịu
+unusual|adj|bất thường, khác lạ
+violent|adj|bạo lực; dữ dội
+web|n|mạng (internet); mạng nhện
+weekly|adj|hàng tuần
+wheelchair|n|xe lăn
+widely|adv|rộng rãi
+wool|n|len
+worried|adj|lo lắng
+zone|n|khu vực, vùng
+attempt|v|cố gắng, thử
+principal|adj|chính, chủ yếu
+abandon|v|bỏ rơi, từ bỏ
+able|adj|có thể, có khả năng
+aboard|adv|ở trên tàu, xe, máy bay
+above|adj|ở trên, nói trên
+absorb|v|hấp thụ, thấm hút
+academic|adj|thuộc học thuật, học đường
+accessible|adj|dễ tiếp cận
+accessory|n|phụ kiện
+access|n|quyền truy cập; lối vào
+account|v|(account for) giải thích; chiếm
+accustom|v|làm cho quen
+address|v|phát biểu trước; giải quyết (vấn đề)
+admiration|n|sự ngưỡng mộ
+adorable|adj|đáng yêu
+advance|v|tiến lên; thăng tiến
+adviser|n|cố vấn
+affection|n|tình cảm, sự yêu mến
+agenda|n|chương trình nghị sự
+aggressive|adj|hung hăng, hiếu chiến
+agreement|n|sự đồng ý; thỏa thuận
+allowance|n|tiền trợ cấp, tiền tiêu vặt
+aloud|adv|(đọc) thành tiếng
+alternative|adj|thay thế, khác
+alternative|n|sự lựa chọn khác
+amazing|adj|đáng kinh ngạc, tuyệt vời
+ambitious|adj|đầy tham vọng, hoài bão
+animation|n|phim hoạt hình; sự sôi nổi
+announcement|n|thông báo
+annoyance|n|sự khó chịu, bực mình
+anti|adj|chống lại, phản đối
+anxiously|adv|một cách lo lắng
+apparent|adj|rõ ràng; có vẻ
+arise|v|nảy sinh, xuất hiện
+aspirin|n|thuốc át-pi-rin
+assignment|n|bài tập, nhiệm vụ được giao
+assume|v|cho rằng, giả định
+athletic|adj|khỏe khoắn, giỏi thể thao
+atmosphere|n|bầu không khí; khí quyển
+attachment|n|tệp đính kèm; sự gắn bó
+attraction|n|điểm thu hút; sức hút
+awesome|adj|tuyệt vời, đáng nể
+backache|n|chứng đau lưng
+backpacking|n|du lịch bụi
+backpack|n|ba lô
+baker|n|thợ làm bánh
+balance|n|sự cân bằng; số dư
+barbecue|v|nướng (thịt) ngoài trời
+barely|adv|vừa đủ, hầu như không
+base|v|dựa trên, đặt cơ sở
+bathe|v|tắm
+beautifully|adv|một cách đẹp đẽ, tuyệt đẹp
+bin|n|thùng rác
+block|v|chặn, ngăn chặn
+board|v|lên (tàu, máy bay)
+bomb|v|ném bom
+book|v|đặt trước (vé, phòng)
+boom|n|sự bùng nổ, tăng trưởng nhanh
+boot|n|giày ống, ủng
+boredom|n|sự buồn chán
+bother|n|sự phiền phức
+bow|n|cái nơ; cái cung
+branch|v|phân nhánh
+breakthrough|n|bước đột phá
+breeding|n|sự chăn nuôi, sinh sản
+broadcast|n|chương trình phát sóng
+broccoli|n|bông cải xanh
+buddy|n|bạn thân
+bullet|n|viên đạn
+bunch|n|chùm, bó
+bureau|n|cơ quan, cục
+burn|v|đốt, cháy; làm bỏng
+bust|v|làm vỡ, làm hỏng; bắt giữ
+caller|n|người gọi điện
+capsule|n|viên nang
+careless|adj|bất cẩn, cẩu thả
+casual|adj|thoải mái, không trang trọng
+challenging|adj|đầy thử thách
+chaos|n|sự hỗn loạn
+charge|n|phí; sự buộc tội; sự sạc
+charity|n|tổ chức từ thiện; lòng từ thiện
+charm|n|sự quyến rũ
+chat|n|cuộc trò chuyện
+chemist|n|nhà hóa học; dược sĩ
+chuckle|n|tiếng cười khúc khích
+circle|v|khoanh tròn; lượn vòng
+civil|adj|dân sự; lịch sự
+claim|n|lời khẳng định; yêu cầu bồi thường
+classical|adj|cổ điển
+clear|v|dọn sạch, dọn dẹp
+clinic|n|phòng khám
+closely|adv|chặt chẽ, sát sao
+coast|v|trôi đà, lướt đi
+command|n|mệnh lệnh
+commit|v|phạm (tội); cam kết
+commonly|adv|thường, phổ biến
+composition|n|thành phần; bài sáng tác
+conclude|v|kết luận; kết thúc
+confusing|adj|khó hiểu, gây bối rối
+connection|n|sự kết nối, mối liên hệ
+constitute|v|tạo thành, chiếm
+consume|v|tiêu thụ
+contain|v|chứa đựng, bao gồm
+controversial|adj|gây tranh cãi
+convey|v|truyền đạt; chuyên chở
+courgette|n|bí ngòi
+crash|n|vụ va chạm, tai nạn
+crash|v|đâm sầm, va chạm mạnh
+critical|adj|phê phán; cực kỳ quan trọng
+crush|n|sự phải lòng, say nắng
+curve|n|đường cong
+currency|n|tiền tệ
+customs|n|hải quan
+cycle|v|đạp xe
+daze|n|trạng thái choáng váng
+dazzle|n|ánh sáng chói lòa
+deadline|n|hạn chót
+deadly|adj|chết người
+defense|n|sự phòng thủ, bảo vệ
+definitely|adv|chắc chắn
+definite|adj|rõ ràng, chắc chắn
+delay|v|trì hoãn, làm chậm
+delete|v|xóa
+delicate|adj|mỏng manh, tinh tế
+deliver|v|giao (hàng), chuyển phát
+demonstrate|v|chứng minh; biểu tình
+department|n|phòng, ban, khoa
+depressing|adj|làm buồn nản, chán nản
+depression|n|bệnh trầm cảm; suy thoái
+destruction|n|sự phá hủy
+dial|n|mặt số (đồng hồ)
+dial|v|quay số, bấm số gọi
+diaper|n|tã, bỉm
+differ|v|khác nhau
+digital|adj|kỹ thuật số
+direct|v|chỉ đạo, đạo diễn; chỉ đường
+dirt|n|bụi bẩn, đất
+disable|v|vô hiệu hóa
+disagreement|n|sự bất đồng
+disk|n|đĩa
+dissolve|v|hòa tan
+distinctly|adv|một cách rõ ràng
+diver|n|thợ lặn
+divide|n|sự chia rẽ, khoảng cách
+dot|n|dấu chấm
+dozen|n|một tá (12)
+doze|n|giấc ngủ gà
+drag|v|kéo lê
+dramatic|adj|kịch tính, đột ngột
+drunk|adj|say rượu
+dude|n|anh bạn, gã (thân mật)
+dump|n|bãi rác
+dump|v|vứt bỏ; đá (người yêu)
+dustbin|n|thùng rác
+dusty|adj|đầy bụi
+edge|n|cạnh, mép, rìa
+edition|n|ấn bản, lần xuất bản
+electrical|adj|thuộc về điện
+electron|n|electron
+embarrassed|adj|xấu hổ, ngượng
+employment|n|việc làm
+encouragement|n|sự động viên, khích lệ
+encouraging|adj|đáng khích lệ
+endanger|v|gây nguy hiểm
+engine|n|động cơ
+enrich|v|làm phong phú
+ensure|v|bảo đảm
+entertainer|n|người làm giải trí
+entertain|v|giải trí; tiếp đãi
+entry|n|lối vào; mục ghi; sự đi vào
+equality|n|sự bình đẳng
+essence|n|bản chất, tinh chất
+evenly|adv|đồng đều
+even|adj|bằng phẳng; chẵn
+examiner|n|giám khảo
+examine|v|kiểm tra, khám xét; khám bệnh
+accompany|v|đi cùng, đi kèm
+active|adj|năng động, tích cực
+amusing|adj|vui, buồn cười
+anyhow|adv|dù sao đi nữa
+artistic|adj|thuộc nghệ thuật; có óc thẩm mỹ
+assist|v|giúp đỡ, hỗ trợ
+bang|n|tiếng nổ, tiếng sập mạnh
+brass|n|đồng thau
+carriage|n|xe ngựa; toa tàu
+cautious|adj|thận trọng
+cheerful|adj|vui vẻ, tươi tỉnh
+contrary|adj|trái ngược
+diagram|n|sơ đồ, biểu đồ
+dialog|n|hội thoại
+excitedly|adv|một cách phấn khích
+excitement|n|sự phấn khích, hào hứng
+exclusive|adj|độc quyền; dành riêng
+expense|n|chi phí
+expose|v|phơi bày; để tiếp xúc
+extend|v|kéo dài, mở rộng; gia hạn
+extensively|adv|rộng rãi
+extent|n|mức độ, phạm vi
+extinction|n|sự tuyệt chủng
+extra|n|khoản thêm, thứ kèm thêm
+eyesight|n|thị lực
+facility|n|cơ sở vật chất, tiện nghi
+fade|v|phai dần, mờ dần
+faint|adj|mờ nhạt; choáng váng
+fair|n|hội chợ
+fancy|v|thích, muốn (kiểu Anh)
+fantasy|n|trí tưởng tượng; truyện giả tưởng
+farewell|n|lời chia tay, tiệc chia tay
+fascinate|v|mê hoặc, cuốn hút
+fasten|v|thắt chặt, cài
+favorable|adj|thuận lợi; tán thành
+fellow|n|gã, anh chàng; người cùng hội
+ferry|n|phà
+fetch|v|đi lấy, đem về
+fifth|n|một phần năm
+filling|n|nhân (bánh); miếng trám răng
+film|v|quay phim
+filter|n|bộ lọc
+finance|v|cấp vốn, tài trợ
+fine|n|tiền phạt
+firefighter|n|lính cứu hỏa
+firmly|adv|chắc chắn, kiên quyết
+firm|n|công ty, hãng
+fitness|n|thể lực, sự khỏe mạnh
+fix|v|sửa chữa; gắn
+flash|adj|hào nhoáng
+flat|adj|bằng phẳng; (lốp) xẹp
+float|v|nổi, trôi
+flock|n|đàn (chim, cừu)
+flunk|v|thi trượt
+fold|n|nếp gấp
+folk|n|người, bà con
+fondness|n|sự yêu thích, trìu mến
+fond|adj|(fond of) thích, yêu mến
+forecast|n|dự báo
+format|n|định dạng
+format|v|định dạng
+forth|adv|về phía trước; ra ngoài
+fortnight|n|hai tuần
+fortunate|adj|may mắn
+fountain|n|đài phun nước
+freezer|n|tủ đông
+freezing|adj|lạnh cóng
+frequency|n|tần suất; tần số
+frost|n|sương giá
+frozen|adj|đóng băng, đông lạnh
+frustration|n|sự bực bội, thất vọng
+full-time|adj|toàn thời gian
+fund|v|tài trợ, cấp kinh phí
+furnish|v|trang bị đồ đạc; cung cấp
+further|adv|xa hơn, thêm nữa
+fuss|n|sự ồn ào, làm ầm ĩ
+gain|n|lợi ích; sự tăng lên
+gain|v|đạt được; tăng (cân)
+gallon|n|ga-lông
+gap|n|khoảng trống, khoảng cách
+gardening|n|việc làm vườn
+garment|n|quần áo, y phục
+gay|adj|đồng tính
+general|n|vị tướng
+generate|v|tạo ra, phát ra
+genetic|adj|thuộc di truyền
+geography|n|địa lý
+glance|n|cái liếc nhìn
+goalkeeper|n|thủ môn
+gorgeous|adj|lộng lẫy, rất đẹp
+governor|n|thống đốc
+gown|n|áo đầm dài; áo choàng
+graduate|n|người tốt nghiệp
+grant|n|khoản trợ cấp
+grant|v|ban cho, cấp
+graphics|n|đồ họa
+graphic|adj|thuộc đồ họa; sinh động
+greeting|n|lời chào
+grill|n|vỉ nướng
+grill|v|nướng (trên vỉ)
+groom|n|chú rể
+group|v|nhóm lại
+guarantee|n|sự bảo đảm, bảo hành
+gymnastics|n|thể dục dụng cụ
+handy|adj|tiện dụng
+hard-working|adj|chăm chỉ
+harness|n|bộ đai an toàn; yên cương
+hatch|n|cửa sập
+haunt|n|nơi hay lui tới
+haven|n|nơi ẩn náu, chốn bình yên
+hazard|n|mối nguy hiểm
+headline|n|tiêu đề, tít báo
+heater|n|máy sưởi, bình nóng lạnh
+heavenly|adj|tuyệt vời; thuộc thiên đường
+helpless|adj|bất lực
+highly|adv|rất, hết sức
+hit|n|cú đánh; bài hát ăn khách
+honestly|adv|thành thật
+honesty|n|tính trung thực
+hopefully|adv|hy vọng là
+hop|n|cú nhảy lò cò
+hostel|n|nhà trọ giá rẻ; ký túc xá
+identity|n|danh tính, bản sắc
+idol|n|thần tượng
+immediate|adj|ngay lập tức
+impressive|adj|ấn tượng
+increasingly|adv|ngày càng
+incredible|adj|đáng kinh ngạc, khó tin
+infection|n|sự nhiễm trùng
+infinitive|n|động từ nguyên mẫu
+injury|n|chấn thương
+inquiry|n|câu hỏi; cuộc điều tra
+insight|n|sự thấu hiểu
+insist|v|khăng khăng, nài nỉ
+inspection|n|sự kiểm tra, thanh tra
+inspire|v|truyền cảm hứng
+instance|n|trường hợp, ví dụ
+instruction|n|chỉ dẫn, hướng dẫn
+intermediate|adj|trung cấp
+intermission|n|giờ giải lao
+involved|adj|có tham gia, liên quan
+ironing|n|việc ủi đồ
+iron|v|ủi (là) quần áo
+jar|n|lọ, hũ
+jazz|n|nhạc jazz
+jewel|n|viên đá quý
+jogging|n|việc chạy bộ
+joint|adj|chung, liên kết
+journal|n|tạp chí chuyên ngành; nhật ký
+judgment|n|sự đánh giá; phán quyết
+juicy|adj|mọng nước
+jumper|n|áo len chui đầu
+keyboard|n|bàn phím
+kid|v|nói đùa
+lamb|n|cừu non
+largely|adv|phần lớn
+lately|adv|gần đây, dạo này
+launch|v|khởi động, ra mắt; phóng
+layer|n|lớp, tầng
+league|n|liên đoàn, giải đấu
+lean|adj|gầy; (thịt) nạc
+leave|n|kỳ nghỉ phép
+lecture|n|bài giảng
+legally|adv|một cách hợp pháp
+lettuce|n|rau xà lách
+level|adj|bằng phẳng, ngang bằng
+lift|v|nâng lên, nhấc lên
+lighter|n|cái bật lửa
+likeness|n|sự giống nhau
+link|n|liên kết, mối liên hệ
+link|v|kết nối, liên kết
+liver|n|lá gan
+locate|v|xác định vị trí; nằm ở
+log|n|khúc gỗ; nhật ký ghi chép
+loss|n|sự mất mát; thua lỗ
+luxury|n|sự sang trọng, xa xỉ
+mail|v|gửi thư
+maintain|v|duy trì, bảo dưỡng
+maintenance|n|sự bảo trì
+majority|n|đa số
+male|adj|nam; (con) đực
+management|n|sự quản lý; ban giám đốc
+march|v|diễu hành
+marine|adj|thuộc biển
+market|v|tiếp thị
+mash|v|nghiền nhừ
+massive|adj|to lớn, đồ sộ
+match|v|hợp, xứng với; nối cho khớp
+mechanical|adj|thuộc cơ khí
+meditate|v|thiền; trầm ngâm
+medium|n|phương tiện (truyền đạt); cỡ vừa
+memorize|v|ghi nhớ, học thuộc
+mentally|adv|về mặt tinh thần; (tính) nhẩm
+mere|adj|chỉ là, đơn thuần
+messy|adj|bừa bộn
+mess|n|sự bừa bộn, mớ hỗn độn
+minor|adj|nhỏ, không quan trọng
+mischief|n|trò tinh nghịch
+misery|n|nỗi khổ sở
+model|adj|gương mẫu
+modify|v|sửa đổi, điều chỉnh
+monitor|n|màn hình máy tính
+monk|n|nhà sư, tu sĩ
+monument|n|đài tưởng niệm
+moral|n|bài học đạo đức
+motor|n|động cơ
+mustard|n|mù tạt
+nap|n|giấc ngủ ngắn
+nasty|adj|khó chịu, kinh tởm; xấu tính
+necklace|n|vòng cổ, dây chuyền
+negotiate|v|đàm phán, thương lượng
+network|n|mạng lưới
+nickname|n|biệt danh
+normally|adv|bình thường, thường thì
+nurse|v|chăm sóc (người bệnh); cho bú
+nutritious|adj|bổ dưỡng
+observation|n|sự quan sát; nhận xét
+occupy|v|chiếm (chỗ), chiếm giữ
+offensive|adj|xúc phạm
+old-fashioned|adj|lỗi thời, cổ lỗ
+operation|n|ca phẫu thuật; sự vận hành
+opposite|adv|ở phía đối diện
+option|n|sự lựa chọn
+oral|n|bài thi nói
+organism|n|sinh vật
+organ|n|cơ quan (trong cơ thể)
+outdoors|adv|ở ngoài trời
+outline|v|phác thảo, tóm tắt
+overwhelming|adj|quá sức, choáng ngợp
+overwhelm|v|làm choáng ngợp
+package|n|gói hàng, kiện hàng
+paddle|n|mái chèo
+paralyze|v|làm tê liệt
+pardon|v|tha thứ, ân xá
+parental|adj|thuộc cha mẹ
+part-time|adj|bán thời gian
+participle|n|phân từ
+particularly|adv|đặc biệt là
+pattern|n|hoa văn; khuôn mẫu
+pause|n|chỗ tạm ngừng
+pause|v|tạm dừng
+peculiar|adj|kỳ lạ; riêng biệt
+penny|n|đồng xu penny
+permanently|adv|vĩnh viễn
+personally|adv|theo cá nhân tôi; đích thân
+persuasive|adj|có sức thuyết phục
+faithful|adj|chung thủy, trung thành
+fax|v|gửi fax
+formally|adv|một cách trang trọng, chính thức
+grab|v|chộp lấy, túm lấy
+grouping|n|nhóm, sự phân nhóm
+household|n|hộ gia đình
+kindly|adv|một cách tử tế
+limited|adj|có hạn
+marked|adj|rõ rệt
+marble|n|đá cẩm thạch; viên bi
+membership|n|tư cách thành viên
+pharmacy|n|hiệu thuốc; ngành dược
+phoenix|n|chim phượng hoàng
+pick|n|sự lựa chọn
+pie|n|bánh nướng có nhân
+pin|v|ghim, kẹp
+pit|n|cái hố
+plain|adj|đơn giản, giản dị; rõ ràng
+plan|v|lên kế hoạch, dự định
+platform|n|sân ga; nền tảng
+positively|adv|một cách tích cực; chắc chắn
+possession|n|sự sở hữu; đồ đạc
+potential|n|tiềm năng
+pound|n|bảng Anh; pao (khoảng 450 g)
+prayer|n|lời cầu nguyện
+prescription|n|đơn thuốc
+presentation|n|bài thuyết trình
+primarily|adv|chủ yếu
+print|n|bản in; chữ in
+productive|adj|năng suất, hiệu quả
+program|v|lập trình
+prominent|adj|nổi bật, nổi tiếng
+proportion|n|tỷ lệ
+pump|n|cái bơm
+quake|n|trận động đất
+queue|n|hàng người xếp chờ
+rail|n|đường ray; lan can
+rainfall|n|lượng mưa
+rank|n|cấp bậc, thứ hạng
+rap|v|hát rap; gõ nhẹ
+reach|n|tầm với
+reception|n|quầy lễ tân; tiệc chiêu đãi
+reclaim|v|đòi lại, lấy lại
+recording|n|bản ghi âm, ghi hình
+recovery|n|sự hồi phục
+recover|v|hồi phục; lấy lại
+referee|n|trọng tài
+refund|n|tiền hoàn lại
+refuse|n|rác thải
+regard|v|coi là, xem như
+regulation|n|quy định
+relatively|adv|tương đối
+relaxing|adj|thư giãn
+remedy|n|phương thuốc, biện pháp khắc phục
+renew|v|gia hạn; làm mới
+reproduce|v|sinh sản; sao chép
+requirement|n|yêu cầu
+rescue|n|sự giải cứu
+rescue|v|giải cứu
+reservation|n|sự đặt chỗ trước
+reserve|v|đặt trước; để dành
+resident|adj|cư trú, thường trú
+resort|n|khu nghỉ dưỡng
+respond|v|trả lời, phản hồi
+restore|v|khôi phục
+revise|v|ôn lại; sửa lại
+revision|n|việc ôn tập; sự sửa đổi
+riddle|v|(be riddled with) đầy rẫy
+rolling|adj|lăn; (đồi) nhấp nhô
+rough|adj|thô ráp; gồ ghề; sơ bộ
+runaway|n|người bỏ nhà trốn đi
+safari|n|chuyến đi xem thú hoang dã
+scared|adj|sợ hãi
+scary|adj|đáng sợ
+scenic|adj|có phong cảnh đẹp
+scholarship|n|học bổng
+scholar|n|học giả
+score|n|điểm số, tỷ số
+score|v|ghi điểm, ghi bàn
+scream|v|la hét, thét lên
+sculpture|n|tác phẩm điêu khắc
+secure|adj|an toàn, chắc chắn
+service|v|bảo dưỡng
+session|n|buổi, phiên
+setting|n|bối cảnh; cài đặt
+settlement|n|thỏa thuận; khu định cư
+settler|n|người đến định cư
+severely|adv|nghiêm trọng, nặng nề
+severe|adj|nghiêm trọng, khắc nghiệt
+shame|n|sự xấu hổ; điều đáng tiếc
+shape|v|tạo hình, định hình
+sheet|n|tấm ga trải giường; tờ (giấy)
+ship|v|gửi hàng, vận chuyển
+shocking|adj|gây sốc
+shout|v|hét, la to
+significance|n|ý nghĩa, tầm quan trọng
+silent|adj|im lặng
+slightly|adv|hơi, một chút
+slight|n|sự coi thường
+slip|n|sự trượt chân; lỗi nhỏ
+slip|v|trượt chân
+slot|n|khe, rãnh; khung giờ
+slow|v|chậm lại
+socially|adv|về mặt xã hội
+soil|v|làm bẩn
+solid|adj|rắn; chắc chắn
+somehow|adv|bằng cách nào đó
+sort|n|loại, thứ
+specialize|v|chuyên về
+speed|v|chạy quá tốc độ; phóng nhanh
+sphere|n|hình cầu; lĩnh vực
+spicy|adj|cay
+stall|n|quầy hàng, sạp
+star|v|đóng vai chính
+stay|n|kỳ lưu trú
+steam|n|hơi nước
+stem|v|(stem from) bắt nguồn từ
+sticker|n|nhãn dán
+stir|v|khuấy
+storage|n|sự lưu trữ; kho chứa
+stormy|adj|có bão
+strain|n|sự căng thẳng; áp lực
+stream|v|phát trực tuyến; chảy thành dòng
+stressful|adj|căng thẳng, áp lực
+stretch|v|duỗi ra, kéo căng
+struggle|n|sự đấu tranh, vật lộn
+stunning|adj|tuyệt đẹp, choáng ngợp
+stun|v|làm choáng váng, sửng sốt
+stupid|adj|ngốc nghếch
+substantial|adj|đáng kể
+superior|adj|vượt trội, cao cấp
+supporter|n|người ủng hộ, cổ động viên
+supposedly|adv|nghe nói là, được cho là
+surgeon|n|bác sĩ phẫu thuật
+surgery|n|ca phẫu thuật
+surprisingly|adv|đáng ngạc nhiên
+switch|n|công tắc
+switch|v|chuyển đổi; bật, tắt
+tablet|n|máy tính bảng; viên thuốc
+talk|n|cuộc nói chuyện
+tape|v|dán băng dính; ghi âm
+tear|v|xé, làm rách
+tease|n|người hay trêu chọc
+technique|n|kỹ thuật
+tense|n|thì (của động từ)
+tent|n|cái lều
+terminal|n|nhà ga (sân bay); bến cuối
+terrific|adj|tuyệt vời
+terrorism|n|chủ nghĩa khủng bố
+thorough|adj|kỹ lưỡng, thấu đáo
+thriller|n|truyện, phim ly kỳ
+tick|n|dấu tích
+tick|v|đánh dấu tích; kêu tích tắc
+tighten|v|siết chặt
+tile|n|viên gạch lát; ngói
+tin|n|lon, hộp thiếc
+tissue|n|khăn giấy; mô (cơ thể)
+toss|v|tung, ném nhẹ
+trail|n|đường mòn; vệt
+transport|n|giao thông, vận chuyển
+trash|n|rác
+treat|n|sự chiêu đãi, món thưởng
+trim|n|sự cắt tỉa
+trouble|v|làm phiền; làm lo lắng
+typically|adv|thường thì, điển hình là
+unable|adj|không thể
+uncover|v|phát hiện, khám phá ra
+undo|v|hoàn tác; tháo ra
+unfit|adj|không đủ sức khỏe; không phù hợp
+union|n|liên minh, công đoàn; sự hợp nhất
+unique|adj|độc đáo, duy nhất
+unrelated|adj|không liên quan
+unusually|adv|một cách khác thường
+urge|n|sự thôi thúc
+vacancy|n|vị trí còn trống; phòng trống
+vain|adj|vô ích; tự phụ
+van|n|xe tải nhỏ, xe thùng
+vet|n|bác sĩ thú y
+viewpoint|n|quan điểm, góc nhìn
+virtual|adj|ảo; gần như là
+vision|n|thị lực; tầm nhìn
+vivid|adj|sống động, rực rỡ
+vividly|adv|một cách sống động
+volume|n|âm lượng; thể tích; tập (sách)
+voyage|n|chuyến đi biển dài
+warn|v|cảnh báo
+warning|n|lời cảnh báo
+warrior|n|chiến binh
+waste|adj|bỏ đi, phế thải
+wave|v|vẫy tay
+wax|n|sáp
+wax|v|bôi sáp; tẩy lông bằng sáp
+webcam|n|máy ảnh mạng, webcam
+weird|adj|kỳ lạ, quái lạ
+welcome|adj|được chào đón
+whisper|n|lời thì thầm
+wildly|adv|cuồng nhiệt; hết sức
+windscreen|n|kính chắn gió
+wizard|adj|tuyệt vời
+wonder|n|điều kỳ diệu; sự ngạc nhiên
+wrap|n|bánh cuộn; khăn choàng
+wrap|v|gói, bọc
+yell|n|tiếng la hét
+yoga|n|yoga
+tumble|v|ngã nhào
+turning|n|chỗ rẽ
+type|v|gõ (bàn phím), đánh máy
+pleasantly|adv|một cách dễ chịu
+postman|n|người đưa thư
+presence|n|sự có mặt
+register|n|sổ đăng ký; danh sách điểm danh
+remark|v|nhận xét
+resemble|v|giống với
+retain|v|giữ lại
+sheer|adj|hoàn toàn, tuyệt đối
+thus|adv|vì vậy, do đó
+tragic|adj|bi thảm

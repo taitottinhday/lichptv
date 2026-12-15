@@ -34,6 +34,7 @@ import { createReverseGeocoder } from './geocode.js';
 import { createCallState } from './call-state.js';
 import { findArtist, findTrack, splitArtists } from './song-meta.js';
 import { createWallpaperStore } from './wallpaper-service.js';
+import { VOCAB_SCHEMA_SQL, createMemoryVocabStore, createPostgresVocabStore, createVocabService, createWordLibrary } from './vocab-service.js';
 
 const { Pool } = pg;
 const app = express();
@@ -1208,6 +1209,17 @@ const attendance = createAttendanceService({
 });
 const attendanceTestAt = new Map();
 
+// ---- Vườn từ (học tiếng Anh) --------------------------------------------------------------------------
+// Bảng tạo riêng để lỗi ở đây không kéo theo các bảng khác.
+const vocabReady = pool ? databaseReady.then(() => pool.query(VOCAB_SCHEMA_SQL)) : Promise.resolve();
+vocabReady.catch((error) => console.error('Không tạo được bảng Vườn từ:', error.code || error.message));
+const vocab = createVocabService({
+  store: pool ? createPostgresVocabStore(pool, vocabReady) : createMemoryVocabStore(),
+  library: createWordLibrary(resolve(publicRoot, 'vocab')),
+  sendPush: (role, payload) => sendToRole(role, JSON.stringify(payload), { TTL: 3600 })
+});
+const vocabTestAt = new Map();
+
 // ---- Chat, chuông cuộc gọi, vị trí hai đứa ------------------------------------------------------------
 const CHAT_CALL_PREFIX = '__lich_call__:';
 
@@ -1468,6 +1480,27 @@ app.post('/api/attendance/test', async (request, response) => {
     return response.status(500).json({ error: 'Chưa gửi được báo thức thử.' });
   }
 });
+
+app.get('/api/vocab/state', sessionRoute(async (role, _request, response) => {
+  response.json(await vocab.overview(role));
+}, 'Không đọc được vườn từ.'));
+
+app.put('/api/vocab/state', sessionRoute(async (role, request, response) => {
+  response.json(await vocab.sync(role, request.body?.state));
+}, 'Không lưu được vườn từ.'));
+
+app.post('/api/vocab/gift', sessionRoute(async (role, request, response) => {
+  const result = await vocab.gift(role, request.body);
+  if (result.ok) return response.json(result);
+  const message = result.code === 'ALREADY_PLANTED' ? 'Bên kia đã có từ này trong vườn rồi.' : 'Không tìm thấy từ này.';
+  return response.status(result.code === 'ALREADY_PLANTED' ? 409 : 404).json({ ...result, error: message });
+}, 'Không tặng được từ.'));
+
+app.post('/api/vocab/test-reminder', sessionRoute(async (role, _request, response) => {
+  if (Date.now() - (vocabTestAt.get(role) || 0) < 20_000) return response.status(429).json({ error: 'Chờ vài giây rồi thử lại nha.' });
+  vocabTestAt.set(role, Date.now());
+  return response.json(await vocab.sendTest(role));
+}, 'Không gửi thử được.'));
 
 app.get('/api/health', (_request, response) => response.json({
   ok: true,
@@ -2320,6 +2353,10 @@ cron.schedule('0 20 * * *', () => dispatchDailyReminder('evening'), { timezone: 
 // Mỗi 15 giây, để giờ chấm công vừa đổi có hiệu lực ngay và chuông đến đúng giờ.
 cron.schedule('*/15 * * * * *', () => {
   attendance.tick().catch((error) => console.error('Nhắc điểm danh gặp lỗi:', error.code || error.message));
+}, { timezone: 'Asia/Ho_Chi_Minh' });
+// Nhắc học từ theo giờ mỗi người tự đặt.
+cron.schedule('* * * * *', () => {
+  vocab.tick().catch((error) => console.error('Nhắc học từ gặp lỗi:', error.code || error.message));
 }, { timezone: 'Asia/Ho_Chi_Minh' });
 // Chạy ngay khi khởi động để không bỏ lỡ mốc nếu dịch vụ vừa restart trong khung giờ nhắc.
 attendance.tick().catch((error) => console.error('Nhắc điểm danh gặp lỗi khi khởi động:', error.code || error.message));

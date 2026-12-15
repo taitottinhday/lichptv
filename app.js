@@ -15,6 +15,7 @@ import { createCameraStudio, createPhotoReview } from './camera-studio.js';
 import { createLocationCard } from './location-card.js';
 import { createNotifyPanel } from './notify-panel.js';
 import { createPhotoWall } from './photo-wall.js';
+import { createVocabApp } from './vocab-app.js';
 import { loadRingtone, openRingtonePicker, shareRingtone } from './ringtone.js';
 import { openLuckyWheel } from './lucky-wheel.js';
 import {
@@ -4035,6 +4036,15 @@ function handleIncomingNotificationTarget() {
   }
   const section = params.get('section');
   if (!section) return false;
+  if (section === 'vocab') {
+    if (!state.authenticatedRole) return false;
+    const wordId = params.get('word') || '';
+    window.history.replaceState({}, document.title, window.location.pathname);
+    musicApp?.close();
+    if (state.authenticatedRole === 'admin' && $('#adminScreen').hidden) showAdminScreen();
+    vocabApp.open(wordId);
+    return true;
+  }
   musicApp?.close(); // thông báo trỏ tới một mục trên trang lịch: đừng để trình nghe nhạc che mất
   if (section === 'location') {
     const role = state.authenticatedRole;
@@ -5166,6 +5176,16 @@ const attendance = createAttendanceController({
 const photoReview = createPhotoReview({ sendPhoto: sendPhotoMessage });
 const cameraStudio = createCameraStudio({ review: photoReview });
 
+// ---- Vườn từ (học tiếng Anh) ---------------------------------------------------------------------------
+const vocabApp = createVocabApp({
+  getRole: () => ($('#adminScreen')?.hidden === false ? 'admin' : state.authenticatedRole === 'vy' ? 'vy' : null),
+  getHeaders: (role, extra) => sessionHeaders(role, extra),
+  toast: (message) => showToast(message),
+  enablePush: enableAttendancePush,
+  onUnauthorized: (role) => onWidgetSessionExpired(role)
+});
+document.querySelectorAll('[data-vocab-open]').forEach((button) => button.addEventListener('click', () => vocabApp.open()));
+
 function onWidgetSessionExpired(role) {
   if (role === 'admin') handleAdminSessionExpired();
   else { localStorage.removeItem(VY_TOKEN_KEY); setAuthenticated(false); }
@@ -5208,6 +5228,8 @@ function startCoupleWidgets(activeRole) {
   }
   if (activeRole) photoWall.start(activeRole);
   else photoWall.stop();
+  if (activeRole) vocabApp.updateTiles();
+  else vocabApp.close();
 }
 
 function openCameraStudio(role) {
