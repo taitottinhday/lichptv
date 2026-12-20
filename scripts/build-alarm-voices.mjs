@@ -12,9 +12,10 @@ import { join, resolve } from 'node:path';
 import { CAF_MAX_SECONDS, CAF_SAMPLE_RATE, cafFromSamples } from '../caf.js';
 
 // Mốc cắt (giây) đo trên chính 2 video: chừa một nhịp trước tiếng đầu và một nhịp nghỉ sau câu cuối để các lượt lặp không dính nhau.
+// `file` phải khớp ALARM_VOICES trong attendance-core.js; đổi nội dung thì đổi luôn tên (xem ghi chú ở đó).
 const VOICES = {
-  checkin: { start: 0.8, end: 5.7 },
-  checkout: { start: 0, end: 6.6 }
+  checkin: { file: 'checkin', start: 0.8, end: 5.7 },
+  checkout: { file: 'checkout-v2', start: 1.42, end: 6.6 } // video check out có "À, Vy ơi!" của lần phát trước ở 1,4 giây đầu
 };
 const TARGET = { loudness: -12, peak: -1, range: 7 }; // chuông cũ khoảng -11 LUFS
 const OUT = resolve(import.meta.dirname, '..', 'public', 'alarms');
@@ -34,7 +35,8 @@ function loudnormFilter(input, trim) {
   return `${base}:measured_I=${json.input_i}:measured_TP=${json.input_tp}:measured_LRA=${json.input_lra}:measured_thresh=${json.input_thresh}:offset=${json.target_offset}:linear=true`;
 }
 
-function build(name, input, trim, folder) {
+function build(input, trim, folder) {
+  const name = trim.file;
   const length = trim.end - trim.start;
   // Vào nhỏ 25 ms (video quay bị cắt ngang đầu tiếng), ra nhỏ 80 ms.
   const edges = `afade=t=in:d=0.025,afade=t=out:st=${(length - 0.08).toFixed(3)}:d=0.08`;
@@ -61,8 +63,8 @@ if (!checkin || !checkout) {
 }
 const folder = mkdtempSync(join(tmpdir(), 'alarm-voices-'));
 try {
-  build('checkin', checkin, VOICES.checkin, folder);
-  build('checkout', checkout, VOICES.checkout, folder);
+  build(checkin, VOICES.checkin, folder);
+  build(checkout, VOICES.checkout, folder);
 } finally {
   rmSync(folder, { recursive: true, force: true });
 }

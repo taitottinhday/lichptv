@@ -49,11 +49,12 @@ export const ATTENDANCE_SLOTS = {
 /**
  * Giọng nhắc chấm công của từng mốc: file /alarms/<file>.mp3 (trong app) và .caf (Bark).
  * Buổi sáng dùng giọng "check in"; buổi chiều và buổi tối dùng chung một giọng "check out".
+ * Thay nội dung file thì đổi luôn tên file (checkout-v2...): Bark và bộ nhớ đệm giữ file theo tên nên sẽ không nhận bản mới.
  */
 export const ALARM_VOICES = {
   checkin: [{ id: 'voice', file: 'checkin', label: '📣 Giọng check in' }],
-  checkout: [{ id: 'voice', file: 'checkout', label: '📣 Giọng check out' }],
-  evening: [{ id: 'voice', file: 'checkout', label: '📣 Giọng check out' }]
+  checkout: [{ id: 'voice', file: 'checkout-v2', label: '📣 Giọng check out' }],
+  evening: [{ id: 'voice', file: 'checkout-v2', label: '📣 Giọng check out' }]
 };
 
 /** Ngoài giọng đọc: đoạn nhạc tự cắt từ bài hát ('custom') và các chuông tổng hợp sẵn. */

@@ -28,11 +28,11 @@ test('mỗi mốc mặc định một giọng nhắc, chỉ nhận lựa chọn 
 
 test('buổi sáng dùng giọng check in; buổi chiều và buổi tối dùng chung một giọng check out', () => {
   assert.equal(alarmVoicePath('checkin', 'voice'), '/alarms/checkin.mp3');
-  assert.equal(alarmVoicePath('checkout', 'voice'), '/alarms/checkout.mp3');
-  assert.equal(alarmVoicePath('evening', 'voice'), '/alarms/checkout.mp3');
-  assert.equal(alarmVoicePath('evening', 'voice', 'caf'), '/alarms/checkout.caf');
+  assert.equal(alarmVoicePath('checkout', 'voice'), '/alarms/checkout-v2.mp3');
+  assert.equal(alarmVoicePath('evening', 'voice'), '/alarms/checkout-v2.mp3');
+  assert.equal(alarmVoicePath('evening', 'voice', 'caf'), '/alarms/checkout-v2.caf');
   assert.equal(alarmVoicePath('checkin', 'adam'), '', 'giọng cũ không còn');
-  assert.deepEqual(readdirSync('public/alarms').sort(), ['checkin.caf', 'checkin.mp3', 'checkout.caf', 'checkout.mp3'], 'không còn file chuông cũ');
+  assert.deepEqual(readdirSync('public/alarms').sort(), ['checkin.caf', 'checkin.mp3', 'checkout-v2.caf', 'checkout-v2.mp3'], 'không còn file chuông cũ');
 });
 
 test('đủ file cho mọi giọng, file CAF đúng định dạng và dưới 30 giây để iPhone chịu phát', () => {
@@ -51,8 +51,8 @@ test('đủ file cho mọi giọng, file CAF đúng định dạng và dưới 3
 test('Bark reo đúng chuông của từng mốc', () => {
   const settings = { checkinSound: 'voice', checkoutSound: 'custom', eveningSound: 'classic', barkSound: HASH };
   assert.equal(bark('checkin', settings).soundUrl, 'https://app.test/alarms/checkin.caf');
-  assert.equal(bark('evening', { eveningSound: 'voice' }).soundUrl, 'https://app.test/alarms/checkout.caf');
-  assert.equal(bark('checkout', { checkoutSound: 'voice' }).soundUrl, 'https://app.test/alarms/checkout.caf');
+  assert.equal(bark('evening', { eveningSound: 'voice' }).soundUrl, 'https://app.test/alarms/checkout-v2.caf');
+  assert.equal(bark('checkout', { checkoutSound: 'voice' }).soundUrl, 'https://app.test/alarms/checkout-v2.caf');
   assert.equal(bark('checkin', settings).call, undefined);
   assert.equal(bark('checkout', settings).soundUrl, `https://app.test/api/attendance/ringtone/${HASH}.caf`);
   const synth = bark('evening', settings);
