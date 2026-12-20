@@ -26,7 +26,7 @@ body.has-photo-wall { --pw-glass: .7; --muted: #454c66; background: transparent;
 body:is(.sp-open, .studio-open, .karaoke-room-open, .pw-viewing) .pw-backdrop * { animation-play-state: paused; }
 
 /* Khung chữ trong mờ để ảnh phía sau vẫn thấy khi lướt */
-body.has-photo-wall :is(.topbar, .location-card, .calendar-section, .shift-card, .reminder-banner, .food-section, .chat-section, .mood-section, .attendance-section, .tips-card) { background: rgba(255, 255, 255, var(--pw-glass)); }
+body.has-photo-wall :is(.topbar, .calendar-section, .shift-card, .reminder-banner, .food-section, .chat-section, .mood-section, .attendance-section, .tips-card) { background: rgba(255, 255, 255, var(--pw-glass)); }
 body.has-photo-wall .topbar { padding: 9px 11px; border-radius: 24px; margin-bottom: 16px; }
 body.has-photo-wall .calendar-section { padding: 16px 12px; border-radius: 26px; }
 body.has-photo-wall .calendar-card { background: transparent; box-shadow: none; }

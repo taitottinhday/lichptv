@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lich-cua-vy-v27';
+const CACHE_NAME = 'lich-cua-vy-v28';
 // Ảnh nền riêng tư do photo-wall.js tự quản lý, không xóa khi đổi phiên bản app.
 const PHOTO_CACHE_NAME = 'lich-cua-vy-photos-v1';
 const OFFLINE_ASSET_EXTENSIONS = new Set(['.css', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.txt', '.webmanifest', '.woff2']);
