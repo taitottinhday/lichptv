@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { barkMessage } from '../bark.js';
 import {
@@ -14,13 +14,25 @@ const bark = (slotId, settings) => barkMessage({
   key: KEY, origin: 'https://app.test', settings, payload: buildAttendancePayload({ slotId, dateKey: '2026-12-14' })
 });
 
-test('mỗi mốc mặc định một giọng đọc, chỉ nhận lựa chọn hợp lệ của đúng mốc đó', () => {
-  assert.deepEqual(ATTENDANCE_SLOT_IDS.map((slot) => DEFAULT_ATTENDANCE_SETTINGS[`${slot}Sound`]), ['adam', 'adam', 'duet']);
-  const picked = normalizeAttendanceSettings({ checkinSound: 'eva', checkoutSound: 'custom', eveningSound: 'chime' });
-  assert.deepEqual([picked.checkinSound, picked.checkoutSound, picked.eveningSound], ['eva', 'custom', 'chime']);
-  const bad = normalizeAttendanceSettings({ checkinSound: 'duet', checkoutSound: '../etc', eveningSound: 'adam' });
-  assert.deepEqual([bad.checkinSound, bad.checkoutSound, bad.eveningSound], ['adam', 'adam', 'duet']);
+test('mỗi mốc mặc định một giọng nhắc, chỉ nhận lựa chọn hợp lệ của đúng mốc đó', () => {
+  assert.deepEqual(ATTENDANCE_SLOT_IDS.map((slot) => DEFAULT_ATTENDANCE_SETTINGS[`${slot}Sound`]), ['voice', 'voice', 'voice']);
+  const picked = normalizeAttendanceSettings({ checkinSound: 'melody', checkoutSound: 'custom', eveningSound: 'chime' });
+  assert.deepEqual([picked.checkinSound, picked.checkoutSound, picked.eveningSound], ['melody', 'custom', 'chime']);
+  const bad = normalizeAttendanceSettings({ checkinSound: 'duet', checkoutSound: '../etc', eveningSound: 'eva' });
+  assert.deepEqual([bad.checkinSound, bad.checkoutSound, bad.eveningSound], ['voice', 'voice', 'voice']);
+  // Chuông cũ (Adam, Eva, hai giọng) đã bỏ: ai đang lưu lựa chọn cũ thì về giọng mới.
+  const legacy = normalizeAttendanceSettings({ checkinSound: 'adam', checkoutSound: 'eva', eveningSound: 'duet' });
+  assert.deepEqual([legacy.checkinSound, legacy.checkoutSound, legacy.eveningSound], ['voice', 'voice', 'voice']);
   assert.deepEqual([...ALARM_SYNTH_IDS].sort(), Object.keys(ALARM_TONES).sort(), 'danh sách chuông tổng hợp khớp bộ phát');
+});
+
+test('buổi sáng dùng giọng check in; buổi chiều và buổi tối dùng chung một giọng check out', () => {
+  assert.equal(alarmVoicePath('checkin', 'voice'), '/alarms/checkin.mp3');
+  assert.equal(alarmVoicePath('checkout', 'voice'), '/alarms/checkout.mp3');
+  assert.equal(alarmVoicePath('evening', 'voice'), '/alarms/checkout.mp3');
+  assert.equal(alarmVoicePath('evening', 'voice', 'caf'), '/alarms/checkout.caf');
+  assert.equal(alarmVoicePath('checkin', 'adam'), '', 'giọng cũ không còn');
+  assert.deepEqual(readdirSync('public/alarms').sort(), ['checkin.caf', 'checkin.mp3', 'checkout.caf', 'checkout.mp3'], 'không còn file chuông cũ');
 });
 
 test('đủ file cho mọi giọng, file CAF đúng định dạng và dưới 30 giây để iPhone chịu phát', () => {
@@ -37,8 +49,10 @@ test('đủ file cho mọi giọng, file CAF đúng định dạng và dưới 3
 });
 
 test('Bark reo đúng chuông của từng mốc', () => {
-  const settings = { checkinSound: 'eva', checkoutSound: 'custom', eveningSound: 'classic', barkSound: HASH };
-  assert.equal(bark('checkin', settings).soundUrl, 'https://app.test/alarms/checkin-eva.caf');
+  const settings = { checkinSound: 'voice', checkoutSound: 'custom', eveningSound: 'classic', barkSound: HASH };
+  assert.equal(bark('checkin', settings).soundUrl, 'https://app.test/alarms/checkin.caf');
+  assert.equal(bark('evening', { eveningSound: 'voice' }).soundUrl, 'https://app.test/alarms/checkout.caf');
+  assert.equal(bark('checkout', { checkoutSound: 'voice' }).soundUrl, 'https://app.test/alarms/checkout.caf');
   assert.equal(bark('checkin', settings).call, undefined);
   assert.equal(bark('checkout', settings).soundUrl, `https://app.test/api/attendance/ringtone/${HASH}.caf`);
   const synth = bark('evening', settings);

@@ -62,6 +62,7 @@ const DISPLAY_LABELS = {
   snoozed: ['💤', 'Đang báo lại', 'is-snoozed'],
   upcoming: ['⏳', 'Sắp tới', 'is-upcoming'],
   skipped: ['🌙', 'Hôm nay không áp dụng', 'is-off'],
+  restday: ['🌙', 'Chủ nhật được nghỉ', 'is-off'],
   off: ['⏸', 'Đang tắt', 'is-off'],
   later: ['🗓', 'Giờ mới áp dụng từ lần sau', 'is-off'],
   unset: ['🕰', 'Chưa đặt giờ: chọn giờ ở ô bên dưới', 'is-off']
@@ -568,6 +569,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
       </div>
       <div class="attendance-options">
         <label class="attendance-check"><input type="checkbox" data-attendance-toggle="skipDaysOff" ${overview.settings.skipDaysOff ? 'checked' : ''}> Bỏ qua ngày nghỉ; ca đêm không nhắc vào ca, ca D không nhắc check out</label>
+        <p class="attendance-sound-note">📅 Chỉ nhắc từ thứ 2 đến thứ 7, Chủ nhật được nghỉ nên không nhắc.</p>
       </div>
       <div class="attendance-buttons">
         <button class="button button-dark" type="button" data-attendance-test>🔔 Thử báo thức</button>
@@ -580,7 +582,7 @@ export function createAttendanceController({ headers, toast, enablePush, rington
         <ol>
           <li>Bấm nút <b>Lưu chuông</b> của mốc cần đặt ở dưới → <b>Lưu vào Tệp</b>.</li>
           <li>Mở app <b>Tệp</b>, chạm giữ file vừa lưu → <b>Chia sẻ</b> → <b>Dùng làm nhạc chuông</b>.</li>
-          <li>Mở <b>Đồng hồ</b> → <b>Báo thức</b> → thêm ${ATTENDANCE_SLOT_IDS.map(timeOf).filter(Boolean).map(escapeHtml).join(', ')}, lặp các ngày đi làm, chọn âm thanh vừa thêm.</li>
+          <li>Mở <b>Đồng hồ</b> → <b>Báo thức</b> → thêm ${ATTENDANCE_SLOT_IDS.map(timeOf).filter(Boolean).map(escapeHtml).join(', ')}, lặp từ Thứ 2 đến Thứ 7, chọn âm thanh vừa thêm.</li>
         </ol>
         ${ringtone ? `<div class="attendance-save-tones">${shareable.map((slot) => `<button class="button button-primary" type="button" data-attendance-share="${slot}">📲 Lưu chuông ${TIME_LABELS[slot].toLowerCase()}</button>`).join('')}</div>` : ''}
       </details>

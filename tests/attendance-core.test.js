@@ -7,6 +7,7 @@ import {
   buildAttendancePayload,
   decideAttendanceStep,
   describeAttendanceState,
+  isAttendanceWeekday,
   normalizeAttendanceSettings,
   shiftDateKey,
   slotAppliesToDay,
@@ -162,6 +163,26 @@ test('trạng thái hiển thị cho người dùng', () => {
   assert.equal(view(at(8, 20)), 'missed');
   assert.equal(view(at(7, 31), null, '18'), 'skipped');
   assert.equal(view(at(7, 31), null, 'HC', { checkinEnabled: false }), 'off');
+});
+
+test('chỉ nhắc từ thứ 2 đến thứ 7: Chủ nhật được nghỉ, không phụ thuộc lịch ca hay tùy chọn', () => {
+  const SUNDAY = '2026-12-13';
+  assert.equal(isAttendanceWeekday(SUNDAY), false);
+  for (const day of ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19']) {
+    assert.equal(isAttendanceWeekday(day), true, `${day} là ngày đi làm`);
+  }
+  assert.equal(isAttendanceWeekday('không-phải-ngày'), true, 'không rõ ngày thì vẫn nhắc');
+  for (const slot of ['checkin', 'checkout', 'evening']) {
+    assert.equal(slotAppliesToDay(slot, 'HC', { skipDaysOff: false }, SUNDAY), false, `${slot} không nhắc Chủ nhật`);
+    assert.equal(slotAppliesToDay(slot, null, { skipDaysOff: true }, SUNDAY), false);
+    assert.equal(slotAppliesToDay(slot, 'HC', { skipDaysOff: true }, '2026-12-19'), true, `${slot} vẫn nhắc thứ Bảy`);
+  }
+  const on = (day, hh, mm) => ({ nowMs: at(hh, mm, 0, day), dateKey: day, slotId: 'checkin', scheduleCode: 'HC', settings, state: null });
+  assert.equal(decideAttendanceStep(on(SUNDAY, 7, 31)).action, 'none');
+  assert.equal(decideAttendanceStep(on(SUNDAY, 7, 31)).reason, 'not-applicable');
+  assert.equal(describeAttendanceState(on(SUNDAY, 7, 31)), 'restday');
+  assert.equal(decideAttendanceStep(on('2026-12-19', 7, 31)).action, 'ring', 'thứ Bảy vẫn kêu');
+  assert.equal(slotDeadlineMs('2026-12-19', 'checkin', settings, 'HC'), slotStartMs('2026-12-19', 'checkout'));
 });
 
 test('nội dung thông báo: có nút Đã chấm công / Báo lại, tag cố định để thay thế thông báo cũ', () => {

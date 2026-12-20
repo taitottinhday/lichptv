@@ -46,11 +46,14 @@ export const ATTENDANCE_SLOTS = {
   }
 };
 
-/** Giọng đọc nhắc chấm công của từng mốc: file /alarms/<mốc>-<giọng>.mp3 (trong app) và .caf (Bark). */
+/**
+ * Giọng nhắc chấm công của từng mốc: file /alarms/<file>.mp3 (trong app) và .caf (Bark).
+ * Buổi sáng dùng giọng "check in"; buổi chiều và buổi tối dùng chung một giọng "check out".
+ */
 export const ALARM_VOICES = {
-  checkin: [{ id: 'adam', label: '🧔 Giọng Adam' }, { id: 'eva', label: '👩 Giọng Eva' }],
-  checkout: [{ id: 'adam', label: '🧔 Giọng Adam' }, { id: 'eva', label: '👩 Giọng Eva' }],
-  evening: [{ id: 'duet', label: '👫 Adam và Eva' }]
+  checkin: [{ id: 'voice', file: 'checkin', label: '📣 Giọng check in' }],
+  checkout: [{ id: 'voice', file: 'checkout', label: '📣 Giọng check out' }],
+  evening: [{ id: 'voice', file: 'checkout', label: '📣 Giọng check out' }]
 };
 
 /** Ngoài giọng đọc: đoạn nhạc tự cắt từ bài hát ('custom') và các chuông tổng hợp sẵn. */
@@ -60,9 +63,10 @@ export const isAlarmSound = (slotId, value) => Boolean(ALARM_VOICES[slotId])
   && (value === 'custom' || ALARM_SYNTH_IDS.includes(value) || ALARM_VOICES[slotId].some((voice) => voice.id === value));
 
 /** Đường dẫn file giọng đọc; '' nếu lựa chọn không phải giọng đọc. */
-export const alarmVoicePath = (slotId, value, extension = 'mp3') => (
-  ALARM_VOICES[slotId]?.some((voice) => voice.id === value) ? `/alarms/${slotId}-${value}.${extension}` : ''
-);
+export const alarmVoicePath = (slotId, value, extension = 'mp3') => {
+  const voice = ALARM_VOICES[slotId]?.find((item) => item.id === value);
+  return voice ? `/alarms/${voice.file}.${extension}` : '';
+};
 
 export const ATTENDANCE_RING = {
   repeatMinutes: 2, // Nhắc lại mỗi 2 phút cho đến khi bấm "Đã chấm công".
@@ -81,9 +85,9 @@ export const DEFAULT_ATTENDANCE_SETTINGS = {
   checkoutTime: ATTENDANCE_SLOTS.checkout.time,
   eveningTime: '', // trống = chưa đặt giờ, chưa nhắc
   // Chuông của từng mốc (xem ALARM_VOICES).
-  checkinSound: 'adam',
-  checkoutSound: 'adam',
-  eveningSound: 'duet',
+  checkinSound: 'voice',
+  checkoutSound: 'voice',
+  eveningSound: 'voice',
   // App Bark trên iPhone: reo đoạn nhạc 30 giây mỗi lần nhắc, kể cả khi gạt im lặng.
   barkKey: '',
   barkVolume: 7,
@@ -102,6 +106,16 @@ export function slotTime(slotId, settings) {
 
 /** Mốc đã có giờ để nhắc chưa (mốc buổi tối để trống cho đến khi người dùng tự đặt). */
 export const slotHasTime = (slotId, settings) => isValidTime(slotTime(slotId, settings));
+
+/** Ngày trong tuần không nhắc (0 = Chủ nhật): Chủ nhật được nghỉ nên chỉ nhắc từ thứ 2 đến thứ 7. */
+export const ATTENDANCE_REST_WEEKDAYS = [0];
+
+/** Ngày `dateKey` (YYYY-MM-DD) có phải ngày đi làm trong tuần không (không phải Chủ nhật)? */
+export function isAttendanceWeekday(dateKey) {
+  if (!isValidDateKey(dateKey)) return true; // không rõ ngày thì cứ coi là có (thà nhắc dư còn hơn quên)
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return !ATTENDANCE_REST_WEEKDAYS.includes(new Date(Date.UTC(year, month - 1, day)).getUTCDay());
+}
 
 const KNOWN_SHIFT_CODES = new Set(['HC', 'D', 'N', '18', '9', 'eAD']);
 const TERMINAL_STATUSES = new Set(['done', 'missed']);
@@ -177,7 +191,7 @@ export function slotDeadlineMs(dateKey, slotId, settings, scheduleCode) {
   if (!Number.isFinite(start)) return Number.NaN;
   const merged = normalizeAttendanceSettings(settings);
   return ATTENDANCE_SLOT_IDS.reduce((end, other) => {
-    if (other === slotId || !merged[ATTENDANCE_SLOTS[other].settingKey] || !slotAppliesToDay(other, scheduleCode, merged)) return end;
+    if (other === slotId || !merged[ATTENDANCE_SLOTS[other].settingKey] || !slotAppliesToDay(other, scheduleCode, merged, dateKey)) return end;
     const next = slotStartMs(dateKey, other, merged); // NaN nếu chưa đặt giờ, so sánh sẽ sai và bị bỏ qua
     return next > start && next < end ? next : end;
   }, dayEndMs(dateKey));
@@ -195,10 +209,14 @@ export function shiftDateKey(dateKey, days) {
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
-/** Mốc có áp dụng cho ngày với mã ca `scheduleCode` không? Chưa biết lịch thì vẫn nhắc (thà nhắc dư còn hơn quên). */
-export function slotAppliesToDay(slotId, scheduleCode, { skipDaysOff = true } = {}) {
+/**
+ * Mốc có áp dụng cho ngày với mã ca `scheduleCode` không? Chưa biết lịch thì vẫn nhắc (thà nhắc dư còn hơn quên).
+ * Có `dateKey` thì Chủ nhật luôn được nghỉ, không phụ thuộc lịch ca hay tùy chọn "bỏ qua ngày nghỉ".
+ */
+export function slotAppliesToDay(slotId, scheduleCode, { skipDaysOff = true } = {}, dateKey = '') {
   const slot = ATTENDANCE_SLOTS[slotId];
   if (!slot) return false;
+  if (dateKey && !isAttendanceWeekday(dateKey)) return false;
   if (!skipDaysOff) return true;
   if (!scheduleCode || !KNOWN_SHIFT_CODES.has(scheduleCode)) return true;
   return slot.shiftCodes.includes(scheduleCode);
@@ -226,7 +244,7 @@ export function decideAttendanceStep({ nowMs, dateKey, slotId, settings, schedul
   const merged = normalizeAttendanceSettings(settings);
   if (!merged.enabled || !merged[ATTENDANCE_SLOTS[slotId].settingKey]) return none('disabled');
   if (!slotHasTime(slotId, merged)) return none('no-time');
-  if (!slotAppliesToDay(slotId, scheduleCode, merged)) return none('not-applicable');
+  if (!slotAppliesToDay(slotId, scheduleCode, merged, dateKey)) return none('not-applicable');
 
   if (changedTooLate(dateKey, slotId, merged, current)) return none('applies-later');
 
@@ -266,7 +284,8 @@ export function describeAttendanceState({ nowMs, dateKey, slotId, settings, sche
   if (current.status === 'missed') return 'missed';
   if (!merged.enabled || !merged[ATTENDANCE_SLOTS[slotId].settingKey]) return 'off';
   if (!slotHasTime(slotId, merged)) return 'unset';
-  if (!slotAppliesToDay(slotId, scheduleCode, merged)) return 'skipped';
+  if (!isAttendanceWeekday(dateKey)) return 'restday';
+  if (!slotAppliesToDay(slotId, scheduleCode, merged, dateKey)) return 'skipped';
   if (changedTooLate(dateKey, slotId, merged, current)) return 'later';
   if (nowMs < slotStartMs(dateKey, slotId, merged)) return 'upcoming';
   if (isOver(nowMs, dateKey, slotId, merged, scheduleCode, current)) return 'missed';

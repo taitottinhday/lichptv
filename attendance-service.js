@@ -271,7 +271,7 @@ export function createAttendanceService({ store, sendPush, countSubscriptions, r
       return {
         slot, time: slotTime(slot, settings), label: def.label, emoji: def.emoji,
         startMs: slotStartMs(dateKey, slot, settings), deadlineMs: slotDeadlineMs(dateKey, slot, settings, getScheduleCode(schedule, dateKey)),
-        appliesToday: slotAppliesToDay(slot, getScheduleCode(schedule, dateKey), settings),
+        appliesToday: slotAppliesToDay(slot, getScheduleCode(schedule, dateKey), settings, dateKey),
         display: describe(dateKey, slot), state
       };
     });

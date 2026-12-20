@@ -107,13 +107,27 @@ test('buổi chiều 16:30 kêu riêng, độc lập với buổi sáng', async 
   assert.match(checkout[0].payload.title, /16:30/);
 });
 
-test('Chủ nhật nghỉ không kêu; tắt "bỏ qua ngày nghỉ" thì kêu cả Chủ nhật', async () => {
+test('Chủ nhật được nghỉ: không kêu mốc nào, kể cả khi tắt "bỏ qua ngày nghỉ"', async () => {
   const h = harness({ startMs: at(7, 0, SUNDAY) });
   await runMinutes(h, at(7, 29, SUNDAY), at(7, 33, SUNDAY));
   assert.equal(h.pushes.length, 0);
+  const sunday = await h.service.overview('vy');
+  assert.deepEqual(sunday.slots.map((slot) => [slot.display, slot.appliesToday]), [['restday', false], ['restday', false], ['unset', false]], 'buổi tối chưa đặt giờ nên vẫn là chưa đặt');
+  await h.service.updateSettings('vy', { skipDaysOff: false, eveningTime: '21:00' });
+  assert.deepEqual((await h.service.overview('vy')).slots.map((slot) => slot.display), ['restday', 'restday', 'restday']);
+  await runMinutes(h, at(7, 34, SUNDAY), at(7, 36, SUNDAY));
+  await runMinutes(h, at(16, 29, SUNDAY), at(16, 31, SUNDAY));
+  await runMinutes(h, at(20, 59, SUNDAY), at(21, 1, SUNDAY));
+  assert.equal(h.pushes.length, 0, 'Chủ nhật không có thông báo nào');
+});
+
+test('ngày nghỉ rơi vào thứ 2 đến thứ 7 vẫn được bỏ qua, tắt "bỏ qua ngày nghỉ" thì kêu', async () => {
+  const h = harness({ schedule: { [DAY]: '18' } });
+  await runMinutes(h, at(7, 29), at(7, 33));
+  assert.equal(h.pushes.length, 0);
   assert.equal((await h.service.overview('vy')).slots[0].display, 'skipped');
   await h.service.updateSettings('vy', { skipDaysOff: false });
-  await runMinutes(h, at(7, 34, SUNDAY), at(7, 35, SUNDAY));
+  await runMinutes(h, at(7, 34), at(7, 35));
   assert.equal(h.pushes.length, 1);
 });
 
